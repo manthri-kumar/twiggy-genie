@@ -1,5 +1,6 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {CheckCircle,ChefHat,Bike,PackageCheck,ShoppingBag,Clock3,Plus,Minus,Leaf,Star,MapPin} from 'lucide-react';
+import {useLocation} from 'react-router-dom';
 import {api,type Cart,type Profile} from './api';
 const money=(n:number)=>'₹'+n.toLocaleString('en-IN');
 export function Notice({error}:{error:string}){return error?<div className="error" role="alert">{error}</div>:null;}
@@ -36,7 +37,9 @@ export function OrderTimeline({order}:{order:any}){
 }
 export function OrderSummary({order}:{order:any}){const s=order.snapshot;return <><h3>{s?.items?.[0]?.restaurantName??'Order'}</h3>{s?.items?.map((i:any)=><div className="receipt-row" key={i.dishId}><span>{i.quantity} × {i.name}</span><strong>{money(i.unitPrice*i.quantity)}</strong></div>)}<p><MapPin size={14}/> {s?.address}</p><div className="receipt-row"><span>Subtotal {money(s?.subtotal??0)} · Fees {money(s?.fee??0)}</span><strong>{money(s?.total??order.total??0)}</strong></div></>;}
 export function Orders({onReorder}:{onReorder:()=>void}){
+  const route=useLocation();
   const [orders,setOrders]=useState<any[]>([]),[selected,setSelected]=useState<string|null>(new URLSearchParams(location.search).get('order')),[detail,setDetail]=useState<any>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+  useEffect(()=>{setSelected(new URLSearchParams(route.search).get('order'));},[route.search]);
   useEffect(()=>{let live=true;const load=()=>api('/api/orders').then(rows=>{if(live)setOrders(rows);}).catch(e=>{if(live)setError(e.message);});void load();const timer=setInterval(load,5000);return()=>{live=false;clearInterval(timer);};},[]);
   useEffect(()=>{if(!selected){setDetail(null);return;}let live=true;const refresh=()=>api('/api/orders/'+selected).then(d=>{if(live)setDetail(d);}).catch(e=>{if(live)setError(e.message);});void refresh();const timer=setInterval(refresh,5000);return()=>{live=false;clearInterval(timer);};},[selected]);
   async function cancel(){if(!detail||!window.confirm('Cancel this order?'))return;setBusy(true);try{await api('/api/orders/'+detail.orderId+'/cancel',{});setDetail(await api('/api/orders/'+detail.orderId));setOrders(await api('/api/orders'));setMessage('Order cancelled.');setError('');}catch(e){setError((e as Error).message);}finally{setBusy(false);}}

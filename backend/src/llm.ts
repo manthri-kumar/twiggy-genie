@@ -38,17 +38,17 @@ export function agentModel(observe:(event:ProviderAttempt)=>void){
   if(config.LLM_FALLBACK_PROVIDER==='groq'&&config.GROQ_API_KEY&&config.LLM_PROVIDER!=='groq')models.push(...groq);
   return wrapLanguageModel({model:models[0].model,middleware:{wrapStream:async({params})=>{
     let failure:unknown;
-    for(let round=0;round<2;round++){
+    for(let round=0;round<3;round++){
     for(const candidate of models){
       try{return await candidate.model.doStream(params);}catch(error){
-        failure=error;
+        if(!failure||(error as {statusCode?:number}).statusCode!==404)failure=error;
         const status=(error as {statusCode?:number}).statusCode;
         if(!status||![404,429,500,502,503,504].includes(status))throw error;
       }
     }
     const next=Math.min(...models.map(c=>cooldowns.get(c.provider+'/'+c.id)?.waitUntil??Infinity));
     const wait=next-Date.now()+1000+Math.random()*250;
-    if(round===0&&wait>0&&wait<=60000)await delay(wait,undefined,{signal:params.abortSignal});
+    if(round<2&&wait>0&&wait<=60000)await delay(wait,undefined,{signal:params.abortSignal});
     else break;
     }
     throw failure;
