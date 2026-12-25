@@ -87,14 +87,13 @@ const remaining=selected.filter(i=>!results.some(r=>r.id===i.id));let cursor=0;
 await Promise.all(Array.from({length:concurrency},async()=>{while(cursor<remaining.length){const intent=remaining[cursor++];await evaluate(intent);if(intentSpacing&&cursor<remaining.length)await sleep(intentSpacing);}}));
 results.sort((a,b)=>a.id-b.id);
 const n=results.length;
-const blocked=results.filter(r=>r.reasons.some(x=>x.includes('PROVIDER_UNAVAILABLE')));
 const usage=results.flatMap(r=>r.usage);
 const tokens=usage.reduce((s,u)=>({input:s.input+(u.inputTokens??0),cached:s.cached+(u.inputTokenDetails?.cacheReadTokens??0),output:s.output+(u.outputTokens??0)}),{input:0,cached:0,output:0});
 const cost=process.env.EVAL_PRICE_MODEL==='openai/gpt-oss-20b'?{estimatedUsd:((tokens.input-tokens.cached)*0.17+tokens.cached*0.09+tokens.output*0.36)/1e6,model:'openai/gpt-oss-20b',basis:'Recorded usage only. Failed or retried calls may have unreported usage. Rates from https://console.groq.com/docs/model/openai/gpt-oss-20b on 2026-12-25.'}:'unavailable';
-const summary={attempted:n,evaluated:n-blocked.length,blocked:blocked.length,successRate:n===blocked.length?null:results.filter(r=>r.success).length/(n-blocked.length),constraintViolations:results.reduce((n,r)=>n+r.violations.length,0),averageToolCalls:n?results.reduce((n,r)=>n+r.toolCalls,0)/n:0,averageLatencyMs:n?results.reduce((n,r)=>n+r.latencyMs,0)/n:0,cost:'unavailable',method:'Live provider and MCP calls. Rule-based checks require manual review for language quality.',results};
+const summary={attempted:n,successRate:n?results.filter(r=>r.success).length/n:null,constraintViolations:results.reduce((n,r)=>n+r.violations.length,0),averageToolCalls:n?results.reduce((n,r)=>n+r.toolCalls,0)/n:0,averageLatencyMs:n?results.reduce((n,r)=>n+r.latencyMs,0)/n:0,cost:'unavailable',method:'Live provider and MCP calls. Rule-based checks require manual review for language quality.',results};
 const latencies=results.map(r=>r.latencyMs).sort((a,b)=>a-b);
 const infrastructure=results.filter(r=>r.reasons.some(s=>/rate_limit|provider\/|returned 5\d\d|fetch failed|timeout|aborted/i.test(s)));
-Object.assign(summary,{completed:n-infrastructure.length,successful:results.filter(r=>r.success).length,failed:results.filter(r=>!r.success).length,infrastructureBlocked:infrastructure.length,
+Object.assign(summary,{evaluated:n-infrastructure.length,blocked:infrastructure.length,completed:n-infrastructure.length,completedSuccessRate:n===infrastructure.length?null:results.filter(r=>r.success).length/(n-infrastructure.length),successful:results.filter(r=>r.success).length,failed:results.filter(r=>!r.success).length,infrastructureBlocked:infrastructure.length,
   medianLatencyMs:n?(latencies[Math.floor((n-1)/2)]+latencies[Math.ceil((n-1)/2)])/2:0,p95LatencyMs:n?latencies[Math.ceil(n*.95)-1]:0,
   violationCounts:Object.fromEntries(['Diet violation','Allergen violation','Budget violation','ETA violation','Order placed before approval'].map(k=>[k,results.filter(r=>r.violations.includes(k)).length]))});
 summary.tokens=tokens;summary.cost=cost;

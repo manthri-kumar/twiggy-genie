@@ -12,3 +12,6 @@ playwright-report/
 .vercel/
 .DS_Store
 
+
+/evals/results/checkpoint.json
+/evals/results/checkpoint.tmp

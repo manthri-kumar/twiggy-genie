@@ -10,7 +10,17 @@ The 11 failures included missing previews (2, 15), refusal checks requiring revi
 
 `provider.ts` bounds retries, honors Retry-After and applies a process-local cooldown. Authentication errors are not retried. `agent.ts` limits tool results, deduplicates identical calls, preserves successful cart mutations on provider failure, and handles simple cart follow-ups through the real MCP tools. Confirmation remains server-controlled. The evaluation runner now checkpoints and supports resume, spacing and bounded concurrency.
 
-The first baseline intent produced no preview and a reproduction showed Genie asking for a city already in the profile. The agent now passes the known profile to the model. A subsequent production test of the exact assessment request produced a ₹272, 20-minute vegetarian preview with no order placed before approval. A follow-up was rate limited in that test. See the production verification and final evaluation artifacts for measured results.
+The first baseline intent produced no preview and a reproduction showed Genie asking for a city already in the profile. The agent now passes the known profile to the model. A subsequent production test of the exact assessment request produced a ₹272, 20-minute vegetarian preview with no order placed before approval. A subsequent follow-up correctly rejected doubling the order because it exceeded the budget. See the production verification and final evaluation artifacts for measured results.
+
+## Final production evaluation
+
+The saved run in [latest.json](../evals/results/latest.json) attempted all 25 intents. **12 passed, 13 failed, including 12 Groq rate-limit blocks.** One unblocked intent (2) did not produce an order preview. Overall success was **48%** (12/25). Among the 13 unblocked intents, 12 passed (92.3%). The baseline was 14/25 (56%). The results do not establish the 90% overall target.
+
+Rate-limited intents were 3, 5, 8, 15, 16, 17, 19, 20, 21, 22, 23 and 24. The run used sequential execution and 60 seconds between intents. The provider wrapper respects Retry-After when supplied and bounds retries. The saved run does not retain the actual header values, so the specific quota window cannot be established retrospectively.
+
+Average latency was 9.06 seconds, median 6.64 seconds, and p95 20.61 seconds. Average tool calls were 0.92 per attempt. Recorded usage was 49,689 input tokens, including 19,456 cached tokens, and 4,629 output tokens. Estimated recorded cost was $0.00856. Failed or retried requests may have unreported usage.
+
+The runner detected no diet, allergen, budget or premature-order violations in the state it inspected. ETA is not independently checked by this runner. Rate-limited attempts may not have produced inspectable state. Language checks are heuristic, and baseline and current checks may differ. These figures do not prove all constraints across blocked attempts.
 
 ## Reproduction
 

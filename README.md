@@ -159,6 +159,8 @@ npm.cmd run eval
 
 The runner creates isolated users, sends real sample intents to Genie, inspects tool events and cart/order state, and performs approval turns for previews. Results are written to `evals/results/latest.json`. Set `EVAL_COUNT=25` for the baseline subset, `EVAL_SPACING_MS` for request spacing, `EVAL_CONCURRENCY` for bounded concurrency, and `EVAL_RESUME=1` to resume a matching checkpoint. Use `EVAL_PRICE_MODEL=openai/gpt-oss-20b` only when that model is configured. Cost estimates cover recorded usage only. Language-quality checks require manual review. See [evaluation improvements](docs/EVALUATION_IMPROVEMENTS.md) for measured results and limitations.
 
+The latest production run attempted 25 intents. 12 passed, 12 were rate limited and one lacked a preview. Overall success was 48%, or 92.3% among unblocked attempts. See [measured results](docs/EVALUATION_IMPROVEMENTS.md).
+
 ## Deployment
 
 1. Authenticate GitHub CLI securely with `gh auth login`. Create a new public repository named `twiggy-genie` from this directory after checking the staged files.

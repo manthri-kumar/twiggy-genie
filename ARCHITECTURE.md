@@ -29,6 +29,8 @@ Evaluation users are created by the public token endpoint with a unique identity
 
 `domain.ts` contains the compatibility, distance and status functions. Vegetarian and Jain profiles restrict the actual dataset categories. Jain additionally requires the explicit Jain flag. Eggetarian profiles allow egg and vegetarian dishes. Normalized allergen restrictions combine profile and request values. The service checks the current database records during mutations, preview and placement.
 
+`provider.ts` wraps Groq requests with bounded pre-stream retries, Retry-After handling and a process-local cooldown. The agent never replays a completed cart mutation on a provider failure. Simple cart follow-ups use the same authenticated MCP tools as model-selected operations. Identical tool calls are deduplicated within a turn. A successful cart change produces a fresh preview when possible, and placement remains controlled by the server.
+
 Request limits are stored on the cart. Genie extracts explicit restrictions from user text and records them through MCP. Limits can tighten and explicit spice preferences can change. A user can clear request filters in the cart interface. Profile restrictions remain in force. Budget increases require editing the profile or explicitly clearing a request budget. Model tools cannot clear limits.
 
 Search returns only structured, allowlisted fields. Restaurant descriptions are preserved in MongoDB but excluded from tool results. This prevents the supplied description injections from becoming instructions. Even hostile model output cannot override backend identity, price, availability, dietary or confirmation checks.

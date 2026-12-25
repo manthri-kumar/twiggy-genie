@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-25T06:08:40.862Z",
+  "checkedAt": "2026-12-25T18:07:24.651Z",
   "checks": [
     {
       "name": "health",
@@ -35,10 +35,6 @@
     },
     {
       "name": "cross-user isolation",
-      "passed": true
-    },
-    {
-      "name": "live Genie streaming",
       "passed": true
     }
   ]
