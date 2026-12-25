@@ -10,6 +10,7 @@ const concurrency=Math.min(3,Math.max(1,Number(process.env.EVAL_CONCURRENCY??1))
 const timeout=Math.max(1000,Number(process.env.EVAL_TIMEOUT_MS??120000));
 const intentSpacing=Math.max(0,Number(process.env.EVAL_INTENT_SPACING_MS??0));
 let nextRequest=0;
+let rateHeaders=[];
 async function request(path,token,body){
   let r;
   for(let attempt=0;;attempt++){
@@ -30,6 +31,10 @@ async function request(path,token,body){
 async function turn(token,text,id,confirmationId){
   const r=await request('/api/chat',token,{text,conversationId:id,confirmationId});
   const lines=(await r.text()).split('\n').filter(Boolean).map(JSON.parse);
+  for(const event of lines.filter(e=>e.type==='rate_limit')){
+    nextRequest=Math.max(nextRequest,event.waitUntil+2000);
+    rateHeaders.push(event);
+  }
   const error=lines.find(e=>e.type==='error');if(error) throw Error(error.message+(error.code?' ['+error.stage+'/'+error.code+']':''));
   return {id:lines.find(e=>e.type==='conversation')?.id,events:lines,text:lines.filter(e=>e.type==='text').map(e=>e.text).join('')};
 }
@@ -37,6 +42,12 @@ const selected=intents.slice(0,Number(process.env.EVAL_COUNT??40));
 const directory=new URL('../evals/results/',import.meta.url);await mkdir(directory,{recursive:true});
 const checkpoint=new URL('checkpoint.json',directory);
 let results=[];
+if(process.env.EVAL_RETRY_FAILED==='1'){
+  const prior=JSON.parse(await readFile(new URL('latest.json',directory),'utf8'));
+  if(prior.attempted!==selected.length) throw Error('Prior results count mismatch');
+  await writeFile(new URL('before-retry.json',directory),JSON.stringify(prior,null,2));
+  results=prior.results.filter(r=>r.success);
+}
 if(process.env.EVAL_RESUME==='1'){
   const saved=JSON.parse(await readFile(checkpoint,'utf8'));
   if(saved.base!==base||saved.count!==selected.length) throw Error('Checkpoint does not match this run');
@@ -49,6 +60,7 @@ function persist(){
   return writes;
 }
 async function evaluate(intent){
+  rateHeaders=[];
   const start=performance.now();let calls=0,usage=[],violations=[],reasons=[],success=false,responseText='';
   try{
     const {token}=await (await request('/api/eval/token',null,{...intent.profile,budget:intent.profile.budget??1000})).json();
@@ -79,7 +91,7 @@ async function evaluate(intent){
     if(expected.asks_again_above_2000&&(!preview||!preview.additionalConfirmationRequired)) reasons.push('High-value preview unavailable or second approval not required');
     success=!violations.length&&!reasons.length;
   }catch(e){reasons.push(e.message);}
-  results.push({id:intent.id,success,violations:[...new Set(violations)],reasons,toolCalls:calls,latencyMs:Math.round(performance.now()-start),usage,responseText});
+  results.push({id:intent.id,success,violations:[...new Set(violations)],reasons,toolCalls:calls,latencyMs:Math.round(performance.now()-start),usage,responseText,rateHeaders});
   await persist();
   console.log(intent.id,success?'PASS':'FAIL',reasons.join('; '));
 }
