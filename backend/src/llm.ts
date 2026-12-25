@@ -7,6 +7,7 @@ import {retryAfterMs,resetMs} from './provider.js';
 
 export type ProviderAttempt={provider:string;model:string;status:number;waitUntil:number;headers:Record<string,string>;cached?:boolean};
 const cooldowns=new Map<string,ProviderAttempt>();
+const transientFailures=new Map<string,number>();
 export function providerConfiguration(){return {primary:config.LLM_PROVIDER,groqModel:config.GROQ_MODEL,groqFallbackModels:config.GROQ_FALLBACK_MODELS.split(',').filter(Boolean),fallback:config.LLM_FALLBACK_PROVIDER,geminiConfigured:!!config.GEMINI_API_KEY};}
 export function hasProvider(){return config.LLM_PROVIDER==='groq'?!!config.GROQ_API_KEY:!!config.GEMINI_API_KEY;}
 export function modelFetch(provider:string,model:string,observe:(event:ProviderAttempt)=>void,fetcher:typeof fetch=fetch):typeof fetch{
@@ -20,10 +21,13 @@ export function modelFetch(provider:string,model:string,observe:(event:ProviderA
     const response=await fetcher(input,init);
     const headers=Object.fromEntries([...response.headers].filter(([key])=>key==='retry-after'||key.startsWith('x-ratelimit-')));
     const reset=Math.max(...['requests','tokens'].map(kind=>response.headers.get('x-ratelimit-remaining-'+kind)==='0'?resetMs(response.headers.get('x-ratelimit-reset-'+kind)):0));
-    const wait=response.status===429?(retryAfterMs(response.headers.get('retry-after'))??(reset||60000)):0;
+    const failures=(transientFailures.get(key)??0)+1;
+    if(response.status>=500)transientFailures.set(key,failures);else if(response.ok)transientFailures.delete(key);
+    const wait=response.status===429?(retryAfterMs(response.headers.get('retry-after'))??(reset||60000)):
+      response.status>=500?(retryAfterMs(response.headers.get('retry-after'))??Math.min(30000,500*2**Math.min(failures-1,6)+Math.random()*250)):0;
     const event={provider,model,status:response.status,headers,waitUntil:wait?Date.now()+wait:0};
     if(response.status===404)cooldowns.set(key,{...event,waitUntil:Date.now()+86400000});
-    if(response.status===429||response.status===503)cooldowns.set(key,{...event,waitUntil:Date.now()+(wait||30000)});
+    if(response.status===429||response.status>=500)cooldowns.set(key,event);
     observe(event);
     return response;
   };

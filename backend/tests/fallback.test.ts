@@ -20,6 +20,16 @@ describe('provider fallback',()=>{
     expect(events[1].cached).toBe(true);
     expect(JSON.stringify(events)).not.toContain('secret');
   });
+  it('bounds transient outage backoff and reuses the model cooldown',async()=>{
+    const events:import('../src/llm.js').ProviderAttempt[]=[];
+    const fetcher=vi.fn().mockResolvedValue(new Response('',{status:503}));
+    const wrapped=llm.modelFetch('groq','temporary-outage',e=>events.push(e),fetcher as typeof fetch);
+    expect((await wrapped('https://example.test')).status).toBe(503);
+    expect(events[0].waitUntil).toBeGreaterThan(Date.now());
+    expect(events[0].waitUntil-Date.now()).toBeLessThanOrEqual(750);
+    expect((await wrapped('https://example.test')).status).toBe(503);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it('falls back on an HTTP quota rejection before any stream or tool is executed',async()=>{
     const events:import('../src/llm.js').ProviderAttempt[]=[];
     const fetcher=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({error:{message:'quota exhausted'}}),{status:429,headers:{'Content-Type':'application/json','retry-after':'600'}}))
