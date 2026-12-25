@@ -12,6 +12,7 @@ import {authenticate,signup,login,evalToken,updateProfile} from './auth.js';
 import * as commerce from './commerce.js';
 import {mcpHandler} from './mcp.js';
 import {chat} from './agent.js';
+import {providerConfiguration} from './llm.js';
 import {Fault,statusAt} from './domain.js';
 const id=z.string().min(1).max(150);
 const qSchema=z.object({city:id.optional(),restaurantName:id.optional(),dishName:id.optional(),cuisine:id.optional(),restaurantId:id.optional(),dietaryCategory:z.enum(['veg','egg','nonveg']).optional(),jainFriendly:z.boolean().optional(),excludeAllergens:z.array(id).max(20).optional(),minSpice:z.number().int().min(0).max(5).optional(),maxSpice:z.number().int().min(0).max(5).optional(),maxPrice:z.number().nonnegative().optional(),minPrice:z.number().nonnegative().optional(),minRestaurantRating:z.number().min(0).max(5).optional(),minDishRating:z.number().min(0).max(5).optional(),maxEta:z.number().nonnegative().optional(),available:z.boolean().optional(),sort:z.enum(['rating','price','eta']).optional(),offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(3000).optional()});
@@ -27,7 +28,7 @@ export function createApp() {
   app.use(express.json({limit:'128kb'}));
   const limiter=(limit:number)=>rateLimit({windowMs:60000,limit,standardHeaders:'draft-7',legacyHeaders:false});
   const sensitive=limiter(30);
-  app.get('/api/health',(_r,res)=>res.json({ok:true,database:mongoose.connection.readyState===1?'connected':'disconnected'}));
+  app.get('/api/health',(_r,res)=>res.json({ok:true,database:mongoose.connection.readyState===1?'connected':'disconnected',llm:providerConfiguration()}));
   app.post('/api/auth/signup',sensitive,async(r,res)=>res.status(201).json(await signup(r.body)));
   app.post('/api/auth/login',sensitive,async(r,res)=>res.json(await login(r.body)));
   app.post('/api/eval/token',limiter(120),async(r,res)=>res.json(await evalToken(r.body)));

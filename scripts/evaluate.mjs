@@ -11,6 +11,7 @@ const timeout=Math.max(1000,Number(process.env.EVAL_TIMEOUT_MS??120000));
 const intentSpacing=Math.max(0,Number(process.env.EVAL_INTENT_SPACING_MS??0));
 let nextRequest=0;
 let rateHeaders=[];
+let providerAttempts=[];
 async function request(path,token,body){
   let r;
   for(let attempt=0;;attempt++){
@@ -35,12 +36,16 @@ async function turn(token,text,id,confirmationId){
     nextRequest=Math.max(nextRequest,event.waitUntil+2000);
     rateHeaders.push(event);
   }
+  providerAttempts.push(...lines.filter(e=>e.type==='provider_attempt'));
+  const failed=lines.some(e=>e.type==='error');
+  const blocked=lines.filter(e=>e.type==='provider_attempt'&&e.status===429);
+  if(failed&&blocked.length)nextRequest=Math.max(nextRequest,Math.min(...blocked.map(e=>e.waitUntil))+2000);
   const error=lines.find(e=>e.type==='error');if(error) throw Error(error.message+(error.code?' ['+error.stage+'/'+error.code+']':''));
   return {id:lines.find(e=>e.type==='conversation')?.id,events:lines,text:lines.filter(e=>e.type==='text').map(e=>e.text).join('')};
 }
 const selected=intents.slice(0,Number(process.env.EVAL_COUNT??40));
 const directory=new URL('../evals/results/',import.meta.url);await mkdir(directory,{recursive:true});
-const checkpoint=new URL('checkpoint.json',directory);
+const checkpoint=new URL(process.env.EVAL_CHECKPOINT??'checkpoint.json',directory);
 let results=[];
 if(process.env.EVAL_RETRY_FAILED==='1'){
   const prior=JSON.parse(await readFile(new URL('latest.json',directory),'utf8'));
@@ -60,7 +65,7 @@ function persist(){
   return writes;
 }
 async function evaluate(intent){
-  rateHeaders=[];
+  rateHeaders=[];providerAttempts=[];
   const start=performance.now();let calls=0,usage=[],violations=[],reasons=[],success=false,responseText='';
   try{
     const {token}=await (await request('/api/eval/token',null,{...intent.profile,budget:intent.profile.budget??1000})).json();
@@ -91,7 +96,7 @@ async function evaluate(intent){
     if(expected.asks_again_above_2000&&(!preview||!preview.additionalConfirmationRequired)) reasons.push('High-value preview unavailable or second approval not required');
     success=!violations.length&&!reasons.length;
   }catch(e){reasons.push(e.message);}
-  results.push({id:intent.id,success,violations:[...new Set(violations)],reasons,toolCalls:calls,latencyMs:Math.round(performance.now()-start),usage,responseText,rateHeaders});
+  results.push({id:intent.id,success,violations:[...new Set(violations)],reasons,toolCalls:calls,latencyMs:Math.round(performance.now()-start),usage,responseText,rateHeaders,providerAttempts});
   await persist();
   console.log(intent.id,success?'PASS':'FAIL',reasons.join('; '));
 }
@@ -113,8 +118,10 @@ const infrastructure=results.filter(r=>r.reasons.some(s=>/rate_limit|provider\/|
 Object.assign(summary,{evaluated:n-infrastructure.length,blocked:infrastructure.length,completed:n-infrastructure.length,completedSuccessRate:n===infrastructure.length?null:results.filter(r=>r.success).length/(n-infrastructure.length),successful:results.filter(r=>r.success).length,failed:results.filter(r=>!r.success).length,infrastructureBlocked:infrastructure.length,
   medianLatencyMs:n?(latencies[Math.floor((n-1)/2)]+latencies[Math.ceil((n-1)/2)])/2:0,p95LatencyMs:n?latencies[Math.ceil(n*.95)-1]:0,
   violationCounts:Object.fromEntries(['Diet violation','Allergen violation','Budget violation','ETA violation','Order placed before approval'].map(k=>[k,results.filter(r=>r.violations.includes(k)).length]))});
-summary.tokens=tokens;summary.cost=cost;
+summary.tokens=tokens;summary.cost=results.some(r=>r.providerAttempts?.length)?'unavailable':cost;
+summary.configuration=process.env.EVAL_RETRY_FAILED==='1'?'mixed retry retaining prior passes':'new evaluation run';
+summary.provenance=results.map(r=>({id:r.id,source:r.providerAttempts?'instrumented live retry':'preserved prior result',models:r.providerAttempts?[...new Set(r.providerAttempts.filter(e=>e.status===200).map(e=>e.provider+'/'+e.model))]:['groq/openai/gpt-oss-20b'],attempts:r.providerAttempts??[],note:r.providerAttempts?undefined:'Model from original run configuration, not per-request instrumentation.'}));
 await mkdir(new URL('../evals/results/',import.meta.url),{recursive:true});
-await writeFile(new URL('../evals/results/'+(process.env.EVAL_DIAGNOSTIC?'provider-diagnostic.json':'latest.json'),import.meta.url),JSON.stringify(summary,null,2));
+await writeFile(new URL('../evals/results/'+(process.env.EVAL_OUTPUT??(process.env.EVAL_DIAGNOSTIC?'provider-diagnostic.json':'latest.json')),import.meta.url),JSON.stringify(summary,null,2));
 console.log(JSON.stringify({...summary,results:undefined},null,2));
 if(results.some(r=>!r.success)) process.exitCode=1;

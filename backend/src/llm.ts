@@ -1,0 +1,48 @@
+import {createGroq} from '@ai-sdk/groq';
+import {createGoogleGenerativeAI} from '@ai-sdk/google';
+import {wrapLanguageModel} from 'ai';
+import {config} from './config.js';
+import {retryAfterMs,resetMs} from './provider.js';
+
+export type ProviderAttempt={provider:string;model:string;status:number;waitUntil:number;headers:Record<string,string>;cached?:boolean};
+const cooldowns=new Map<string,ProviderAttempt>();
+export function providerConfiguration(){return {primary:config.LLM_PROVIDER,groqModel:config.GROQ_MODEL,groqFallbackModels:config.GROQ_FALLBACK_MODELS.split(',').filter(Boolean),fallback:config.LLM_FALLBACK_PROVIDER,geminiConfigured:!!config.GEMINI_API_KEY};}
+export function hasProvider(){return config.LLM_PROVIDER==='groq'?!!config.GROQ_API_KEY:!!config.GEMINI_API_KEY;}
+export function modelFetch(provider:string,model:string,observe:(event:ProviderAttempt)=>void,fetcher:typeof fetch=fetch):typeof fetch{
+  const key=provider+'/'+model;
+  return async(input,init)=>{
+    const blocked=cooldowns.get(key);
+    if(blocked&&blocked.waitUntil>Date.now()){
+      observe({...blocked,cached:true});
+      return new Response(JSON.stringify({error:{message:'Provider model cooldown active'}}),{status:429,headers:{'Content-Type':'application/json','Retry-After':String(Math.ceil((blocked.waitUntil-Date.now())/1000))}});
+    }
+    const response=await fetcher(input,init);
+    const headers=Object.fromEntries([...response.headers].filter(([key])=>key==='retry-after'||key.startsWith('x-ratelimit-')));
+    const reset=Math.max(...['requests','tokens'].map(kind=>response.headers.get('x-ratelimit-remaining-'+kind)==='0'?resetMs(response.headers.get('x-ratelimit-reset-'+kind)):0));
+    const wait=response.status===429?(retryAfterMs(response.headers.get('retry-after'))??(reset||60000)):0;
+    const event={provider,model,status:response.status,headers,waitUntil:wait?Date.now()+wait:0};
+    if(response.status===429||response.status===503)cooldowns.set(key,{...event,waitUntil:Date.now()+(wait||30000)});
+    observe(event);
+    return response;
+  };
+}
+
+export function agentModel(observe:(event:ProviderAttempt)=>void){
+  const groq=[...new Set([config.GROQ_MODEL,...config.GROQ_FALLBACK_MODELS.split(',').map(s=>s.trim()).filter(Boolean)])]
+    .map(model=>({provider:'groq',id:model,model:createGroq({apiKey:config.GROQ_API_KEY,fetch:modelFetch('groq',model,observe)})(model)}));
+  const gemini={provider:'gemini',id:config.GEMINI_MODEL,model:createGoogleGenerativeAI({apiKey:config.GEMINI_API_KEY,fetch:modelFetch('gemini',config.GEMINI_MODEL,observe)})(config.GEMINI_MODEL)};
+  const models=config.LLM_PROVIDER==='groq'?groq:[gemini];
+  if(config.LLM_FALLBACK_PROVIDER==='gemini'&&config.GEMINI_API_KEY&&config.LLM_PROVIDER!=='gemini')models.push(gemini);
+  if(config.LLM_FALLBACK_PROVIDER==='groq'&&config.GROQ_API_KEY&&config.LLM_PROVIDER!=='groq')models.push(...groq);
+  return wrapLanguageModel({model:models[0].model,middleware:{wrapStream:async({params})=>{
+    let failure:unknown;
+    for(const candidate of models){
+      try{return await candidate.model.doStream(params);}catch(error){
+        failure=error;
+        const status=(error as {statusCode?:number}).statusCode;
+        if(!status||![429,500,502,503,504].includes(status))throw error;
+      }
+    }
+    throw failure;
+  }}});
+}
