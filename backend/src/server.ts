@@ -1,0 +1,83 @@
+import express,{type Request,type Response,type NextFunction} from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import {rateLimit} from 'express-rate-limit';
+import {z,ZodError} from 'zod';
+import {pathToFileURL} from 'node:url';
+import mongoose from 'mongoose';
+import {config} from './config.js';
+import {connect,Order,Conversation} from './db.js';
+import {authenticate,signup,login,evalToken,updateProfile} from './auth.js';
+import * as commerce from './commerce.js';
+import {mcpHandler} from './mcp.js';
+import {chat} from './agent.js';
+import {Fault,statusAt} from './domain.js';
+const id=z.string().min(1).max(150);
+const qSchema=z.object({city:id.optional(),restaurantName:id.optional(),dishName:id.optional(),cuisine:id.optional(),restaurantId:id.optional(),dietaryCategory:z.enum(['veg','egg','nonveg']).optional(),jainFriendly:z.boolean().optional(),excludeAllergens:z.array(id).max(20).optional(),minSpice:z.number().int().min(1).max(5).optional(),maxSpice:z.number().int().min(1).max(5).optional(),maxPrice:z.number().nonnegative().optional(),minPrice:z.number().nonnegative().optional(),minRestaurantRating:z.number().min(0).max(5).optional(),minDishRating:z.number().min(0).max(5).optional(),maxEta:z.number().nonnegative().optional(),available:z.boolean().optional(),sort:z.enum(['rating','price','eta']).optional(),offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(3000).optional()});
+type Authed=Request & {user:string};
+const auth=async(req:Request,_res:Response,next:NextFunction)=>{try{(req as Authed).user=await authenticate(req.headers.authorization);next();}catch(e){next(e);}};
+const user=(r:Request)=>(r as Authed).user;
+export function createApp() {
+  const app=express();
+  app.disable('x-powered-by');
+  app.set('trust proxy',1);
+  app.use(helmet());
+  app.use(cors({origin:config.FRONTEND_ORIGIN,methods:['GET','POST','PUT','DELETE','OPTIONS'],allowedHeaders:['Content-Type','Authorization','Mcp-Session-Id','MCP-Protocol-Version'],exposedHeaders:['Mcp-Session-Id']}));
+  app.use(express.json({limit:'128kb'}));
+  const limiter=(limit:number)=>rateLimit({windowMs:60000,limit,standardHeaders:'draft-7',legacyHeaders:false});
+  const sensitive=limiter(30);
+  app.get('/api/health',(_r,res)=>res.json({ok:true,database:mongoose.connection.readyState===1?'connected':'disconnected'}));
+  app.post('/api/auth/signup',sensitive,async(r,res)=>res.status(201).json(await signup(r.body)));
+  app.post('/api/auth/login',sensitive,async(r,res)=>res.json(await login(r.body)));
+  app.post('/api/eval/token',limiter(120),async(r,res)=>res.json(await evalToken(r.body)));
+  app.use('/api',auth);
+  app.get('/api/profile',async(r,res)=>res.json(await commerce.profileOf(user(r))));
+  app.put('/api/profile',async(r,res)=>res.json(await updateProfile(user(r),r.body)));
+  app.post('/api/search',async(r,res)=>res.json(await commerce.search(user(r),qSchema.parse(r.body))));
+  app.get('/api/menu/:id',async(r,res)=>res.json(await commerce.menu(user(r),id.parse(r.params.id))));
+  app.get('/api/cart',async(r,res)=>res.json(await commerce.viewCart(user(r))));
+  app.post('/api/cart',async(r,res)=>{
+    const a=z.object({operation:z.enum(['add','set','remove','replace','clear']),dishId:id.optional(),quantity:z.number().int().min(0).max(20).default(1),newDishId:id.optional()}).parse(r.body);
+    if(a.operation!=='clear'&&!a.dishId || a.operation==='replace'&&!a.newDishId) throw new Fault('INVALID_INPUT','Dish ID required');
+    res.json(await commerce.changeCart(user(r),a.operation,a.dishId,a.quantity,a.newDishId));
+  });
+  app.post('/api/cart/reset-constraints',async(r,res)=>res.json(await commerce.resetLimits(user(r))));
+  app.post('/api/orders/preview',async(r,res)=>res.json(await commerce.preview(user(r))));
+  app.post('/api/orders/confirm-high',async(r,res)=>res.json(await commerce.approveHigh(user(r),id.parse(r.body.confirmationId))));
+  app.post('/api/orders/place',async(r,res)=>res.status(201).json(await commerce.place(user(r),id.parse(r.body.confirmationId))));
+  app.get('/api/orders',async(r,res)=>{
+    const orders=await Order.find({user:user(r)}).sort({createdAt:-1}).limit(100).lean();
+    res.json(orders.map(o=>({orderId:o.id,status:o.status==='CANCELLED'?o.status:statusAt(o.snapshot.created,Date.now(),config.SIM_STEP_SECONDS),total:o.snapshot.total,created:o.snapshot.created})));
+  });
+  app.get('/api/orders/:id',async(r,res)=>res.json(await commerce.track(user(r),id.parse(r.params.id))));
+  app.post('/api/orders/:id/cancel',async(r,res)=>res.json(await commerce.cancel(user(r),id.parse(r.params.id))));
+  app.post('/api/chat',limiter(120),async(r,res)=>chat(r,res,user(r)));
+  app.get('/api/conversations',async(r,res)=>{
+    const rows=await Conversation.find({user:user(r)}).sort({updatedAt:-1}).limit(30).lean();
+    res.json(rows.map(c=>({id:c.id,title:c.messages?.find((m:any)=>m.role==='user')?.content??'New conversation'})));
+  });
+  app.get('/api/conversations/:id',async(r,res)=>{
+    const c=await Conversation.findOne({id:id.parse(r.params.id),user:user(r)}).lean();
+    if(!c) throw new Fault('NOT_FOUND','Conversation not found',404);
+    res.json({id:c.id,messages:c.messages});
+  });
+  app.all('/mcp',async(r,res,next)=>{
+    const origin=r.headers.origin;
+    if(origin && ![config.FRONTEND_ORIGIN,new URL(config.PUBLIC_BACKEND_URL).origin].includes(origin)) return next(new Fault('ORIGIN_DENIED','Origin not allowed',403));
+    try{await mcpHandler(r,res);}catch(e){next(e);}
+  });
+  app.use((_r,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'Route not found'}}));
+  app.use((err:unknown,_r:Request,res:Response,_next:NextFunction)=>{
+    if(res.headersSent){res.end();return;}
+    const f=err instanceof Fault?err:err instanceof ZodError?new Fault('INVALID_INPUT','Invalid request data'):new Fault('INTERNAL_ERROR','Request failed',500);
+    if(f.status===500) console.error(JSON.stringify({event:'request_error',kind:err instanceof Error?err.name:'unknown'}));
+    res.status(f.status).json({error:{code:f.code,message:f.message}});
+  });
+  return app;
+}
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
+  await connect();
+  await Promise.all(Object.values(mongoose.models).map(m=>m.init()));
+  createApp().listen(config.PORT,'0.0.0.0',()=>console.log(JSON.stringify({event:'listening',port:config.PORT})));
+}
+

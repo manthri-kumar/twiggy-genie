@@ -1,0 +1,130 @@
+import {beforeAll,afterAll,describe,it,expect} from 'vitest';
+import {MongoMemoryReplSet} from 'mongodb-memory-server';
+import {readFileSync} from 'node:fs';
+import {createServer,type Server} from 'node:http';
+import type {AddressInfo} from 'node:net';
+import request from 'supertest';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import mongoose from 'mongoose';
+import jwt from 'jsonwebtoken';
+let mongo:MongoMemoryReplSet,server:Server,base:string,app:ReturnType<typeof import('../src/server.js')['createApp']>;
+let db:typeof import('../src/db.js');
+beforeAll(async()=>{
+  mongo=await MongoMemoryReplSet.create({replSet:{count:1,storageEngine:'wiredTiger'}});
+  process.env.MONGODB_URI=mongo.getUri();process.env.JWT_SECRET='test-secret-at-least-thirty-two-characters';process.env.SIM_STEP_SECONDS='60';
+  db=await import('../src/db.js');await db.connect();
+  await Promise.all(Object.values(mongoose.models).map(m=>m.init()));
+  for(const [file,model] of [['restaurants',db.Restaurant],['dishes',db.Dish]] as const){
+    const rows=JSON.parse(readFileSync(new URL('../../data/twiggy_genie_v1/'+file+'.json',import.meta.url),'utf8'));
+    await model.insertMany(rows);
+  }
+  app=(await import('../src/server.js')).createApp();server=createServer(app);
+  await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+(server.address() as AddressInfo).port;
+},180000);
+afterAll(async()=>{if(server){server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}await mongoose.disconnect();if(mongo)await mongo.stop();},30000);
+async function token(diet='veg',allergens:string[]=[],budget=1000){
+  const r=await request(app).post('/api/eval/token').send({diet,allergens,city:'Bengaluru',budget});
+  expect(r.status).toBe(200);expect(Object.keys(r.body)).toEqual(['token']);return r.body.token as string;
+}
+async function client(t:string){
+  const c=new Client({name:'integration-test',version:'1'});
+  await c.connect(new StreamableHTTPClientTransport(new URL(base+'/mcp'),{requestInit:{headers:{Authorization:'Bearer '+t}}}));return c;
+}
+async function call(c:Client,name:string,args:Record<string,unknown>={}){
+  const r=await c.callTool({name,arguments:args});return {data:r.structuredContent as any,error:!!r.isError};
+}
+describe('real MongoDB and MCP',()=>{
+  it('signs up and logs in, rejecting bad and expired credentials',async()=>{
+    const profile={name:'Test User',email:'signup@example.com',address:'12 Test Road',city:'Bengaluru',diet:'veg',allergens:[],budget:1000,lat:null,lng:null};
+    const signup=await request(app).post('/api/auth/signup').send({profile,password:'secure-password'});
+    expect(signup.status).toBe(201);
+    expect((await request(app).post('/api/auth/login').send({email:profile.email,password:'wrong-password'})).status).toBe(401);
+    const login=await request(app).post('/api/auth/login').send({email:profile.email,password:'secure-password'});
+    expect(login.status).toBe(200);
+    const expired=jwt.sign({},process.env.JWT_SECRET!,{subject:'507f1f77bcf86cd799439011',issuer:'twiggy-genie',expiresIn:-1});
+    expect((await request(app).get('/api/profile').set('Authorization','Bearer '+expired)).status).toBe(401);
+    const auth='Bearer '+login.body.token;
+    await request(app).post('/api/cart').set('Authorization',auth).send({operation:'add',dishId:'D0001'});
+    const p=(await request(app).post('/api/orders/preview').set('Authorization',auth).send({})).body;
+    expect((await request(app).put('/api/profile').set('Authorization',auth).send({...profile,address:'New address'})).status).toBe(200);
+    expect((await request(app).post('/api/orders/place').set('Authorization',auth).send({confirmationId:p.confirmationId})).status).toBe(400);
+  });
+  it('authenticates and isolates fresh evaluation users',async()=>{
+    const a=await token(),b=await token();expect(a).not.toBe(b);
+    expect((await request(app).get('/api/cart').set('Authorization','Bearer invalid')).status).toBe(401);
+    const c=await client(a),d=await client(b);
+    expect((await call(c,'add_to_cart',{dishId:'D0001'})).error).toBe(false);
+    expect((await call(d,'view_cart')).data.items).toHaveLength(0);
+    const preview=(await call(c,'preview_order')).data;
+    expect((await call(d,'place_order',{confirmationId:preview.confirmationId})).error).toBe(true);
+    await c.close();await d.close();
+  });
+  it('discovers mandatory tools and validates inputs',async()=>{
+    const c=await client(await token());const list=await c.listTools();
+    for(const n of ['search_restaurants','get_menu','add_to_cart','view_cart','preview_order','place_order','track_order','cancel_order'])
+      expect(list.tools.some(t=>t.name===n)).toBe(true);
+    const r=await call(c,'add_to_cart',{dishId:'D0001',quantity:-1});expect(r.error).toBe(true);
+    await c.close();
+  });
+  it('enforces diet, allergens, availability and budgets on real records',async()=>{
+    const c=await client(await token('veg',['dairy','peanut'],200));
+    const nonveg=await db.Dish.findOne({veg_type:'nonveg'}).lean();
+    expect((await call(c,'add_to_cart',{dishId:nonveg!.id})).error).toBe(true);
+    const dairy=await db.Dish.findOne({allergens:'dairy'}).lean();
+    expect((await call(c,'add_to_cart',{dishId:dairy!.id})).error).toBe(true);
+    const closed=await db.Restaurant.findOne({is_open:false}).lean();
+    const cd=await db.Dish.findOne({restaurant_id:closed!.id}).lean();
+    expect((await call(c,'add_to_cart',{dishId:cd!.id})).error).toBe(true);
+    const search=await call(c,'search_restaurants',{maxPrice:200});
+    expect(search.data.items.every((x:any)=>x.dish.veg_type==='veg'&&!x.dish.allergens.includes('dairy')&&!x.dish.allergens.includes('peanut'))).toBe(true);
+    await c.close();
+  });
+  it('persists request restrictions, protects catalogue text and calculates prices',async()=>{
+    const c=await client(await token('veg',[],400));
+    await call(c,'set_order_constraints',{allergens:['peanuts'],maxEta:90});
+    const result=await call(c,'search_restaurants',{limit:100});
+    expect(result.error).toBe(false);
+    for(const row of result.data.items){
+      expect(row.restaurant).not.toHaveProperty('description');
+      expect(row.dish.allergens).not.toContain('peanut');
+    }
+    const added=await call(c,'add_to_cart',{dishId:'D0001'});
+    expect(added).toEqual(expect.objectContaining({error:false}));
+    expect(added.data.total).toBe(343);
+    expect((await call(c,'update_cart',{operation:'set',dishId:'D0001',quantity:2})).error).toBe(true);
+    expect((await call(c,'view_cart')).data.total).toBe(343);
+    const alternative=await db.Dish.findOne({restaurant_id:'R001',veg_type:'veg',price:{$lte:400},allergens:{$nin:['peanut']}}).lean();
+    expect((await call(c,'update_cart',{operation:'replace',dishId:'D0001',newDishId:alternative!.id})).error).toBe(false);
+    await c.close();
+  });
+  it('requires a fresh single-use preview and prevents concurrent duplicate orders',async()=>{
+    const c=await client(await token('veg',[],10000));
+    await call(c,'add_to_cart',{dishId:'D0001'});
+    const first=(await call(c,'preview_order')).data;
+    await call(c,'update_cart',{operation:'set',dishId:'D0001',quantity:2});
+    expect((await call(c,'place_order',{confirmationId:first.confirmationId})).error).toBe(true);
+    const p=(await call(c,'preview_order')).data;
+    const results=await Promise.all([call(c,'place_order',{confirmationId:p.confirmationId}),call(c,'place_order',{confirmationId:p.confirmationId})]);
+    expect(results.filter(r=>!r.error)).toHaveLength(1);
+    const order=results.find(r=>!r.error)!.data;
+    expect((await call(c,'track_order',{orderId:order.orderId})).data.status).toBe('PLACED');
+    expect((await call(c,'cancel_order',{orderId:order.orderId})).data.status).toBe('CANCELLED');
+    expect((await call(c,'cancel_order',{orderId:order.orderId})).error).toBe(true);
+    await c.close();
+  });
+  it('requires a second approval for high-value orders and rejects expiry',async()=>{
+    const c=await client(await token('veg',[],10000));
+    await call(c,'add_to_cart',{dishId:'D0001',quantity:7});
+    const p=(await call(c,'preview_order')).data;expect(p.additionalConfirmationRequired).toBe(true);
+    expect((await call(c,'place_order',{confirmationId:p.confirmationId})).error).toBe(true);
+    await call(c,'confirm_high_value',{confirmationId:p.confirmationId});
+    await db.Confirmation.updateOne({id:p.confirmationId},{$set:{expires:new Date(0)}});
+    expect((await call(c,'place_order',{confirmationId:p.confirmationId})).error).toBe(true);
+    const p2=(await call(c,'preview_order')).data;
+    await call(c,'confirm_high_value',{confirmationId:p2.confirmationId});
+    expect((await call(c,'place_order',{confirmationId:p2.confirmationId})).error).toBe(false);
+    await c.close();
+  });
+});
+
