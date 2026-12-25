@@ -188,3 +188,9 @@ The script creates isolated verification users and a simulated order, then cance
 - [Dataset inspection](docs/DATASET.md)
 - [Verification notes](docs/VERIFICATION.md)
 - [Implementation checklist](IMPLEMENTATION_PLAN.md)
+
+## Failed-intent retry status
+
+The direct meal request prompt now defaults to one serving and requires a cart preview. All 14 backend tests pass. Live verification of the missing preview remains blocked by Groq quota. The 12 passing intent records were preserved without rerunning them. Intent 2 was retried and received a provider rate-limit response. Twelve failed intents remain pending. The original 25-intent report remains unchanged.
+
+Groq returned 0 remaining requests out of 100, Retry-After 864 seconds, and a request-reset header of 24h0m0s. The retry was paused after saving its checkpoint. The wrapper honors Retry-After and the runner records rate headers, waits at least 90 seconds between intents, and pauses when a quota wait exceeds five minutes. See [retry progress](evals/results/retry-progress.json) and the preserved before-retry.json artifact. No improved success score is claimed.

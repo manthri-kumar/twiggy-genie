@@ -34,3 +34,11 @@ npm.cmd run eval
 ```
 
 Set `EVAL_RESUME=1` to resume the matching checkpoint. Provider quota and network availability can prevent completion. Results use heuristic language checks and require review. Cost covers recorded usage only.
+
+## Failed-intent retry status
+
+The direct meal request prompt now defaults to one serving and requires a cart preview. All 14 backend tests pass. Live verification of the missing preview remains blocked by Groq quota. The 12 passing intent records were preserved without rerunning them. Intent 2 was retried and received a provider rate-limit response. Twelve failed intents remain pending. The original 25-intent report remains unchanged.
+
+Groq returned 0 remaining requests out of 100, Retry-After 864 seconds, and a request-reset header of 24h0m0s. The retry was paused after saving its checkpoint. The wrapper honors Retry-After and the runner records rate headers, waits at least 90 seconds between intents, and pauses when a quota wait exceeds five minutes. See [retry progress](../evals/results/retry-progress.json) and the preserved before-retry.json artifact. No improved success score is claimed.
+
+Resume the saved remaining intents with EVAL_RESUME=1, EVAL_COUNT=25, EVAL_CONCURRENCY=1, EVAL_INTENT_SPACING_MS=90000 and EVAL_BASE_URL=https://twiggy-genie-k3lg.onrender.com, then run npm.cmd run eval. Leave EVAL_RETRY_FAILED unset during resume. The previously retried intent 2 remains blocked in this checkpoint and can be retried separately after quota is restored.

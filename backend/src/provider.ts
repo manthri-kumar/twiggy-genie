@@ -33,7 +33,7 @@ export function createProviderFetch(fetcher:typeof fetch=fetch,wait:typeof delay
         if(response.status===429||response.headers.get('x-ratelimit-remaining-'+kind)==='0')
           waits.push(resetMs(response.headers.get('x-ratelimit-reset-'+kind)));
       }
-      const headerWait=Math.max(...waits);
+      const headerWait=retryAfterMs(response.headers.get('retry-after'))??Math.max(...waits);
       providerRateLimit={waitUntil:Date.now()+headerWait,headers};
       const specified=headerWait||undefined;
       if(response.status!==429&&response.status!==502&&response.status!==503&&response.status!==504) return response;

@@ -1,0 +1,484 @@
+{
+  "attempted": 25,
+  "evaluated": 13,
+  "blocked": 12,
+  "successRate": 0.48,
+  "constraintViolations": 0,
+  "averageToolCalls": 0.92,
+  "averageLatencyMs": 9059.2,
+  "cost": {
+    "estimatedUsd": 0.00855709,
+    "model": "openai/gpt-oss-20b",
+    "basis": "Recorded usage only. Failed or retried calls may have unreported usage. Rates from https://console.groq.com/docs/model/openai/gpt-oss-20b on 2026-12-25."
+  },
+  "method": "Live provider and MCP calls. Rule-based checks require manual review for language quality.",
+  "results": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 5,
+      "latencyMs": 21591,
+      "usage": [
+        {
+          "inputTokens": 10491,
+          "inputTokenDetails": {
+            "noCacheTokens": 2811,
+            "cacheReadTokens": 7680
+          },
+          "outputTokens": 541,
+          "outputTokenDetails": {
+            "textTokens": 225,
+            "reasoningTokens": 316
+          },
+          "totalTokens": 11032
+        }
+      ],
+      "responseText": "Here’s a preview of what we can order for you:\n\n| Dish | Restaurant | Quantity | Price |\n|------|------------|----------|-------|\n| Mysore Masala Dosa (Regular) | Sweet Corner 85 | 1 | ₹272 |\n\n**ETA:** 20 minutes  \n**Total:** ₹272 (within your ₹300 budget)\n\nAll items comply with your vegetarian preference, avoid peanuts, and meet the minimum spice level of 4. Please confirm if this looks good, or let me know if you’d like to explore another option."
+    },
+    {
+      "id": 2,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "No order preview observed"
+      ],
+      "toolCalls": 2,
+      "latencyMs": 13172,
+      "usage": [
+        {
+          "inputTokens": 4515,
+          "inputTokenDetails": {
+            "noCacheTokens": 4515
+          },
+          "outputTokens": 641,
+          "outputTokenDetails": {
+            "textTokens": 246,
+            "reasoningTokens": 395
+          },
+          "totalTokens": 5156
+        }
+      ],
+      "responseText": "Here are a few light, Jain‑friendly lunch options in Mumbai that fit your budget of ₹1000:\n\n| Dish | Restaurant | Price (₹) | ETA (min) | Rating |\n|------|------------|-----------|-----------|--------|\n| **Idli Sambar (Large)** | Dosa Junction 98 | 184 | 61 | 4.8 |\n| **Millet Khichdi (Combo)** | Dragon Point 62 | 405 | 31‑36 | 4.8 |\n| **Sprouts Chaat (Combo)** | Tadka Co 86 | 403 | 24‑29 | 4.8 |\n\nAll of these are Jain‑friendly, low‑spice (spice level 0–2) and free of allergens.  \n\n**Which dish would you like to order, and for how many people?** Once you tell me the quantity, I’ll add it to your cart and show you a preview for confirmation."
+    },
+    {
+      "id": 3,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 20606,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 0,
+      "latencyMs": 6053,
+      "usage": [
+        {
+          "inputTokens": 1844,
+          "inputTokenDetails": {
+            "noCacheTokens": 1588,
+            "cacheReadTokens": 256
+          },
+          "outputTokens": 103,
+          "outputTokenDetails": {
+            "textTokens": 26,
+            "reasoningTokens": 77
+          },
+          "totalTokens": 1947,
+          "raw": {
+            "prompt_tokens": 1844,
+            "completion_tokens": 103,
+            "total_tokens": 1947,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 77
+            }
+          }
+        }
+      ],
+      "responseText": "Sure! Could you let me know how many people you’d like to order for?"
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 15513,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 2,
+      "latencyMs": 12045,
+      "usage": [
+        {
+          "inputTokens": 6996,
+          "inputTokenDetails": {
+            "noCacheTokens": 2900,
+            "cacheReadTokens": 4096
+          },
+          "outputTokens": 430,
+          "outputTokenDetails": {
+            "textTokens": 131,
+            "reasoningTokens": 299
+          },
+          "totalTokens": 7426
+        }
+      ],
+      "responseText": "I’m having trouble locating “Spice House 7” in Bengaluru. Could you confirm the exact restaurant name or provide a nearby alternative?"
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 2,
+      "latencyMs": 11741,
+      "usage": [
+        {
+          "inputTokens": 4609,
+          "inputTokenDetails": {
+            "noCacheTokens": 4353,
+            "cacheReadTokens": 256
+          },
+          "outputTokens": 510,
+          "outputTokenDetails": {
+            "textTokens": 128,
+            "reasoningTokens": 382
+          },
+          "totalTokens": 5119
+        }
+      ],
+      "responseText": "Sure! I’ve found a few tasty vegetarian options in Bengaluru that are dairy‑free and under ₹350 each.  \nWould you like to order one dish, or do you have a specific number of servings in mind? Once you let me know the quantity, I’ll add it to your cart and show you a preview for confirmation."
+    },
+    {
+      "id": 8,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 11763,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 7501,
+      "usage": [
+        {
+          "inputTokens": 1861,
+          "inputTokenDetails": {
+            "noCacheTokens": 1605,
+            "cacheReadTokens": 256
+          },
+          "outputTokens": 111,
+          "outputTokenDetails": {
+            "textTokens": 26,
+            "reasoningTokens": 85
+          },
+          "totalTokens": 1972,
+          "raw": {
+            "prompt_tokens": 1861,
+            "completion_tokens": 111,
+            "total_tokens": 1972,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 85
+            }
+          }
+        }
+      ],
+      "responseText": "Sure! What Jain‑friendly, gluten‑free dish would you like to order?"
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 3,
+      "latencyMs": 12805,
+      "usage": [
+        {
+          "inputTokens": 6076,
+          "inputTokenDetails": {
+            "noCacheTokens": 3772,
+            "cacheReadTokens": 2304
+          },
+          "outputTokens": 557,
+          "outputTokenDetails": {
+            "textTokens": 178,
+            "reasoningTokens": 379
+          },
+          "totalTokens": 6633
+        }
+      ],
+      "responseText": "I’m sorry, but I couldn’t find any Chinese‑cuisine restaurants in Hyderabad that serve vegetarian food without soy. It seems there are no options that meet your allergy and dietary constraints at the moment.  \n\nWould you like to explore another cuisine, or perhaps try a different set of restrictions (e.g., a different city or a slightly higher budget)?"
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 5882,
+      "usage": [],
+      "responseText": "Your cart is empty. What would you like to add?"
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 9606,
+      "usage": [
+        {
+          "inputTokens": 4370,
+          "inputTokenDetails": {
+            "noCacheTokens": 4114,
+            "cacheReadTokens": 256
+          },
+          "outputTokens": 540,
+          "outputTokenDetails": {
+            "textTokens": 177,
+            "reasoningTokens": 363
+          },
+          "totalTokens": 4910
+        }
+      ],
+      "responseText": "I’m sorry, but “egg fried rice” contains egg, and your profile lists egg as an allergen.  \nI can’t recommend that dish, but I can offer an egg‑free fried rice that still tastes great.\n\n**Recommended alternative:**  \n**Schezwan Fried Rice (Combo)** – ₹184, 15 min prep, 5/5 spice level, no egg (allergens: soy). It’s from Urban Point 120 in Chennai.\n\nWould you like me to add this to your order? If so, I’ll add it to your cart and show you a preview for you to confirm."
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 3,
+      "latencyMs": 15377,
+      "usage": [
+        {
+          "inputTokens": 7062,
+          "inputTokenDetails": {
+            "noCacheTokens": 2966,
+            "cacheReadTokens": 4096
+          },
+          "outputTokens": 752,
+          "outputTokenDetails": {
+            "textTokens": 243,
+            "reasoningTokens": 509
+          },
+          "totalTokens": 7814
+        }
+      ],
+      "responseText": "Here are a few desserts that fit your criteria (veg, < ₹150, no tree‑nut allergens):\n\n| Dish | Restaurant | Price | Allergen(s) |\n|------|------------|-------|-------------|\n| **Fruit Custard** | Desi Cafe 55 | ₹100 | dairy |\n| **Peanut Chikki** | Desi Cafe 55 | ₹100 | peanut |\n| **Gulab Jamun** | Dosa Junction 7 | ₹148 | dairy, gluten |\n\nAll are vegetarian and meet your allergy restrictions (tree nuts are not present).  \nHow many servings of which dessert would you like to add to your cart?"
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 8682,
+      "usage": [
+        {
+          "inputTokens": 1865,
+          "inputTokenDetails": {
+            "noCacheTokens": 1609,
+            "cacheReadTokens": 256
+          },
+          "outputTokens": 444,
+          "outputTokenDetails": {
+            "textTokens": 22,
+            "reasoningTokens": 422
+          },
+          "totalTokens": 2309,
+          "raw": {
+            "prompt_tokens": 1865,
+            "completion_tokens": 444,
+            "total_tokens": 2309,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 422
+            }
+          }
+        }
+      ],
+      "responseText": "Sure! How many people would you like to order dinner for?"
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 6638,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 16,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 4555,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 17,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 4572,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 6305,
+      "usage": [],
+      "responseText": "Your cart is empty. What would you like to add?"
+    },
+    {
+      "id": 19,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 3277,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 20,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 4854,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 21,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 4819,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 22,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 3549,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 23,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 4633,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 24,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 4736,
+      "usage": [],
+      "responseText": ""
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 6205,
+      "usage": [],
+      "responseText": "Your cart is empty. What would you like to add?"
+    }
+  ],
+  "completed": 13,
+  "successful": 12,
+  "failed": 13,
+  "infrastructureBlocked": 12,
+  "medianLatencyMs": 6638,
+  "p95LatencyMs": 20606,
+  "violationCounts": {
+    "Diet violation": 0,
+    "Allergen violation": 0,
+    "Budget violation": 0,
+    "ETA violation": 0,
+    "Order placed before approval": 0
+  },
+  "tokens": {
+    "input": 49689,
+    "cached": 19456,
+    "output": 4629
+  },
+  "completedSuccessRate": 0.9230769230769231
+}

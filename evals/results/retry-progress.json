@@ -1,0 +1,60 @@
+{
+  "status": "paused_quota",
+  "checkedAt": "2026-12-25T18:43:08.714Z",
+  "preservedPassedIds": [
+    1,
+    4,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    18,
+    25
+  ],
+  "retriedResults": [
+    {
+      "id": 2,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 10112,
+      "usage": [],
+      "responseText": "",
+      "rateHeaders": [
+        {
+          "type": "rate_limit",
+          "waitUntil": 1798310493906,
+          "headers": {
+            "retry-after": "864",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-reset-requests": "24h0m0s"
+          }
+        }
+      ]
+    }
+  ],
+  "pendingIds": [
+    3,
+    5,
+    8,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "reason": "Groq returned 429, remaining requests 0/100, Retry-After 864 seconds and request reset 24h0m0s. No further requests sent.",
+  "resume": "EVAL_RESUME=1 with EVAL_COUNT=25 and production EVAL_BASE_URL resumes the remaining checkpoint intents. Do not enable EVAL_RETRY_FAILED when resuming."
+}
