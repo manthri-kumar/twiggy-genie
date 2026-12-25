@@ -31,7 +31,7 @@
     24
   ],
   "nextRequestAt": "2026-12-25T19:00:19.332Z",
-  "checkedAt": "2026-12-25T18:46:18.113Z",
+  "checkedAt": "2026-12-25T18:47:56.581Z",
   "preservedPassedIds": [
     1,
     4,
@@ -55,7 +55,7 @@
         "Genie is experiencing high demand. Your cart is saved. Please try again shortly. [provider/rate_limit]"
       ],
       "toolCalls": 0,
-      "latencyMs": 6138,
+      "latencyMs": 5622,
       "usage": [],
       "responseText": "",
       "rateHeaders": [
@@ -87,6 +87,6 @@
     23,
     24
   ],
-  "reason": "Quota still exhausted. Intent 2 returned provider/rate_limit. Latest Groq headers report remaining requests 0/100, Retry-After 864 seconds, reset requests 24h0m0s.",
-  "nextRequestNote": "Earliest retry suggested by Retry-After. Quota restoration and capacity for a complete multi-call intent are not guaranteed."
+  "reason": "Intent 2 returned provider/rate_limit while the production provider cooldown remains active. Retained Groq headers show 0/100 requests remaining. This response does not establish a fresh upstream quota reading. Other failed intents were not sent.",
+  "nextRequestNote": "Earliest retry suggested by provider headers. Quota restoration and capacity for a complete multi-call intent are not guaranteed."
 }
