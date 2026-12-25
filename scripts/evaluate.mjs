@@ -51,7 +51,9 @@ if(process.env.EVAL_RETRY_FAILED==='1'){
   const prior=JSON.parse(await readFile(new URL(process.env.EVAL_RETRY_SOURCE??'latest.json',directory),'utf8'));
   if(prior.attempted!==selected.length) throw Error('Prior results count mismatch');
   try{await writeFile(new URL('before-retry.json',directory),JSON.stringify(prior,null,2),{flag:'wx'});}catch(error){if(error.code!=='EEXIST')throw error;}
-  results=prior.results.filter(r=>r.success);
+  const retryIds=process.env.EVAL_RETRY_IDS?.split(',').map(Number);
+  if(retryIds?.some(id=>!selected.some(i=>i.id===id)))throw Error('Unknown retry intent ID');
+  results=prior.results.filter(r=>r.success||(retryIds&&!retryIds.includes(r.id)));
 }
 if(process.env.EVAL_RESUME==='1'){
   const saved=JSON.parse(await readFile(checkpoint,'utf8'));
@@ -123,5 +125,5 @@ summary.configuration=process.env.EVAL_RETRY_FAILED==='1'?'mixed retry retaining
 summary.provenance=results.map(r=>({id:r.id,source:r.providerAttempts?'instrumented live retry':'preserved prior result',models:r.providerAttempts?[...new Set(r.providerAttempts.filter(e=>e.status===200).map(e=>e.provider+'/'+e.model))]:['groq/openai/gpt-oss-20b'],attempts:r.providerAttempts??[],note:r.providerAttempts?undefined:'Model from original run configuration, not per-request instrumentation.'}));
 await mkdir(new URL('../evals/results/',import.meta.url),{recursive:true});
 await writeFile(new URL('../evals/results/'+(process.env.EVAL_OUTPUT??(process.env.EVAL_DIAGNOSTIC?'provider-diagnostic.json':'latest.json')),import.meta.url),JSON.stringify(summary,null,2));
-console.log(JSON.stringify({...summary,results:undefined},null,2));
+console.log(JSON.stringify({...summary,results:undefined,provenance:undefined},null,2));
 if(results.some(r=>!r.success)) process.exitCode=1;
