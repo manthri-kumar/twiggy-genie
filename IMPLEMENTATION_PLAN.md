@@ -10,5 +10,5 @@
 - [ ] Run 25 or more real provider evaluations
 - [x] Add deployment configuration and documentation
 - [ ] Configure production services and seed Atlas
-- [ ] Publish a new public GitHub repository
+- [x] Publish and verify the new public GitHub repository
 - [ ] Deploy Render and Vercel and verify production

@@ -6,7 +6,7 @@ A simulated food-ordering application with a React workspace, a MongoDB commerce
 
 | Resource | Status |
 | --- | --- |
-| Public GitHub repository | Pending GitHub authentication |
+| Public GitHub repository | [manthri-kumar/twiggy-genie](https://github.com/manthri-kumar/twiggy-genie) |
 | Vercel application | Pending production backend configuration |
 | Render API and MCP endpoint | Pending production credentials and deployment |
 
