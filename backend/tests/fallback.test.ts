@@ -20,6 +20,14 @@ describe('provider fallback',()=>{
     expect(events[1].cached).toBe(true);
     expect(JSON.stringify(events)).not.toContain('secret');
   });
+  it('uses the token reset when Retry-After is absent and request quota remains',async()=>{
+    const events:import('../src/llm.js').ProviderAttempt[]=[];
+    const fetcher=vi.fn().mockResolvedValue(new Response('',{status:429,headers:{'x-ratelimit-remaining-requests':'99','x-ratelimit-remaining-tokens':'4909','x-ratelimit-reset-tokens':'23.182s'}}));
+    const started=Date.now();const wrapped=llm.modelFetch('groq','header-reset-test',e=>events.push(e),fetcher as typeof fetch);
+    expect((await wrapped('https://example.test')).status).toBe(429);
+    expect(events[0].waitUntil-started).toBeGreaterThanOrEqual(23182);
+    expect(events[0].waitUntil-started).toBeLessThan(24182);
+  });
   it('bounds transient outage backoff and reuses the model cooldown',async()=>{
     const events:import('../src/llm.js').ProviderAttempt[]=[];
     const fetcher=vi.fn().mockResolvedValue(new Response('',{status:503}));

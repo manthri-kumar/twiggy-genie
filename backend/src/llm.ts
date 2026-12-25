@@ -23,7 +23,8 @@ export function modelFetch(provider:string,model:string,observe:(event:ProviderA
     const reset=Math.max(...['requests','tokens'].map(kind=>response.headers.get('x-ratelimit-remaining-'+kind)==='0'?resetMs(response.headers.get('x-ratelimit-reset-'+kind)):0));
     const failures=(transientFailures.get(key)??0)+1;
     if(response.status>=500)transientFailures.set(key,failures);else if(response.ok)transientFailures.delete(key);
-    const wait=response.status===429?(retryAfterMs(response.headers.get('retry-after'))??(reset||60000)):
+    const tokenReset=resetMs(response.headers.get('x-ratelimit-reset-tokens'));
+    const wait=response.status===429?(retryAfterMs(response.headers.get('retry-after'))??((response.headers.get('x-ratelimit-remaining-requests')==='0'?reset:tokenReset||reset)||60000)):
       response.status>=500?(retryAfterMs(response.headers.get('retry-after'))??Math.min(30000,500*2**Math.min(failures-1,6)+Math.random()*250)):0;
     const event={provider,model,status:response.status,headers,waitUntil:wait?Date.now()+wait:0};
     if(response.status===404)cooldowns.set(key,{...event,waitUntil:Date.now()+86400000});
@@ -52,7 +53,7 @@ export function agentModel(observe:(event:ProviderAttempt)=>void){
     }
     const next=Math.min(...models.map(c=>cooldowns.get(c.provider+'/'+c.id)?.waitUntil??Infinity));
     const wait=next-Date.now()+1000+Math.random()*250;
-    if(round<2&&wait>0&&wait<=60000)await delay(wait,undefined,{signal:params.abortSignal});
+    if(round<2&&wait>0&&wait<=65000)await delay(wait,undefined,{signal:params.abortSignal});
     else break;
     }
     throw failure;
