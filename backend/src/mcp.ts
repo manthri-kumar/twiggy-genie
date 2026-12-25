@@ -7,16 +7,31 @@ import * as commerce from './commerce.js';
 import {Fault} from './domain.js';
 const str=z.string().min(1).max(150);
 const num=z.number().nonnegative();
-const spice=z.number().int().min(1).max(5);
+const spice=z.number().int().min(0).max(5);
 const idFields={dishId:str.optional(),dish_id:str.optional(),restaurantId:str.optional(),restaurant_id:str.optional(),orderId:str.optional(),order_id:str.optional(),confirmationId:str.optional(),confirmation_id:str.optional()};
 const filters={city:str.optional(),restaurantName:str.optional(),dishName:str.optional(),cuisine:str.optional(),dietaryCategory:z.enum(['veg','egg','nonveg']).optional(),jainFriendly:z.boolean().optional(),excludeAllergens:z.array(str).max(20).optional(),minSpice:spice.optional(),maxSpice:spice.optional(),maxPrice:num.optional(),minPrice:num.optional(),minRestaurantRating:z.number().min(0).max(5).optional(),minDishRating:z.number().min(0).max(5).optional(),maxEta:num.optional(),available:z.boolean().optional(),sort:z.enum(['rating','price','eta']).optional(),offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(3000).optional()};
 const out=z.object({}).catchall(z.unknown());
+const dish=z.object({id:str,restaurant_id:str,name:str,veg_type:z.enum(['veg','egg','nonveg']),jain_friendly:z.boolean(),spice_level:spice,allergens:z.array(str),price:num,prep_minutes:num,rating:num});
+const restaurant=z.object({id:str,name:str,city:str,cuisine:str,rating:num,is_open:z.boolean(),price_band:num});
+const searchOutput=z.object({total:num,items:z.array(z.object({dish,restaurant,eta:num}))});
+const cartOutput=z.object({
+  items:z.array(z.object({dishId:str,name:str,restaurantId:str,restaurantName:str,quantity:num,unitPrice:num})),
+  subtotal:num,fee:num,total:num,eta:num,valid:z.boolean(),issues:z.array(z.string()),budget:num,limits:out,version:num
+});
+const timeline=z.array(z.object({status:str,at:num}));
+const outputs:Record<string,z.ZodType>={
+  search_restaurants:searchOutput,get_menu:searchOutput,add_to_cart:cartOutput,view_cart:cartOutput,
+  update_cart:cartOutput,preview_order:cartOutput.extend({address:z.string(),confirmationId:str,expires:z.string(),additionalConfirmationRequired:z.boolean()}),
+  place_order:z.object({orderId:str,status:str,total:num}),
+  track_order:z.object({orderId:str,status:str,timeline,snapshot:out}),
+  cancel_order:z.object({orderId:str,status:str,timeline})
+};
 function required(v:string|undefined,label:string) {if(!v) throw new Fault('INVALID_INPUT',label+' is required');return v;}
 function result(value:any) {return {content:[{type:'text' as const,text:JSON.stringify(value)}],structuredContent:value as Record<string,unknown>};}
 export function makeMcp(user:string) {
   const m=new McpServer({name:'twiggy-genie',version:'1.0.0'});
   const register=(name:string,description:string,inputSchema:z.ZodType,fn:(a:any)=>Promise<unknown>)=>{
-    m.registerTool(name,{description,inputSchema,outputSchema:out},async (a:any)=>{
+    m.registerTool(name,{description,inputSchema,outputSchema:outputs[name]??out},async (a:any)=>{
       try{return result(await fn(a));}
       catch(e){const f=e instanceof Fault?e:new Fault('INTERNAL_ERROR','Operation failed',500);
         return {...result({error:{code:f.code,message:f.message}}),isError:true};}
@@ -25,11 +40,11 @@ export function makeMcp(user:string) {
   const mapFilters=(a:any)=>({...a,restaurantId:a.restaurantId??a.restaurant_id,dishName:a.dishName??a.dish_name,
     maxPrice:a.maxPrice??a.max_price,maxEta:a.maxEta??a.max_eta_minutes,minSpice:a.minSpice??a.min_spice,maxSpice:a.maxSpice??a.max_spice,
     excludeAllergens:a.excludeAllergens??a.exclude_allergens});
-  const filterSchema={...filters,dish_name:str.optional(),max_price:num.optional(),max_eta_minutes:num.optional(),min_spice:spice.optional(),max_spice:spice.optional(),exclude_allergens:z.array(str).optional(),restaurant_id:str.optional(),restaurantId:str.optional()};
+  const filterSchema={...filters,dish_name:str.optional(),max_price:num.optional(),max_eta_minutes:num.optional(),min_spice:spice.optional(),max_spice:spice.optional(),exclude_allergens:z.array(str).optional(),restaurant_id:str.optional(),restaurantId:str.optional(),budget:num.optional(),max_total:num.optional(),diet:z.enum(['veg','jain','eggetarian','nonveg']).optional()};
   register('search_restaurants','Search the live catalogue. Profile and active restrictions always apply.',z.object(filterSchema),async a=>{
     const q=mapFilters(a);
-    if(q.excludeAllergens?.length||q.maxEta!==undefined||q.minSpice!==undefined||q.maxSpice!==undefined)
-      await commerce.tighten(user,{allergens:q.excludeAllergens??[],maxEta:q.maxEta,minSpice:q.minSpice,maxSpice:q.maxSpice});
+    if(q.excludeAllergens?.length||q.maxEta!==undefined||q.minSpice!==undefined||q.maxSpice!==undefined||q.budget!==undefined||q.max_total!==undefined||q.diet)
+      await commerce.tighten(user,{allergens:q.excludeAllergens??[],diet:q.diet,budget:q.budget??q.max_total,maxEta:q.maxEta,minSpice:q.minSpice,maxSpice:q.maxSpice});
     return commerce.search(user,q);
   });
   register('get_menu','Retrieve compatible dishes for a restaurant.',z.object(filterSchema),async a=>commerce.menu(user,required(a.restaurantId??a.restaurant_id,'restaurantId'),mapFilters(a)));
@@ -53,4 +68,3 @@ export async function mcpHandler(req:Request,res:Response) {
   await server.connect(transport);
   await transport.handleRequest(req,res,req.body);
 }
-

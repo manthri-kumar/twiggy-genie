@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build -w frontend",
+  "outputDirectory": "frontend/dist",
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

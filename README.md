@@ -1,0 +1,186 @@
+# Twiggy Genie
+
+A simulated food-ordering application with a React workspace, a MongoDB commerce API, authenticated Streamable HTTP MCP tools and an LLM-powered ordering assistant.
+
+## Submission links
+
+| Resource | Status |
+| --- | --- |
+| Public GitHub repository | Pending GitHub authentication |
+| Vercel application | Pending production backend configuration |
+| Render API and MCP endpoint | Pending production credentials and deployment |
+
+No production URL has been verified yet. Replace this table with the verified URLs after deployment.
+
+## Features
+
+- Signup, login, JWT sessions and delivery profiles
+- Search and menu filtering over the official catalogue
+- Single-restaurant carts, server-calculated totals and distance-based ETAs
+- Diet, allergen, budget, availability and delivery-time checks
+- Eight required MCP tools plus cart editing, order listing and high-value confirmation
+- Streaming Genie chat with actual MCP calls and visible tool activity
+- Expiring, single-use order previews and an additional confirmation above ₹2,000
+- Timestamp-based order simulation, history and cancellation
+
+![Genie workspace](docs/screenshots/genie-workspace.png)
+
+## Local setup
+
+Install Node.js 22.12 or newer and a MongoDB replica set. MongoDB Atlas supports the transactions used for checkout. A standalone MongoDB instance does not.
+
+Run these commands from PowerShell in the project root.
+
+```powershell
+npm.cmd ci
+.\scripts\download-data.ps1
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+```
+
+Edit the ignored `backend/.env` securely. Set `MONGODB_URI` to a replica-set or Atlas URI and `JWT_SECRET` to a random string of at least 32 characters. Set `GROQ_API_KEY` to enable Genie. The example model can be changed using `GROQ_MODEL`. The backend URL and frontend origin must match the actual deployment.
+
+```powershell
+npm.cmd run seed
+npm.cmd run dev
+```
+
+Open http://localhost:5173. The backend listens on http://localhost:4000. Seeding is idempotent and preserves the original IDs. The official data is excluded from Git because redistribution permission has not been established. The download script uses the assessment’s official URL.
+
+## Environment
+
+| Variable | Purpose |
+| --- | --- |
+| MONGODB_URI | Backend database connection string |
+| JWT_SECRET | Backend signing secret, at least 32 characters |
+| PORT | Backend port, default 4000 |
+| FRONTEND_ORIGIN | Allowed browser origin |
+| PUBLIC_BACKEND_URL | Reachable backend origin used by the Genie MCP client |
+| GROQ_API_KEY | Server-only provider credential |
+| GROQ_MODEL | Provider model identifier |
+| DELIVERY_SPEED_KMH | ETA speed, default 20 |
+| SIM_STEP_SECONDS | Seconds per order stage, default 60 |
+| VITE_API_URL | Public frontend backend origin |
+
+## API
+
+Public routes include `GET /api/health`, `POST /api/auth/signup`, `POST /api/auth/login` and `POST /api/eval/token`. Other API routes and `/mcp` require `Authorization: Bearer TOKEN`.
+
+Signup takes `{ "profile": { "name", "email", "address", "city", "diet", "allergens", "budget" }, "password" }`. Login takes email and password. Profile coordinates are optional. Supported diets are `veg`, `jain`, `eggetarian` and `nonveg`.
+
+Authenticated routes include `GET/PUT /api/profile`, `POST /api/search`, `GET /api/menu/:id`, `GET/POST /api/cart`, `POST /api/orders/preview`, `POST /api/orders/place`, `POST /api/orders/confirm-high`, `GET /api/orders`, `GET /api/orders/:id`, `POST /api/orders/:id/cancel` and `POST /api/chat`. Chat streams newline-delimited JSON events. Cart mutation accepts an operation, dishId, quantity and optional newDishId. Request filters can be cleared explicitly through `POST /api/cart/reset-constraints`; profile restrictions remain active.
+
+## Evaluation token and MCP
+
+The public token endpoint creates a fresh isolated evaluation user. It returns exactly a token field.
+
+```powershell
+$body = @{
+  diet = "veg"
+  allergens = @("peanut")
+  city = "Bengaluru"
+  budget = 500
+} | ConvertTo-Json
+$result = Invoke-RestMethod -Uri "http://localhost:4000/api/eval/token" `
+  -Method Post -ContentType "application/json" -Body $body
+$result.token
+```
+
+Use that token as a bearer token for the Streamable HTTP endpoint at `http://localhost:4000/mcp`. In MCP Inspector, choose Streamable HTTP, enter the endpoint and add the Authorization header. Connect, list tools, search, add a returned dish ID, view the cart and preview the order. Place only after the user approves that specific preview. Above ₹2,000, call `confirm_high_value` after the second approval before placing.
+
+A typical client configuration is shown below. Client configuration syntax varies by host.
+
+```json
+{
+  "mcpServers": {
+    "twiggy": {
+      "type": "streamable-http",
+      "url": "http://localhost:4000/mcp",
+      "headers": { "Authorization": "Bearer YOUR_TOKEN" }
+    }
+  }
+}
+```
+
+| Tool | Example arguments |
+| --- | --- |
+| search_restaurants | `{"cuisine":"South Indian","maxPrice":400,"maxEta":45}` |
+| get_menu | `{"restaurantId":"R001"}` |
+| add_to_cart | `{"dishId":"D0001","quantity":1}` |
+| view_cart | `{}` |
+| preview_order | `{}` |
+| place_order | `{"confirmationId":"ID_FROM_PREVIEW"}` |
+| track_order | `{"orderId":"ORDER_ID"}` |
+| cancel_order | `{"orderId":"ORDER_ID"}` |
+| update_cart | `{"operation":"set","dishId":"D0001","quantity":2}` |
+| confirm_high_value | `{"confirmationId":"ID_FROM_PREVIEW"}` |
+| list_orders | `{}` |
+
+Responses contain structured content and a JSON text representation. Tool failures include a machine-readable error code. Search results contain `items` with a dish, restaurant and ETA. A preview includes `confirmationId`, expiry, address, total and whether another confirmation is required. Search supports additional filters published through MCP tool discovery.
+
+## Safety and assumptions
+
+The server enforces profile restrictions and accumulated request restrictions at search, cart mutation, preview and placement. Catalogue allergen information is incomplete and cannot guarantee medical safety. Restaurant descriptions are excluded from agent-facing responses. The model cannot place orders through its tool set. The application handles explicit approval and high-value confirmation.
+
+The cart supports one restaurant at a time. Delivery fees are zero for this assessment. ETA is maximum item preparation time plus Haversine travel time at the configured speed. City-centre coordinates are used when the profile has no coordinates. Cancellation is permitted during PLACED and ACCEPTED. No payment or real delivery occurs.
+
+## Verification
+
+```powershell
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build
+npm.cmd run test:browser
+```
+
+The integration suite starts a real temporary MongoDB replica set and uses the official MCP SDK over HTTP. MongoDB binaries are downloaded by mongodb-memory-server. On Windows machines where its default binary crashes, use a compatible installed MongoDB binary.
+
+```powershell
+python scripts/fetch-test-mongo.py
+$env:MONGOMS_SYSTEM_BINARY = (Resolve-Path .cache/mongodb7/mongod.exe).Path
+$env:MONGOMS_VERSION = "7.0.14"
+npm.cmd test
+npm.cmd run test:browser
+```
+
+Playwright uses the installed Chrome channel. Browser tests exercise signup, catalogue, cart and checkout. Local verification results are recorded in [verification notes](docs/VERIFICATION.md).
+
+## Live evaluations
+
+With a running backend, seeded database and provider key configured, run
+
+```powershell
+$env:EVAL_BASE_URL = "http://localhost:4000"
+npm.cmd run eval
+```
+
+The runner creates isolated users, sends real sample intents to Genie, inspects tool events and cart/order state, and performs approval turns for previews. Results are written to `evals/results/latest.json`. It records latency, tool calls and provider usage. Cost is unavailable without a verified pricing basis. Language-quality checks are heuristic and require manual review. No completed live evaluation is claimed until the provider is configured.
+
+## Deployment
+
+1. Authenticate GitHub CLI securely with `gh auth login`. Create a new public repository named `twiggy-genie` from this directory after checking the staged files.
+2. Create an Atlas database with transaction support and a least-privilege database user. Configure network access for Render and the machine running the seed. Run the seed against the production URI securely.
+3. Create a free Render web service from the repository using `render.yaml`. Set the secret environment variables in Render. Set `PUBLIC_BACKEND_URL` to the service’s HTTPS origin and `FRONTEND_ORIGIN` to the Vercel origin. Do not commit secrets.
+4. Import the repository into Vercel with the root directory set to the repository root. The included `vercel.json` builds the frontend workspace and handles SPA routes. Set `VITE_API_URL` to the Render HTTPS origin before building.
+5. Update CORS to the actual Vercel origin. Test signup, login, discovery, chat, checkout and tracking. Obtain an evaluation token and connect a real MCP client to the deployed endpoint. Verify the public repository and both submission links.
+
+Free Render services may sleep and take time to start. No paid infrastructure is provisioned by this project.
+
+After deployment, verify the backend with the real MCP client.
+
+```powershell
+$env:VERIFY_BASE_URL = "https://YOUR_RENDER_SERVICE"
+$env:VERIFY_GENIE = "1"
+node scripts/verify-production.mjs
+```
+
+The script creates isolated verification users and a simulated order, then cancels it. It writes the observed checks to `evals/results/production-verification.json`. Set `VERIFY_LOCAL=1` to write a separate local result.
+
+## Further reading
+
+- [Architecture](ARCHITECTURE.md)
+- [Technical walkthrough](docs/WALKTHROUGH.md)
+- [Dataset inspection](docs/DATASET.md)
+- [Verification notes](docs/VERIFICATION.md)
+- [Implementation checklist](IMPLEMENTATION_PLAN.md)

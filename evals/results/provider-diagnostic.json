@@ -1,0 +1,24 @@
+{
+  "attempted": 1,
+  "evaluated": 0,
+  "blocked": 1,
+  "successRate": null,
+  "constraintViolations": 0,
+  "averageToolCalls": 0,
+  "averageLatencyMs": 84,
+  "cost": "unavailable",
+  "method": "Live provider and MCP calls. Rule-based checks require manual review for language quality.",
+  "results": [
+    {
+      "id": 1,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "/api/chat returned 503 PROVIDER_UNAVAILABLE"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 84,
+      "usage": []
+    }
+  ]
+}

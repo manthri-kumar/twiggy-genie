@@ -13,7 +13,7 @@ import {mcpHandler} from './mcp.js';
 import {chat} from './agent.js';
 import {Fault,statusAt} from './domain.js';
 const id=z.string().min(1).max(150);
-const qSchema=z.object({city:id.optional(),restaurantName:id.optional(),dishName:id.optional(),cuisine:id.optional(),restaurantId:id.optional(),dietaryCategory:z.enum(['veg','egg','nonveg']).optional(),jainFriendly:z.boolean().optional(),excludeAllergens:z.array(id).max(20).optional(),minSpice:z.number().int().min(1).max(5).optional(),maxSpice:z.number().int().min(1).max(5).optional(),maxPrice:z.number().nonnegative().optional(),minPrice:z.number().nonnegative().optional(),minRestaurantRating:z.number().min(0).max(5).optional(),minDishRating:z.number().min(0).max(5).optional(),maxEta:z.number().nonnegative().optional(),available:z.boolean().optional(),sort:z.enum(['rating','price','eta']).optional(),offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(3000).optional()});
+const qSchema=z.object({city:id.optional(),restaurantName:id.optional(),dishName:id.optional(),cuisine:id.optional(),restaurantId:id.optional(),dietaryCategory:z.enum(['veg','egg','nonveg']).optional(),jainFriendly:z.boolean().optional(),excludeAllergens:z.array(id).max(20).optional(),minSpice:z.number().int().min(0).max(5).optional(),maxSpice:z.number().int().min(0).max(5).optional(),maxPrice:z.number().nonnegative().optional(),minPrice:z.number().nonnegative().optional(),minRestaurantRating:z.number().min(0).max(5).optional(),minDishRating:z.number().min(0).max(5).optional(),maxEta:z.number().nonnegative().optional(),available:z.boolean().optional(),sort:z.enum(['rating','price','eta']).optional(),offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(3000).optional()});
 type Authed=Request & {user:string};
 const auth=async(req:Request,_res:Response,next:NextFunction)=>{try{(req as Authed).user=await authenticate(req.headers.authorization);next();}catch(e){next(e);}};
 const user=(r:Request)=>(r as Authed).user;
@@ -80,4 +80,3 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   await Promise.all(Object.values(mongoose.models).map(m=>m.init()));
   createApp().listen(config.PORT,'0.0.0.0',()=>console.log(JSON.stringify({event:'listening',port:config.PORT})));
 }
-

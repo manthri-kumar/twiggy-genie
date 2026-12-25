@@ -32,9 +32,18 @@ async function client(t:string){
   await c.connect(new StreamableHTTPClientTransport(new URL(base+'/mcp'),{requestInit:{headers:{Authorization:'Bearer '+t}}}));return c;
 }
 async function call(c:Client,name:string,args:Record<string,unknown>={}){
-  const r=await c.callTool({name,arguments:args});return {data:r.structuredContent as any,error:!!r.isError};
+  const r=await c.callTool({name,arguments:args});
+  if(r.isError&&!r.structuredContent) console.error(name,JSON.stringify(r.content));
+  return {data:r.structuredContent as any,error:!!r.isError};
 }
 describe('real MongoDB and MCP',()=>{
+  it('extracts multiple explicit restrictions without confusing time and budget',async()=>{
+    const {parseLimits}=await import('../src/agent.js');
+    const limits=parseLimits('Spicy vegetarian food under ₹300 in 30 minutes, allergic to peanuts and dairy');
+    expect(limits).toMatchObject({diet:'veg',budget:300,maxEta:30,minSpice:4});
+    expect(limits.allergens).toEqual(expect.arrayContaining(['peanut','dairy']));
+    expect(parseLimits('food within 30 minutes').budget).toBeUndefined();
+  });
   it('signs up and logs in, rejecting bad and expired credentials',async()=>{
     const profile={name:'Test User',email:'signup@example.com',address:'12 Test Road',city:'Bengaluru',diet:'veg',allergens:[],budget:1000,lat:null,lng:null};
     const signup=await request(app).post('/api/auth/signup').send({profile,password:'secure-password'});
@@ -127,4 +136,3 @@ describe('real MongoDB and MCP',()=>{
     await c.close();
   });
 });
-

@@ -1,0 +1,27 @@
+# Technical walkthrough
+
+## Why does confirmation live in code?
+
+The model can misunderstand instructions or receive hostile data. In `commerce.ts`, `preview` creates a random, expiring ID bound to the user and a hash of the cart version, profile, restrictions and total. `place` rechecks the snapshot and consumes the ID in the same MongoDB transaction that creates the order. A unique confirmation index and transaction retries prevent duplicate orders. Orders above ₹2,000 also require `approveHigh`.
+
+## When does Genie ask or act?
+
+Search and cart operations are reversible. The prompt asks for clarification when a request is ambiguous. The server in `agent.ts` only allows placement after an exact approval response or a matching preview button. The model never receives the placement tool. High-value previews require two separate approvals. Cart changes invalidate the preview.
+
+## Observed issue and retest
+
+The first live evaluation diagnostic attempted intent 1, “order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian.” The expected result was a constrained preview. The backend returned 503 with PROVIDER_UNAVAILABLE because no Groq key was configured. No model call or completed evaluation occurred. Production evaluation remains pending credentials.
+
+A separate real MongoDB integration test exposed a checkout failure after saving request restrictions. Adding D0001 should have succeeded, but the tool returned CART_INVALID. Undefined optional limit fields had been stored as null by the database driver and were treated as active limits. `readCart` now normalizes optional fields and `tighten` omits undefined values before persistence. The full integration suite passed on retest. This was an integration failure, and a live agent retest is still required.
+
+The MCP output-schema test also caught a dataset discrepancy. The README describes spice levels 1–5, while 430 actual dishes have level 0. A schema that rejected level 0 caused valid search results to fail validation. The MCP and REST schemas now accept 0–5 while preserving the original values.
+
+## Other discussion points
+
+- MCP is a protocol for discovering and calling tools. `mcp.ts` exposes the commerce operations over Streamable HTTP. `agent.ts` connects through the official SDK client using the user’s bearer token.
+- `domain.ts` maps dietary categories and normalized allergens to catalogue records. `commerce.ts` validates again on mutation, preview and placement.
+- Catalogue descriptions never enter tool outputs. Structured fields are allowlisted. Authentication and ownership checks remain in code even if the model receives hostile text.
+- ETA uses Haversine distance, configured speed and the maximum preparation time across items.
+- `auth.ts` verifies signed JWTs. Every cart, confirmation, conversation and order is scoped to the verified subject.
+- Order status is derived from the saved creation time and configured step duration. Polling persists progress. Cancellation is allowed only while placed or accepted.
+- Render hosts the API and MCP together. Vercel hosts the frontend and Atlas provides transactions and persistence.

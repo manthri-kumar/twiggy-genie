@@ -23,6 +23,12 @@ export function parseLimits(text:string):Partial<Limits> {
   const time=t.match(/(?:within|in|under|below|arrives? in)\s*(\d{1,3})\s*(?:minutes?|mins?)/);
   if(time) out.maxEta=Number(time[1]);
   const allergens:Record<string,string>={peanuts:'peanut',peanut:'peanut',groundnuts:'peanut',dairy:'dairy',milk:'dairy',gluten:'gluten',wheat:'gluten',soy:'soy',soya:'soy',eggs:'egg',egg:'egg','tree nuts':'tree_nut','tree_nut':'tree_nut',shellfish:'shellfish',prawns:'shellfish'};
+  const clauses=t.matchAll(/\b(?:no|without|avoid|allergic to|allergy to|free of)\s+((?:tree nuts|tree_nut|groundnuts|peanuts?|dairy|milk|gluten|wheat|soy|soya|eggs?|shellfish|prawns)(?:\s*(?:,|and|or|&)\s*(?:tree nuts|tree_nut|groundnuts|peanuts?|dairy|milk|gluten|wheat|soy|soya|eggs?|shellfish|prawns))*)/g);
+  for(const clause of clauses){
+    for(const part of clause[1].split(/\s*(?:,|\band\b|\bor\b|&)\s*/)){
+      if(allergens[part]) out.allergens!.push(allergens[part]);
+    }
+  }
   for(const [word,key] of Object.entries(allergens)){
     const escaped=word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     if(new RegExp('(?:no|without|avoid|allergic to|allergy to|free of)\\s+'+escaped+'\\b|\\b'+escaped+'[ -]free\\b','i').test(t)) out.allergens!.push(key);
@@ -31,6 +37,7 @@ export function parseLimits(text:string):Partial<Limits> {
   if(/\bjain\b/.test(t)) out.diet='jain';
   else if(/\b(vegetarian|veg food|veg meal)\b/.test(t)) out.diet='veg';
   if(/\b(mild|less spicy)\b/.test(t)) {delete out.minSpice;out.maxSpice=2;}
+  out.allergens=[...new Set(out.allergens)];
   return out;
 }
 export async function chat(req:Request,res:Response,user:string) {
@@ -45,7 +52,7 @@ export async function chat(req:Request,res:Response,user:string) {
   res.status(200).set({'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
   res.flushHeaders();
   send({type:'conversation',id});
-  let answer='',pending:any=null;
+  let answer='',pending:any=null,cartChanged=false;
   const call=async(name:string,args:Record<string,unknown>)=>{
     send({type:'tool_start',name});
     const r=await client.callTool({name,arguments:args});
@@ -60,8 +67,9 @@ export async function chat(req:Request,res:Response,user:string) {
     if(input.confirmationId&&!approval) throw new Fault('INVALID_CONFIRMATION','Preview is no longer active');
     if(approval && oldPending) {
       if(oldPending.high&&oldPending.stage===0){
-        await call('confirm_high_value',{confirmationId:oldPending.confirmationId});
-        pending={...oldPending,stage:1}; answer='Please confirm the high-value order once more to place it.';
+        const high=await call('confirm_high_value',{confirmationId:oldPending.confirmationId});
+        if(high.error) answer='This preview is no longer valid. Please review the order again.';
+        else {pending={...oldPending,stage:1}; answer='Please confirm the high-value order once more to place it.';}
       } else {
         const r=await call('place_order',{confirmationId:oldPending.confirmationId});
         answer=r.orderId?'Order placed. Order ID: '+r.orderId:'The order could not be placed. Please preview again.';
@@ -80,6 +88,7 @@ export async function chat(req:Request,res:Response,user:string) {
         tools[t.name]=tool({description:t.description??t.name,inputSchema:jsonSchema(t.inputSchema as any),
           execute:async(args:any)=>{
             const data=await call(t.name,args);
+            if(['add_to_cart','update_cart'].includes(t.name)&&!data.error){cartChanged=true;pending=null;}
             if(t.name==='preview_order'&&data.confirmationId) pending={confirmationId:data.confirmationId,high:data.additionalConfirmationRequired,stage:0};
             return data;
           }});
@@ -93,6 +102,10 @@ export async function chat(req:Request,res:Response,user:string) {
         if(part.type==='text-delta'){answer+=part.text;send({type:'text',text:part.text});}
         if(part.type==='error') throw new Error('Provider stream failed');
       }
+      if(cartChanged&&!pending){
+        const data=await call('preview_order',{});
+        if(data.confirmationId) pending={confirmationId:data.confirmationId,high:data.additionalConfirmationRequired,stage:0};
+      }
       const usage=await result.totalUsage;
       send({type:'usage',usage});
     }
@@ -104,4 +117,3 @@ export async function chat(req:Request,res:Response,user:string) {
   } finally {await client.close();}
   res.end();
 }
-

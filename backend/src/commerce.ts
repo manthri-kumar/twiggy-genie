@@ -96,7 +96,7 @@ async function snapshot(user:string,c:CartData,p:Profile,s?:mongoose.ClientSessi
   const r=items[0]&&rs.get(items[0].restaurantId);
   const minutes=r?eta(r,items.map(i=>i.dish),p,config.DELIVERY_SPEED_KMH):0;
   if(c.limits.maxEta!==undefined && minutes>c.limits.maxEta) issues.push('Delivery time exceeded');
-  return {items:items.map(({dish:_d,...i})=>i),subtotal,fee,total,eta:minutes,valid:issues.length===0,issues:[...new Set(issues)],budget:budgetFor(p,c.limits),version:c.version};
+  return {items:items.map(({dish:_d,...i})=>i),subtotal,fee,total,eta:minutes,valid:issues.length===0,issues:[...new Set(issues)],budget:budgetFor(p,c.limits),limits:c.limits,version:c.version};
 }
 export async function viewCart(user:string) {
   const [c,p]=await Promise.all([readCart(user),loadProfile(user)]);
@@ -207,5 +207,3 @@ export async function cancel(user:string,id:string) {
     return {orderId:id,status:'CANCELLED',timeline};
   });
 }
-
-
