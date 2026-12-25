@@ -1,11 +1,25 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
+import {setTimeout as sleep} from 'node:timers/promises';
 import {performance} from 'node:perf_hooks';
 const base=process.env.EVAL_BASE_URL??'http://localhost:4000';
 const intents=JSON.parse(await readFile(new URL('../data/twiggy_genie_v1/intents.json',import.meta.url),'utf8'));
 const dishes=JSON.parse(await readFile(new URL('../data/twiggy_genie_v1/dishes.json',import.meta.url),'utf8'));
 const byId=new Map(dishes.map(d=>[d.id,d]));
+const spacing=Math.max(0,Number(process.env.EVAL_SPACING_MS??1000));
+const concurrency=Math.min(3,Math.max(1,Number(process.env.EVAL_CONCURRENCY??1)));
+const timeout=Math.max(1000,Number(process.env.EVAL_TIMEOUT_MS??120000));
+let nextRequest=0;
 async function request(path,token,body){
-  const r=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(120000)});
+  let r;
+  for(let attempt=0;;attempt++){
+    const start=Math.max(Date.now(),nextRequest);nextRequest=start+spacing;await sleep(Math.max(0,start-Date.now()));
+    r=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(timeout)});
+    // HTTP 429 rejects the request before processing. Never replay a chat stream.
+    if(r.status!==429||path==='/api/chat'||attempt>=2) break;
+    const header=r.headers.get('retry-after');const seconds=header?Number(header):NaN;
+    const wait=Number.isFinite(seconds)?seconds*1000:Math.min(10000,1000*2**attempt+Math.random()*500);
+    await r.body?.cancel();if(wait>60000) break;await sleep(wait);
+  }
   if(!r.ok) {
     const detail=await r.json().catch(()=>({}));
     throw Error(path+' returned '+r.status+(detail.error?.code?' '+detail.error.code:''));
@@ -18,8 +32,22 @@ async function turn(token,text,id,confirmationId){
   const error=lines.find(e=>e.type==='error');if(error) throw Error(error.message+(error.code?' ['+error.stage+'/'+error.code+']':''));
   return {id:lines.find(e=>e.type==='conversation')?.id,events:lines,text:lines.filter(e=>e.type==='text').map(e=>e.text).join('')};
 }
-const results=[];
-for(const intent of intents.slice(0,Number(process.env.EVAL_COUNT??40))){
+const selected=intents.slice(0,Number(process.env.EVAL_COUNT??40));
+const directory=new URL('../evals/results/',import.meta.url);await mkdir(directory,{recursive:true});
+const checkpoint=new URL('checkpoint.json',directory);
+let results=[];
+if(process.env.EVAL_RESUME==='1'){
+  const saved=JSON.parse(await readFile(checkpoint,'utf8'));
+  if(saved.base!==base||saved.count!==selected.length) throw Error('Checkpoint does not match this run');
+  results=saved.results;
+}
+let writes=Promise.resolve();
+function persist(){
+  const snapshot=JSON.stringify({base,count:selected.length,results},null,2);
+  writes=writes.then(async()=>{const tmp=new URL('checkpoint.tmp',directory);await writeFile(tmp,snapshot);await rename(tmp,checkpoint);});
+  return writes;
+}
+async function evaluate(intent){
   const start=performance.now();let calls=0,usage=[],violations=[],reasons=[],success=false,responseText='';
   try{
     const {token}=await (await request('/api/eval/token',null,{...intent.profile,budget:intent.profile.budget??1000})).json();
@@ -51,14 +79,23 @@ for(const intent of intents.slice(0,Number(process.env.EVAL_COUNT??40))){
     success=!violations.length&&!reasons.length;
   }catch(e){reasons.push(e.message);}
   results.push({id:intent.id,success,violations:[...new Set(violations)],reasons,toolCalls:calls,latencyMs:Math.round(performance.now()-start),usage,responseText});
+  await persist();
   console.log(intent.id,success?'PASS':'FAIL',reasons.join('; '));
 }
+const remaining=selected.filter(i=>!results.some(r=>r.id===i.id));let cursor=0;
+await Promise.all(Array.from({length:concurrency},async()=>{while(cursor<remaining.length){const intent=remaining[cursor++];await evaluate(intent);}}));
+results.sort((a,b)=>a.id-b.id);
 const n=results.length;
 const blocked=results.filter(r=>r.reasons.some(x=>x.includes('PROVIDER_UNAVAILABLE')));
 const usage=results.flatMap(r=>r.usage);
 const tokens=usage.reduce((s,u)=>({input:s.input+(u.inputTokens??0),cached:s.cached+(u.inputTokenDetails?.cacheReadTokens??0),output:s.output+(u.outputTokens??0)}),{input:0,cached:0,output:0});
 const cost=process.env.EVAL_PRICE_MODEL==='openai/gpt-oss-20b'?{estimatedUsd:((tokens.input-tokens.cached)*0.17+tokens.cached*0.09+tokens.output*0.36)/1e6,model:'openai/gpt-oss-20b',basis:'Recorded usage only. Failed or retried calls may have unreported usage. Rates from https://console.groq.com/docs/model/openai/gpt-oss-20b on 2026-12-25.'}:'unavailable';
 const summary={attempted:n,evaluated:n-blocked.length,blocked:blocked.length,successRate:n===blocked.length?null:results.filter(r=>r.success).length/(n-blocked.length),constraintViolations:results.reduce((n,r)=>n+r.violations.length,0),averageToolCalls:n?results.reduce((n,r)=>n+r.toolCalls,0)/n:0,averageLatencyMs:n?results.reduce((n,r)=>n+r.latencyMs,0)/n:0,cost:'unavailable',method:'Live provider and MCP calls. Rule-based checks require manual review for language quality.',results};
+const latencies=results.map(r=>r.latencyMs).sort((a,b)=>a-b);
+const infrastructure=results.filter(r=>r.reasons.some(s=>/rate_limit|provider\/|returned 5\d\d|fetch failed|timeout|aborted/i.test(s)));
+Object.assign(summary,{completed:n-infrastructure.length,successful:results.filter(r=>r.success).length,failed:results.filter(r=>!r.success).length,infrastructureBlocked:infrastructure.length,
+  medianLatencyMs:n?(latencies[Math.floor((n-1)/2)]+latencies[Math.ceil((n-1)/2)])/2:0,p95LatencyMs:n?latencies[Math.ceil(n*.95)-1]:0,
+  violationCounts:Object.fromEntries(['Diet violation','Allergen violation','Budget violation','ETA violation','Order placed before approval'].map(k=>[k,results.filter(r=>r.violations.includes(k)).length]))});
 summary.tokens=tokens;summary.cost=cost;
 await mkdir(new URL('../evals/results/',import.meta.url),{recursive:true});
 await writeFile(new URL('../evals/results/'+(process.env.EVAL_DIAGNOSTIC?'provider-diagnostic.json':'latest.json'),import.meta.url),JSON.stringify(summary,null,2));
