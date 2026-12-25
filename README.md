@@ -7,10 +7,11 @@ A simulated food-ordering application with a React workspace, a MongoDB commerce
 | Resource | Status |
 | --- | --- |
 | Public GitHub repository | [manthri-kumar/twiggy-genie](https://github.com/manthri-kumar/twiggy-genie) |
-| Vercel application | Pending production backend configuration |
-| Render API and MCP endpoint | [Service](https://twiggy-genie-k3lg.onrender.com) created, pending production configuration and verification |
+| Vercel application | [Twiggy Genie](https://frontend-alpha-rose-16.vercel.app) |
+| Render API | [Production backend](https://twiggy-genie-k3lg.onrender.com) |
+| Remote MCP | [Production endpoint](https://twiggy-genie-k3lg.onrender.com/mcp) |
 
-No production URL has been verified yet. Replace this table with the verified URLs after deployment.
+The frontend and backend health checks were verified publicly. Genie depends on Groq availability and quota.
 
 ## Features
 
@@ -156,7 +157,7 @@ $env:EVAL_BASE_URL = "http://localhost:4000"
 npm.cmd run eval
 ```
 
-The runner creates isolated users, sends real sample intents to Genie, inspects tool events and cart/order state, and performs approval turns for previews. Results are written to `evals/results/latest.json`. It records latency, tool calls and provider usage. Cost is unavailable without a verified pricing basis. Language-quality checks are heuristic and require manual review. No completed live evaluation is claimed until the provider is configured.
+The runner creates isolated users, sends real sample intents to Genie, inspects tool events and cart/order state, and performs approval turns for previews. Results are written to `evals/results/latest.json`. Set `EVAL_COUNT=25` for the baseline subset, `EVAL_SPACING_MS` for request spacing, `EVAL_CONCURRENCY` for bounded concurrency, and `EVAL_RESUME=1` to resume a matching checkpoint. Use `EVAL_PRICE_MODEL=openai/gpt-oss-20b` only when that model is configured. Cost estimates cover recorded usage only. Language-quality checks require manual review. See [evaluation improvements](docs/EVALUATION_IMPROVEMENTS.md) for measured results and limitations.
 
 ## Deployment
 

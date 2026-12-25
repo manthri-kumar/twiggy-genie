@@ -8,6 +8,7 @@ const byId=new Map(dishes.map(d=>[d.id,d]));
 const spacing=Math.max(0,Number(process.env.EVAL_SPACING_MS??1000));
 const concurrency=Math.min(3,Math.max(1,Number(process.env.EVAL_CONCURRENCY??1)));
 const timeout=Math.max(1000,Number(process.env.EVAL_TIMEOUT_MS??120000));
+const intentSpacing=Math.max(0,Number(process.env.EVAL_INTENT_SPACING_MS??0));
 let nextRequest=0;
 async function request(path,token,body){
   let r;
@@ -83,7 +84,7 @@ async function evaluate(intent){
   console.log(intent.id,success?'PASS':'FAIL',reasons.join('; '));
 }
 const remaining=selected.filter(i=>!results.some(r=>r.id===i.id));let cursor=0;
-await Promise.all(Array.from({length:concurrency},async()=>{while(cursor<remaining.length){const intent=remaining[cursor++];await evaluate(intent);}}));
+await Promise.all(Array.from({length:concurrency},async()=>{while(cursor<remaining.length){const intent=remaining[cursor++];await evaluate(intent);if(intentSpacing&&cursor<remaining.length)await sleep(intentSpacing);}}));
 results.sort((a,b)=>a.id-b.id);
 const n=results.length;
 const blocked=results.filter(r=>r.reasons.some(x=>x.includes('PROVIDER_UNAVAILABLE')));

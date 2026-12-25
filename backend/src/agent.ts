@@ -92,6 +92,29 @@ export async function chat(req:Request,res:Response,user:string) {
         answer=r.orderId?'Order placed. Order ID: '+r.orderId:'The order could not be placed. Please preview again.';
       }
       send({type:'text',text:answer});
+    } else if(/^(?:make it (?:two|three|four|five|\d+)(?: instead)?|add one more|remove (?:the )?last item|show (?:my |the )?cart|clear (?:my |the )?cart)[.! ]*$/i.test(input.text)) {
+      const cart=await call('view_cart',{});
+      const command=input.text.toLowerCase().replace(/[.! ]+$/,'');
+      if(command.startsWith('show')) answer=cart.items?.length?'Your cart is shown in the cart panel.':'Your cart is empty.';
+      else if(command.startsWith('clear')) {const r=await call('update_cart',{operation:'clear'});answer=r.error?.message??'Your cart has been cleared.';}
+      else if(!cart.items?.length) answer='Your cart is empty. What would you like to add?';
+      else if(!command.includes('last item')&&cart.items.length!==1) answer='Which cart item should I change?';
+      else {
+        const item=cart.items.at(-1);
+        const words:Record<string,number>={two:2,three:3,four:4,five:5};
+        const value=command.match(/^make it (\w+)/)?.[1];
+        const quantity=value?(words[value]??Number(value)):item.quantity+1;
+        const changed=await call('update_cart',command.includes('last item')?{operation:'remove',dishId:item.dishId}:
+          {operation:'set',dishId:item.dishId,quantity});
+        if(changed.error) answer=changed.error.message??'The cart could not be changed.';
+        else if(!changed.items?.length) answer='Your cart is now empty.';
+        else {
+          const p=await call('preview_order',{});
+          if(p.confirmationId){pending={confirmationId:p.confirmationId,high:p.additionalConfirmationRequired,stage:0};answer='Your updated order preview is ready. Please confirm before placing it.';}
+          else answer=p.error?.message??'Please review your cart.';
+        }
+      }
+      send({type:'text',text:answer});
     } else {
       const limits=parseLimits(input.text);
       const profile=await profileOf(user);
@@ -149,6 +172,9 @@ export async function chat(req:Request,res:Response,user:string) {
   } catch(e) {
     const detail=diagnostic(e);
     console.error(JSON.stringify({event:'genie_error',stage,...detail}));
+    if(cartChanged&&!pending) {
+      try {const p=await call('preview_order',{});if(p.confirmationId) pending={confirmationId:p.confirmationId,high:p.additionalConfirmationRequired,stage:0};} catch { /* cart remains saved */ }
+    }
     await Conversation.updateOne({id,user},{$set:{pending}});
     const message=detail.category==='rate_limit'?'Genie is experiencing high demand. Your cart is saved. Please try again shortly.':
       detail.category==='authentication'||detail.category==='model_or_endpoint'?'Genie is temporarily unavailable. Your cart is saved.':
