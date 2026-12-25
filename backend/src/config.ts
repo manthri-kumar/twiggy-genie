@@ -8,7 +8,7 @@ const schema = z.object({
   PUBLIC_BACKEND_URL: z.string().url().default('http://localhost:4000'),
   GROQ_API_KEY: z.string().optional(),
   LLM_PROVIDER: z.enum(['groq','gemini']).default('groq'),
-  GROQ_FALLBACK_MODELS: z.string().default('openai/gpt-oss-120b,llama-3.1-8b-instant'),
+  GROQ_FALLBACK_MODELS: z.string().default('openai/gpt-oss-120b,qwen/qwen3.8-27b'),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
   LLM_FALLBACK_PROVIDER: z.enum(['none','groq','gemini']).default('none'),
