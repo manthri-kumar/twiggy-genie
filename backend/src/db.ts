@@ -9,6 +9,6 @@ export const Dish=mongoose.model<Record<string, any>>('Dish',loose({id:{type:Str
 export const Cart=mongoose.model<Record<string, any>>('Cart',loose({user:{type:String,unique:true},items:[{_id:false,dishId:String,quantity:Number}],version:{type:Number,default:0},limits:{type:Schema.Types.Mixed,default:()=>({allergens:[]})}}));
 export const Confirmation=mongoose.model<Record<string, any>>('Confirmation',loose({id:{type:String,unique:true},user:{type:String,index:true},hash:String,expires:Date,used:Boolean,highApproved:Boolean}));
 export const Order=mongoose.model<Record<string, any>>('Order',loose({id:{type:String,unique:true},confirmation:{type:String,unique:true},user:{type:String,index:true},snapshot:Schema.Types.Mixed,status:String,timeline:Schema.Types.Mixed}));
-export const Conversation=mongoose.model<Record<string, any>>('Conversation',loose({id:{type:String,unique:true},user:{type:String,index:true},messages:Schema.Types.Mixed}));
+export const Conversation=mongoose.model<Record<string, any>>('Conversation',loose({id:{type:String,unique:true},user:{type:String,index:true},messages:Schema.Types.Mixed,pending:Schema.Types.Mixed}));
 
 

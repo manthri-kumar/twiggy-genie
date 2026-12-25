@@ -25,3 +25,8 @@ The MCP output-schema test also caught a dataset discrepancy. The README describ
 - `auth.ts` verifies signed JWTs. Every cart, confirmation, conversation and order is scoped to the verified subject.
 - Order status is derived from the saved creation time and configured step duration. Polling persists progress. Cancellation is allowed only while placed or accepted.
 - Render hosts the API and MCP together. Vercel hosts the frontend and Atlas provides transactions and persistence.
+# Live Genie evaluation findings
+
+The first production evaluation of intent 1 produced no preview. A separate reproduction showed Genie asking for the delivery city even though the evaluation profile already contained Bengaluru. The agent now supplies the stored city, diet, allergens, budget and parsed request limits to the model. Catalogue and cart decisions still use the validated MCP tools.
+
+Intent 8 also returned `Preview is no longer active` on confirmation. The conversation schema omitted the `pending` field, so MongoDB discarded the approval state. The schema now persists it, and a MongoDB integration test checks the stored value. Live retest results are recorded in `evals/results/latest.json`.

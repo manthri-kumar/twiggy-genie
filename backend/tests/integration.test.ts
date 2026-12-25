@@ -37,6 +37,13 @@ async function call(c:Client,name:string,args:Record<string,unknown>={}){
   return {data:r.structuredContent as any,error:!!r.isError};
 }
 describe('real MongoDB and MCP',()=>{
+  it('persists the pending approval for a conversation',async()=>{
+    const id='pending-approval-test';
+    await db.Conversation.create({id,user:'test-user',messages:[]});
+    await db.Conversation.updateOne({id},{$set:{pending:{confirmationId:'preview-id',high:true,stage:0}}});
+    const row=await db.Conversation.findOne({id}).lean();
+    expect(row?.pending).toEqual({confirmationId:'preview-id',high:true,stage:0});
+  });
   it('extracts multiple explicit restrictions without confusing time and budget',async()=>{
     const {parseLimits}=await import('../src/agent.js');
     const limits=parseLimits('Spicy vegetarian food under ₹300 in 30 minutes, allergic to peanuts and dairy');
