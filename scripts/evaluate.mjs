@@ -41,6 +41,7 @@ async function turn(token,text,id,confirmationId){
   const blocked=lines.filter(e=>e.type==='provider_attempt'&&e.status===429);
   if(failed&&blocked.length)nextRequest=Math.max(nextRequest,Math.min(...blocked.map(e=>e.waitUntil))+2000);
   const error=lines.find(e=>e.type==='error');if(error) throw Object.assign(Error(error.message+(error.code?' ['+error.stage+'/'+error.code+']':'')),{events:lines});
+  if(!lines.some(e=>e.type==='done'))throw Object.assign(Error('Interrupted chat stream [provider/interrupted_stream]'),{events:lines});
   return {id:lines.find(e=>e.type==='conversation')?.id,events:lines,text:lines.filter(e=>e.type==='text').map(e=>e.text).join('')};
 }
 const selected=intents.slice(0,Number(process.env.EVAL_COUNT??40));

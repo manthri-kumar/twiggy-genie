@@ -58,6 +58,11 @@ test('manual discovery, reorder, cancellation and history work while Genie is un
   await page.getByLabel('Message Genie').fill('Get me a Jain lunch');
   await page.getByRole('button',{name:'Send message'}).click();
   await expect(page.getByRole('alert')).toContainText('temporarily unavailable');
+  await page.route('**/api/chat',route=>route.fulfill({status:200,contentType:'application/x-ndjson',body:'{"type":"conversation","id":"isolated-stream-fault"}\n'}));
+  await page.getByLabel('Message Genie').fill('Show my cart');
+  await page.getByRole('button',{name:'Send message'}).click();
+  await expect(page.getByRole('alert')).toContainText('interrupted');
+  await page.unroute('**/api/chat');
   await expect(page.locator('.conversation-row').first()).toContainText('A Jain lunch');
   await page.reload();
   await page.locator('.conversation-row').first().getByRole('button').first().click();
