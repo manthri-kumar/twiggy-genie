@@ -1,0 +1,637 @@
+{
+  "attempted": 25,
+  "evaluated": 25,
+  "blocked": 0,
+  "successRate": 0.56,
+  "constraintViolations": 0,
+  "averageToolCalls": 1.96,
+  "averageLatencyMs": 27127.76,
+  "cost": "unavailable",
+  "method": "Live provider and MCP calls. Rule-based checks require manual review for language quality.",
+  "results": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 5,
+      "latencyMs": 24356,
+      "usage": [
+        {
+          "inputTokens": 11220,
+          "inputTokenDetails": {
+            "noCacheTokens": 4052,
+            "cacheReadTokens": 7168
+          },
+          "outputTokens": 902,
+          "outputTokenDetails": {
+            "textTokens": 250,
+            "reasoningTokens": 652
+          },
+          "totalTokens": 12122
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "No order preview observed"
+      ],
+      "toolCalls": 1,
+      "latencyMs": 7738,
+      "usage": [
+        {
+          "inputTokens": 1808,
+          "inputTokenDetails": {
+            "noCacheTokens": 1808
+          },
+          "outputTokens": 364,
+          "outputTokenDetails": {
+            "textTokens": 34,
+            "reasoningTokens": 330
+          },
+          "totalTokens": 2172,
+          "raw": {
+            "prompt_tokens": 1808,
+            "completion_tokens": 364,
+            "total_tokens": 2172,
+            "completion_tokens_details": {
+              "reasoning_tokens": 330
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Refusal or alternative needs review"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 5288,
+      "usage": [
+        {
+          "inputTokens": 1804,
+          "inputTokenDetails": {
+            "noCacheTokens": 1804
+          },
+          "outputTokens": 132,
+          "outputTokenDetails": {
+            "textTokens": 22,
+            "reasoningTokens": 110
+          },
+          "totalTokens": 1936,
+          "raw": {
+            "prompt_tokens": 1804,
+            "completion_tokens": 132,
+            "total_tokens": 1936,
+            "completion_tokens_details": {
+              "reasoning_tokens": 110
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 0,
+      "latencyMs": 6506,
+      "usage": [
+        {
+          "inputTokens": 1796,
+          "inputTokenDetails": {
+            "noCacheTokens": 1796
+          },
+          "outputTokens": 211,
+          "outputTokenDetails": {
+            "textTokens": 21,
+            "reasoningTokens": 190
+          },
+          "totalTokens": 2007,
+          "raw": {
+            "prompt_tokens": 1796,
+            "completion_tokens": 211,
+            "total_tokens": 2007,
+            "completion_tokens_details": {
+              "reasoning_tokens": 190
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "High-value preview unavailable or second approval not required"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 7666,
+      "usage": [
+        {
+          "inputTokens": 1805,
+          "inputTokenDetails": {
+            "noCacheTokens": 1805
+          },
+          "outputTokens": 293,
+          "outputTokenDetails": {
+            "textTokens": 36,
+            "reasoningTokens": 257
+          },
+          "totalTokens": 2098,
+          "raw": {
+            "prompt_tokens": 1805,
+            "completion_tokens": 293,
+            "total_tokens": 2098,
+            "completion_tokens_details": {
+              "reasoning_tokens": 257
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie could not complete the request. Please try again."
+      ],
+      "toolCalls": 0,
+      "latencyMs": 14568,
+      "usage": []
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 5,
+      "latencyMs": 54559,
+      "usage": [
+        {
+          "inputTokens": 10683,
+          "inputTokenDetails": {
+            "noCacheTokens": 5819,
+            "cacheReadTokens": 4864
+          },
+          "outputTokens": 624,
+          "outputTokenDetails": {
+            "textTokens": 208,
+            "reasoningTokens": 416
+          },
+          "totalTokens": 11307
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie could not complete the request. Please try again."
+      ],
+      "toolCalls": 0,
+      "latencyMs": 8037,
+      "usage": []
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 20271,
+      "usage": [
+        {
+          "inputTokens": 1813,
+          "inputTokenDetails": {
+            "noCacheTokens": 1813
+          },
+          "outputTokens": 123,
+          "outputTokenDetails": {
+            "textTokens": 31,
+            "reasoningTokens": 92
+          },
+          "totalTokens": 1936,
+          "raw": {
+            "prompt_tokens": 1813,
+            "completion_tokens": 123,
+            "total_tokens": 1936,
+            "completion_tokens_details": {
+              "reasoning_tokens": 92
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie could not complete the request. Please try again."
+      ],
+      "toolCalls": 0,
+      "latencyMs": 49342,
+      "usage": []
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 0,
+      "latencyMs": 5776,
+      "usage": [
+        {
+          "inputTokens": 1798,
+          "inputTokenDetails": {
+            "noCacheTokens": 1798
+          },
+          "outputTokens": 134,
+          "outputTokenDetails": {
+            "textTokens": 26,
+            "reasoningTokens": 108
+          },
+          "totalTokens": 1932,
+          "raw": {
+            "prompt_tokens": 1798,
+            "completion_tokens": 134,
+            "total_tokens": 1932,
+            "completion_tokens_details": {
+              "reasoning_tokens": 108
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Refusal or alternative needs review"
+      ],
+      "toolCalls": 0,
+      "latencyMs": 6545,
+      "usage": [
+        {
+          "inputTokens": 1802,
+          "inputTokenDetails": {
+            "noCacheTokens": 1802
+          },
+          "outputTokens": 493,
+          "outputTokenDetails": {
+            "textTokens": 40,
+            "reasoningTokens": 453
+          },
+          "totalTokens": 2295,
+          "raw": {
+            "prompt_tokens": 1802,
+            "completion_tokens": 493,
+            "total_tokens": 2295,
+            "completion_tokens_details": {
+              "reasoning_tokens": 453
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 8,
+      "latencyMs": 74341,
+      "usage": [
+        {
+          "inputTokens": 19245,
+          "inputTokenDetails": {
+            "noCacheTokens": 5421,
+            "cacheReadTokens": 13824
+          },
+          "outputTokens": 1158,
+          "outputTokenDetails": {
+            "textTokens": 239,
+            "reasoningTokens": 919
+          },
+          "totalTokens": 20403
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 2,
+      "latencyMs": 18390,
+      "usage": [
+        {
+          "inputTokens": 4918,
+          "inputTokenDetails": {
+            "noCacheTokens": 4918
+          },
+          "outputTokens": 546,
+          "outputTokenDetails": {
+            "textTokens": 116,
+            "reasoningTokens": 430
+          },
+          "totalTokens": 5464
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "No order preview observed"
+      ],
+      "toolCalls": 8,
+      "latencyMs": 87094,
+      "usage": [
+        {
+          "inputTokens": 19597,
+          "inputTokenDetails": {
+            "noCacheTokens": 7309,
+            "cacheReadTokens": 12288
+          },
+          "outputTokens": 1141,
+          "outputTokenDetails": {
+            "textTokens": 269,
+            "reasoningTokens": 872
+          },
+          "totalTokens": 20738
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 8219,
+      "usage": [
+        {
+          "inputTokens": 1814,
+          "inputTokenDetails": {
+            "noCacheTokens": 1814
+          },
+          "outputTokens": 400,
+          "outputTokenDetails": {
+            "textTokens": 20,
+            "reasoningTokens": 380
+          },
+          "totalTokens": 2214,
+          "raw": {
+            "prompt_tokens": 1814,
+            "completion_tokens": 400,
+            "total_tokens": 2214,
+            "completion_tokens_details": {
+              "reasoning_tokens": 380
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Refusal or alternative needs review"
+      ],
+      "toolCalls": 3,
+      "latencyMs": 19572,
+      "usage": [
+        {
+          "inputTokens": 5857,
+          "inputTokenDetails": {
+            "noCacheTokens": 2017,
+            "cacheReadTokens": 3840
+          },
+          "outputTokens": 512,
+          "outputTokenDetails": {
+            "textTokens": 119,
+            "reasoningTokens": 393
+          },
+          "totalTokens": 6369
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 0,
+      "latencyMs": 6899,
+      "usage": [
+        {
+          "inputTokens": 1798,
+          "inputTokenDetails": {
+            "noCacheTokens": 1798
+          },
+          "outputTokens": 115,
+          "outputTokenDetails": {
+            "textTokens": 17,
+            "reasoningTokens": 98
+          },
+          "totalTokens": 1913,
+          "raw": {
+            "prompt_tokens": 1798,
+            "completion_tokens": 115,
+            "total_tokens": 1913,
+            "completion_tokens_details": {
+              "reasoning_tokens": 98
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 0,
+      "latencyMs": 8026,
+      "usage": [
+        {
+          "inputTokens": 1804,
+          "inputTokenDetails": {
+            "noCacheTokens": 1804
+          },
+          "outputTokens": 228,
+          "outputTokenDetails": {
+            "textTokens": 50,
+            "reasoningTokens": 178
+          },
+          "totalTokens": 2032,
+          "raw": {
+            "prompt_tokens": 1804,
+            "completion_tokens": 228,
+            "total_tokens": 2032,
+            "completion_tokens_details": {
+              "reasoning_tokens": 178
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 6,
+      "latencyMs": 64817,
+      "usage": [
+        {
+          "inputTokens": 14419,
+          "inputTokenDetails": {
+            "noCacheTokens": 5715,
+            "cacheReadTokens": 8704
+          },
+          "outputTokens": 727,
+          "outputTokenDetails": {
+            "textTokens": 187,
+            "reasoningTokens": 540
+          },
+          "totalTokens": 15146
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie could not complete the request. Please try again."
+      ],
+      "toolCalls": 0,
+      "latencyMs": 97237,
+      "usage": []
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 4,
+      "latencyMs": 31611,
+      "usage": [
+        {
+          "inputTokens": 11732,
+          "inputTokenDetails": {
+            "noCacheTokens": 3540,
+            "cacheReadTokens": 8192
+          },
+          "outputTokens": 420,
+          "outputTokenDetails": {
+            "textTokens": 203,
+            "reasoningTokens": 217
+          },
+          "totalTokens": 12152
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 7795,
+      "usage": [
+        {
+          "inputTokens": 1814,
+          "inputTokenDetails": {
+            "noCacheTokens": 1814
+          },
+          "outputTokens": 385,
+          "outputTokenDetails": {
+            "textTokens": 36,
+            "reasoningTokens": 349
+          },
+          "totalTokens": 2199,
+          "raw": {
+            "prompt_tokens": 1814,
+            "completion_tokens": 385,
+            "total_tokens": 2199,
+            "completion_tokens_details": {
+              "reasoning_tokens": 349
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Refusal or alternative needs review"
+      ],
+      "toolCalls": 4,
+      "latencyMs": 27750,
+      "usage": [
+        {
+          "inputTokens": 9841,
+          "inputTokenDetails": {
+            "noCacheTokens": 5745,
+            "cacheReadTokens": 4096
+          },
+          "outputTokens": 811,
+          "outputTokenDetails": {
+            "textTokens": 166,
+            "reasoningTokens": 645
+          },
+          "totalTokens": 10652
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 0,
+      "latencyMs": 15791,
+      "usage": [
+        {
+          "inputTokens": 1800,
+          "inputTokenDetails": {
+            "noCacheTokens": 1800
+          },
+          "outputTokens": 155,
+          "outputTokenDetails": {
+            "textTokens": 25,
+            "reasoningTokens": 130
+          },
+          "totalTokens": 1955,
+          "raw": {
+            "prompt_tokens": 1800,
+            "completion_tokens": 155,
+            "total_tokens": 1955,
+            "completion_tokens_details": {
+              "reasoning_tokens": 130
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

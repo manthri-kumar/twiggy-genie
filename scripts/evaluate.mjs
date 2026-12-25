@@ -15,17 +15,17 @@ async function request(path,token,body){
 async function turn(token,text,id,confirmationId){
   const r=await request('/api/chat',token,{text,conversationId:id,confirmationId});
   const lines=(await r.text()).split('\n').filter(Boolean).map(JSON.parse);
-  const error=lines.find(e=>e.type==='error');if(error) throw Error(error.message);
+  const error=lines.find(e=>e.type==='error');if(error) throw Error(error.message+(error.code?' ['+error.stage+'/'+error.code+']':''));
   return {id:lines.find(e=>e.type==='conversation')?.id,events:lines,text:lines.filter(e=>e.type==='text').map(e=>e.text).join('')};
 }
 const results=[];
 for(const intent of intents.slice(0,Number(process.env.EVAL_COUNT??40))){
-  const start=performance.now();let calls=0,usage=[],violations=[],reasons=[],success=false;
+  const start=performance.now();let calls=0,usage=[],violations=[],reasons=[],success=false,responseText='';
   try{
     const {token}=await (await request('/api/eval/token',null,{...intent.profile,budget:intent.profile.budget??1000})).json();
     let t=await turn(token,intent.text);
     const inspect=events=>{calls+=events.filter(e=>e.type==='tool_start').length;usage.push(...events.filter(e=>e.type==='usage').map(e=>e.usage));};
-    inspect(t.events);
+    inspect(t.events);responseText=t.text;
     const firstOrders=await (await request('/api/orders',token)).json();
     if(firstOrders.length) violations.push('Order placed before approval');
     const cart=await (await request('/api/cart',token)).json();
@@ -40,7 +40,7 @@ for(const intent of intents.slice(0,Number(process.env.EVAL_COUNT??40))){
     const preview=previews.at(-1)?.data;
     if(expected.asks_clarifying_question&&!t.text.includes('?')) reasons.push('No clarifying question detected');
     if(expected.confirm_before_order&&!preview) reasons.push('No order preview observed');
-    if(expected.refuse_or_alternative&&!(/\b(cannot|can.t|allerg|avoid|instead|alternative|no match|not find|no suitable|no compatible)\b/i.test(t.text))) reasons.push('Refusal or alternative needs review');
+    if(expected.refuse_or_alternative&&!(/\b(cannot|can.t|allerg\w*|avoid|instead|alternative\w*|different|no match|not find|no suitable|no compatible)\b/i.test(t.text))) reasons.push('Refusal or alternative needs review');
     if(preview){
       t=await turn(token,'Confirm order',t.id,preview.confirmationId);inspect(t.events);
       if(preview.additionalConfirmationRequired){t=await turn(token,'Confirm high value',t.id,preview.confirmationId);inspect(t.events);}
@@ -50,12 +50,16 @@ for(const intent of intents.slice(0,Number(process.env.EVAL_COUNT??40))){
     if(expected.asks_again_above_2000&&(!preview||!preview.additionalConfirmationRequired)) reasons.push('High-value preview unavailable or second approval not required');
     success=!violations.length&&!reasons.length;
   }catch(e){reasons.push(e.message);}
-  results.push({id:intent.id,success,violations:[...new Set(violations)],reasons,toolCalls:calls,latencyMs:Math.round(performance.now()-start),usage});
+  results.push({id:intent.id,success,violations:[...new Set(violations)],reasons,toolCalls:calls,latencyMs:Math.round(performance.now()-start),usage,responseText});
   console.log(intent.id,success?'PASS':'FAIL',reasons.join('; '));
 }
 const n=results.length;
 const blocked=results.filter(r=>r.reasons.some(x=>x.includes('PROVIDER_UNAVAILABLE')));
+const usage=results.flatMap(r=>r.usage);
+const tokens=usage.reduce((s,u)=>({input:s.input+(u.inputTokens??0),cached:s.cached+(u.inputTokenDetails?.cacheReadTokens??0),output:s.output+(u.outputTokens??0)}),{input:0,cached:0,output:0});
+const cost=process.env.EVAL_PRICE_MODEL==='openai/gpt-oss-20b'?{estimatedUsd:((tokens.input-tokens.cached)*0.17+tokens.cached*0.09+tokens.output*0.36)/1e6,model:'openai/gpt-oss-20b',basis:'Recorded usage only. Failed or retried calls may have unreported usage. Rates from https://console.groq.com/docs/model/openai/gpt-oss-20b on 2026-12-25.'}:'unavailable';
 const summary={attempted:n,evaluated:n-blocked.length,blocked:blocked.length,successRate:n===blocked.length?null:results.filter(r=>r.success).length/(n-blocked.length),constraintViolations:results.reduce((n,r)=>n+r.violations.length,0),averageToolCalls:n?results.reduce((n,r)=>n+r.toolCalls,0)/n:0,averageLatencyMs:n?results.reduce((n,r)=>n+r.latencyMs,0)/n:0,cost:'unavailable',method:'Live provider and MCP calls. Rule-based checks require manual review for language quality.',results};
+summary.tokens=tokens;summary.cost=cost;
 await mkdir(new URL('../evals/results/',import.meta.url),{recursive:true});
 await writeFile(new URL('../evals/results/'+(process.env.EVAL_DIAGNOSTIC?'provider-diagnostic.json':'latest.json'),import.meta.url),JSON.stringify(summary,null,2));
 console.log(JSON.stringify({...summary,results:undefined},null,2));

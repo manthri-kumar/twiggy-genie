@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-12-25T06:08:40.862Z",
+  "checks": [
+    {
+      "name": "health",
+      "passed": true
+    },
+    {
+      "name": "signup",
+      "passed": true
+    },
+    {
+      "name": "login and profile",
+      "passed": true
+    },
+    {
+      "name": "evaluation token and MCP discovery",
+      "passed": true
+    },
+    {
+      "name": "invalid bearer rejected",
+      "passed": true
+    },
+    {
+      "name": "MCP search and cart",
+      "passed": true
+    },
+    {
+      "name": "preview and explicit placement",
+      "passed": true
+    },
+    {
+      "name": "tracking and cancellation",
+      "passed": true
+    },
+    {
+      "name": "cross-user isolation",
+      "passed": true
+    },
+    {
+      "name": "live Genie streaming",
+      "passed": true
+    }
+  ]
+}

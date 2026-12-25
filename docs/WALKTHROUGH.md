@@ -10,9 +10,9 @@ Search and cart operations are reversible. The prompt asks for clarification whe
 
 ## Observed issue and retest
 
-The first live evaluation diagnostic attempted intent 1, “order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian.” The expected result was a constrained preview. The backend returned 503 with PROVIDER_UNAVAILABLE because no Groq key was configured. No model call or completed evaluation occurred. Production evaluation remains pending credentials.
+The initial local diagnostic returned 503 with PROVIDER_UNAVAILABLE before credentials were configured. The live production evaluation and subsequent retest are recorded in `evals/results/`.
 
-A separate real MongoDB integration test exposed a checkout failure after saving request restrictions. Adding D0001 should have succeeded, but the tool returned CART_INVALID. Undefined optional limit fields had been stored as null by the database driver and were treated as active limits. `readCart` now normalizes optional fields and `tighten` omits undefined values before persistence. The full integration suite passed on retest. This was an integration failure, and a live agent retest is still required.
+A separate real MongoDB integration test exposed a checkout failure after saving request restrictions. Adding D0001 should have succeeded, but the tool returned CART_INVALID. Undefined optional limit fields had been stored as null by the database driver and were treated as active limits. `readCart` now normalizes optional fields and `tighten` omits undefined values before persistence. The full integration suite passed on retest.
 
 The MCP output-schema test also caught a dataset discrepancy. The README describes spice levels 1–5, while 430 actual dishes have level 0. A schema that rejected level 0 caused valid search results to fail validation. The MCP and REST schemas now accept 0–5 while preserving the original values.
 
@@ -30,3 +30,5 @@ The MCP output-schema test also caught a dataset discrepancy. The README describ
 The first production evaluation of intent 1 produced no preview. A separate reproduction showed Genie asking for the delivery city even though the evaluation profile already contained Bengaluru. The agent now supplies the stored city, diet, allergens, budget and parsed request limits to the model. Catalogue and cart decisions still use the validated MCP tools.
 
 Intent 8 also returned `Preview is no longer active` on confirmation. The conversation schema omitted the `pending` field, so MongoDB discarded the approval state. The schema now persists it, and a MongoDB integration test checks the stored value. Live retest results are recorded in `evals/results/latest.json`.
+
+The first 25-intent run after those fixes is preserved in `evals/results/baseline-v1.json`. Its language heuristic missed wording such as “shellfish” and “different” in an appropriate refusal. The evaluator now recognizes more refusal wording and records response text for review. Some provider streams also failed during that run. The agent limits search result size and retries once only before any cart mutation, preview or streamed answer.
