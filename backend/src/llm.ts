@@ -45,7 +45,7 @@ export function agentModel(observe:(event:ProviderAttempt)=>void){
     let failure:unknown;
     for(let round=0;round<3;round++){
     for(const candidate of models){
-      try{return await candidate.model.doStream(params);}catch(error){
+      try{return await candidate.model.doStream(candidate.id==='qwen/qwen3.8-27b'?{...params,providerOptions:{...params.providerOptions,groq:{...params.providerOptions?.groq,reasoningEffort:'none'}}}:params);}catch(error){
         if(!failure||(error as {statusCode?:number}).statusCode!==404)failure=error;
         const status=(error as {statusCode?:number}).statusCode;
         if(!status||![404,429,500,502,503,504].includes(status))throw error;

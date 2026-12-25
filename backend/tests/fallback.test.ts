@@ -51,4 +51,15 @@ describe('provider fallback',()=>{
       expect(events[0].model).not.toBe(events[1].model);
     }finally{vi.unstubAllGlobals();}
   });
+  it('uses the documented Qwen instruct mode only on the Qwen fallback',async()=>{
+    const fetcher=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({error:{message:'quota exhausted'}}),{status:429,headers:{'Content-Type':'application/json','retry-after':'600'}}))
+      .mockResolvedValueOnce(new Response('data: [DONE]\n\n',{status:200,headers:{'Content-Type':'text/event-stream'}}));
+    vi.stubGlobal('fetch',fetcher);
+    try{
+      await llm.agentModel(()=>{}).doStream({prompt:[{role:'user',content:[{type:'text',text:'test'}]}]});
+      const body=JSON.parse(fetcher.mock.calls.at(-1)![1].body as string);
+      expect(body.model).toBe('qwen/qwen3.8-27b');expect(body.reasoning_effort).toBe('none');
+    }finally{vi.unstubAllGlobals();}
+  });
+
 });
