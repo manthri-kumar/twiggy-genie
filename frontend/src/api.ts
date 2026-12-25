@@ -1,4 +1,4 @@
-export const base=(import.meta.env.VITE_API_URL??'http://localhost:4000').replace(/\/$/,'');
+export const base=(import.meta.env.VITE_API_URL??(import.meta.env.PROD?'https://twiggy-genie-k3lg.onrender.com':'http://localhost:4000')).replace(/\/$/,'');
 export const session={get:()=>sessionStorage.getItem('twiggy_token'),set:(t:string)=>sessionStorage.setItem('twiggy_token',t),clear:()=>sessionStorage.removeItem('twiggy_token')};
 export async function api<T=any>(path:string,body?:unknown,method?:string):Promise<T>{
   const r=await fetch(base+path,{method:method??(body===undefined?'GET':'POST'),headers:{'Content-Type':'application/json',...(session.get()?{Authorization:'Bearer '+session.get()}: {})},...(body===undefined?{}:{body:JSON.stringify(body)})});
