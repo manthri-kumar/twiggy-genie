@@ -58,6 +58,7 @@ Open http://localhost:5173. The backend listens on http://localhost:4000. Seedin
 | PUBLIC_BACKEND_URL | Reachable backend origin used by the Genie MCP client |
 | GROQ_API_KEY | Server-only provider credential |
 | GROQ_MODEL | Provider model identifier |
+| SEED_CATALOGUE | Set to `true` to download and seed the official catalogue on startup when counts differ |
 | DELIVERY_SPEED_KMH | ETA speed, default 20 |
 | SIM_STEP_SECONDS | Seconds per order stage, default 60 |
 | VITE_API_URL | Public frontend backend origin |
@@ -160,7 +161,7 @@ The runner creates isolated users, sends real sample intents to Genie, inspects 
 ## Deployment
 
 1. Authenticate GitHub CLI securely with `gh auth login`. Create a new public repository named `twiggy-genie` from this directory after checking the staged files.
-2. Create an Atlas database with transaction support and a least-privilege database user. Configure network access for Render and the machine running the seed. Run the seed against the production URI securely.
+2. Create an Atlas database with transaction support and a least-privilege database user. Configure network access for Render. Set `SEED_CATALOGUE=true` on Render to download and seed the official dataset at startup. The seed checks record counts and preserves IDs.
 3. Create a free Render web service from the repository using `render.yaml`. Set the secret environment variables in Render. Set `PUBLIC_BACKEND_URL` to the service’s HTTPS origin and `FRONTEND_ORIGIN` to the Vercel origin. Do not commit secrets.
 4. Import the repository into Vercel with the root directory set to the repository root. The included `vercel.json` builds the frontend workspace and handles SPA routes. Set `VITE_API_URL` to the Render HTTPS origin before building.
 5. Update CORS to the actual Vercel origin. Test signup, login, discovery, chat, checkout and tracking. Obtain an evaluation token and connect a real MCP client to the deployed endpoint. Verify the public repository and both submission links.

@@ -6,7 +6,8 @@ import {z,ZodError} from 'zod';
 import {pathToFileURL} from 'node:url';
 import mongoose from 'mongoose';
 import {config} from './config.js';
-import {connect,Order,Conversation} from './db.js';
+import {connect,Order,Conversation,Restaurant,Dish} from './db.js';
+import {seedCatalogue} from './catalogue.js';
 import {authenticate,signup,login,evalToken,updateProfile} from './auth.js';
 import * as commerce from './commerce.js';
 import {mcpHandler} from './mcp.js';
@@ -78,5 +79,7 @@ export function createApp() {
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   await connect();
   await Promise.all(Object.values(mongoose.models).map(m=>m.init()));
+  if(config.SEED_CATALOGUE && (await Restaurant.countDocuments()!==120 || await Dish.countDocuments()!==3000))
+    await seedCatalogue();
   createApp().listen(config.PORT,'0.0.0.0',()=>console.log(JSON.stringify({event:'listening',port:config.PORT})));
 }
