@@ -23,7 +23,7 @@ const outputs:Record<string,z.ZodType>={
   search_restaurants:searchOutput,get_menu:searchOutput,add_to_cart:cartOutput,view_cart:cartOutput,
   update_cart:cartOutput,preview_order:cartOutput.extend({address:z.string(),confirmationId:str,expires:z.string(),additionalConfirmationRequired:z.boolean()}),
   place_order:z.object({orderId:str,status:str,total:num}),
-  track_order:z.object({orderId:str,status:str,timeline,snapshot:out}),
+  track_order:z.object({orderId:str,status:str,timeline,snapshot:out,cancellable:z.boolean(),expectedArrival:num}),
   cancel_order:z.object({orderId:str,status:str,timeline})
 };
 function required(v:string|undefined,label:string) {if(!v) throw new Fault('INVALID_INPUT',label+' is required');return v;}
@@ -34,7 +34,7 @@ export function makeMcp(user:string) {
     m.registerTool(name,{description,inputSchema,outputSchema:outputs[name]??out},async (a:any)=>{
       try{return result(await fn(a));}
       catch(e){const f=e instanceof Fault?e:new Fault('INTERNAL_ERROR','Operation failed',500);
-        return {...result({error:{code:f.code,message:f.message}}),isError:true};}
+        return {content:[{type:'text' as const,text:JSON.stringify({error:{code:f.code,message:f.message}})}],isError:true};}
     });
   };
   const mapFilters=(a:any)=>({...a,restaurantId:a.restaurantId??a.restaurant_id,dishName:a.dishName??a.dish_name,

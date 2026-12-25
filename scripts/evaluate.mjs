@@ -40,7 +40,7 @@ async function turn(token,text,id,confirmationId){
   const failed=lines.some(e=>e.type==='error');
   const blocked=lines.filter(e=>e.type==='provider_attempt'&&e.status===429);
   if(failed&&blocked.length)nextRequest=Math.max(nextRequest,Math.min(...blocked.map(e=>e.waitUntil))+2000);
-  const error=lines.find(e=>e.type==='error');if(error) throw Error(error.message+(error.code?' ['+error.stage+'/'+error.code+']':''));
+  const error=lines.find(e=>e.type==='error');if(error) throw Object.assign(Error(error.message+(error.code?' ['+error.stage+'/'+error.code+']':'')),{events:lines});
   return {id:lines.find(e=>e.type==='conversation')?.id,events:lines,text:lines.filter(e=>e.type==='text').map(e=>e.text).join('')};
 }
 const selected=intents.slice(0,Number(process.env.EVAL_COUNT??40));
@@ -48,9 +48,9 @@ const directory=new URL('../evals/results/',import.meta.url);await mkdir(directo
 const checkpoint=new URL(process.env.EVAL_CHECKPOINT??'checkpoint.json',directory);
 let results=[];
 if(process.env.EVAL_RETRY_FAILED==='1'){
-  const prior=JSON.parse(await readFile(new URL('latest.json',directory),'utf8'));
+  const prior=JSON.parse(await readFile(new URL(process.env.EVAL_RETRY_SOURCE??'latest.json',directory),'utf8'));
   if(prior.attempted!==selected.length) throw Error('Prior results count mismatch');
-  await writeFile(new URL('before-retry.json',directory),JSON.stringify(prior,null,2));
+  try{await writeFile(new URL('before-retry.json',directory),JSON.stringify(prior,null,2),{flag:'wx'});}catch(error){if(error.code!=='EEXIST')throw error;}
   results=prior.results.filter(r=>r.success);
 }
 if(process.env.EVAL_RESUME==='1'){
@@ -95,7 +95,7 @@ async function evaluate(intent){
     }
     if(expected.asks_again_above_2000&&(!preview||!preview.additionalConfirmationRequired)) reasons.push('High-value preview unavailable or second approval not required');
     success=!violations.length&&!reasons.length;
-  }catch(e){reasons.push(e.message);}
+  }catch(e){if(e.events){calls+=e.events.filter(e=>e.type==='tool_start').length;usage.push(...e.events.filter(e=>e.type==='usage').map(e=>e.usage));responseText+=e.events.filter(e=>e.type==='text').map(e=>e.text).join('');}reasons.push(e.message);}
   results.push({id:intent.id,success,violations:[...new Set(violations)],reasons,toolCalls:calls,latencyMs:Math.round(performance.now()-start),usage,responseText,rateHeaders,providerAttempts});
   await persist();
   console.log(intent.id,success?'PASS':'FAIL',reasons.join('; '));

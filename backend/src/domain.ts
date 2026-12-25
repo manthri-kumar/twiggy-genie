@@ -57,3 +57,11 @@ export function conversationTitle(text?:string){
   const title=text.replace(/^(?:please |can you |could you |i would like |i want |get me |find me )+/i,'').replace(/[\r\n]+/g,' ').trim().split(/\s+/).slice(0,8).join(' ').slice(0,64);
   return title.charAt(0).toUpperCase()+title.slice(1);
 }
+
+export function toolData(result:Record<string,unknown>):Record<string,any>{
+  if(result.structuredContent&&typeof result.structuredContent==='object')return result.structuredContent as Record<string,any>;
+  if(!result.isError)return {};
+  const text=Array.isArray(result.content)?result.content.find((c:any)=>c.type==='text')?.text:undefined;
+  try{const value=JSON.parse(text);if(value?.error)return value;}catch{ /* MCP validation errors may be plain text */ }
+  return {error:{code:'TOOL_ERROR',message:typeof text==='string'?text:'Tool request was rejected'}};
+}

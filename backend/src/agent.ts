@@ -5,11 +5,11 @@ import {agentModel,hasProvider} from './llm.js';
 import type {Request,Response} from 'express';
 import {z} from 'zod';
 import {randomUUID} from 'node:crypto';
-import {Conversation} from './db.js';
+import {Conversation,ChatRequest} from './db.js';
 import {profileOf} from './commerce.js';
 import {config} from './config.js';
-import {Fault,conversationTitle,type Limits} from './domain.js';
-const chatSchema=z.object({text:z.string().trim().min(1).max(3000),conversationId:z.string().max(100).optional(),confirmationId:z.string().max(100).optional()});
+import {Fault,conversationTitle,toolData,type Limits} from './domain.js';
+const chatSchema=z.object({requestId:z.string().uuid().optional(),text:z.string().trim().min(1).max(3000),conversationId:z.string().max(100).optional(),confirmationId:z.string().max(100).optional()});
 function diagnostic(error:unknown) {
   type Detail={name?:unknown;statusCode?:unknown;message?:unknown;cause?:unknown;lastError?:unknown};
   const chain:Detail[]=[];
@@ -57,6 +57,8 @@ export function parseLimits(text:string):Partial<Limits> {
 }
 export async function chat(req:Request,res:Response,user:string) {
   const input=chatSchema.parse(req.body);
+  if(input.requestId){try{await ChatRequest.create({key:user+'/'+input.requestId});}catch(e){if((e as {code?:number}).code===11000)throw new Fault('DUPLICATE_REQUEST','This request was already accepted. Refresh your cart and conversation before retrying.',409);throw e;}}
+
   let conv=input.conversationId?await Conversation.findOne({id:input.conversationId,user}):null;
   if(input.conversationId&&!conv) throw new Fault('NOT_FOUND','Conversation not found',404);
   if(!conv) conv=await Conversation.create({id:randomUUID(),user,title:conversationTitle(input.text),messages:[],pending:null});
@@ -75,7 +77,7 @@ export async function chat(req:Request,res:Response,user:string) {
   const call=async(name:string,args:Record<string,unknown>)=>{
     send({type:'tool_start',name});
     const r=await client.callTool({name,arguments:args});
-    const data=r.structuredContent??{};
+    const data=toolData(r);
     send({type:'tool_result',name,data,error:!!r.isError});
     turnTraces.push({name,data,error:!!r.isError});
     return data as Record<string,any>;

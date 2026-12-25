@@ -21,7 +21,7 @@ export function Chat({selected,profile,cart,add,onRefresh,onPreview}:{selected?:
     setMessages(m=>[...m,{role:'user',text:value},{role:'assistant',text:'',traces:[]}]);
     const update=(fn:(m:Msg)=>Msg)=>setMessages(ms=>ms.map((m,i)=>i===ms.length-1?fn(m):m));
     controller.current=new AbortController();
-    try{await streamChat({text:value,conversationId:id,confirmationId},e=>{
+    try{await streamChat({requestId:crypto.randomUUID(),text:value,conversationId:id,confirmationId},e=>{
       if(e.type==='conversation')setId(e.id);
       if(e.type==='text')update(m=>({...m,text:m.text+e.text}));
       if(e.type==='tool_start')update(m=>({...m,traces:[...(m.traces??[]),{name:e.name,data:null}]}));

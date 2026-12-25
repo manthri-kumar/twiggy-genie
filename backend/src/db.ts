@@ -12,3 +12,5 @@ export const Order=mongoose.model<Record<string, any>>('Order',loose({id:{type:S
 export const Conversation=mongoose.model<Record<string, any>>('Conversation',loose({id:{type:String,unique:true},user:{type:String,index:true},title:String,messages:Schema.Types.Mixed,pending:Schema.Types.Mixed}));
 
 
+
+export const ChatRequest=mongoose.model<Record<string,any>>('ChatRequest',new Schema({key:{type:String,unique:true},createdAt:{type:Date,default:Date.now,expires:86400}}));

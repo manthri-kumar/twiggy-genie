@@ -47,7 +47,7 @@ export function agentModel(observe:(event:ProviderAttempt)=>void){
       }
     }
     const next=Math.min(...models.map(c=>cooldowns.get(c.provider+'/'+c.id)?.waitUntil??Infinity));
-    const wait=next-Date.now()+1000;
+    const wait=next-Date.now()+1000+Math.random()*250;
     if(round===0&&wait>0&&wait<=60000)await delay(wait,undefined,{signal:params.abortSignal});
     else break;
     }

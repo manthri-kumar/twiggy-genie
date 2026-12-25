@@ -8,6 +8,7 @@ import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
+import {toolData} from '../src/domain.js';
 let mongo:MongoMemoryReplSet,server:Server,base:string,app:ReturnType<typeof import('../src/server.js')['createApp']>;
 let db:typeof import('../src/db.js');
 beforeAll(async()=>{
@@ -29,12 +30,11 @@ async function token(diet='veg',allergens:string[]=[],budget=1000){
 }
 async function client(t:string){
   const c=new Client({name:'integration-test',version:'1'});
-  await c.connect(new StreamableHTTPClientTransport(new URL(base+'/mcp'),{requestInit:{headers:{Authorization:'Bearer '+t}}}));return c;
+  await c.connect(new StreamableHTTPClientTransport(new URL(base+'/mcp'),{requestInit:{headers:{Authorization:'Bearer '+t}}}));await c.listTools();return c;
 }
 async function call(c:Client,name:string,args:Record<string,unknown>={}){
   const r=await c.callTool({name,arguments:args});
-  if(r.isError&&!r.structuredContent) console.error(name,JSON.stringify(r.content));
-  return {data:r.structuredContent as any,error:!!r.isError};
+  return {data:toolData(r),error:!!r.isError};
 }
 describe('real MongoDB and MCP',()=>{
   it('supports catalogue search and isolated conversation management without an LLM',async()=>{
@@ -52,6 +52,13 @@ describe('real MongoDB and MCP',()=>{
     expect((await request(app).delete('/api/conversations/'+id).set(headers)).status).toBe(200);
     expect((await request(app).get('/api/conversations/'+id).set(headers)).status).toBe(404);
     expect((await request(app).get('/api/cart').set(headers)).status).toBe(200);
+  });
+  it('rejects duplicate chat request IDs before executing another operation',async()=>{
+    const t=await token(),headers={Authorization:'Bearer '+t},requestId='00000000-0000-4000-8000-000000000001';
+    const body={requestId,text:'Show my cart'};
+    const first=await request(app).post('/api/chat').set(headers).send(body);expect(first.status).toBe(503);
+    const again=await request(app).post('/api/chat').set(headers).send(body);expect(again.status).toBe(409);expect(again.body.error.code).toBe('DUPLICATE_REQUEST');
+    expect((await request(app).get('/api/conversations').set(headers)).body).toHaveLength(1);
   });
   it('reorders with current prices and rejects changed restrictions atomically',async()=>{
     const t=await token('veg',[],10000),headers={Authorization:'Bearer '+t};
