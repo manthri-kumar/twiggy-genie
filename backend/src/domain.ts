@@ -51,3 +51,9 @@ export function statusAt(created:number,now:number,step:number) {
   return stages[Math.min(4,Math.max(0,Math.floor((now-created)/(step*1000))))];
 }
 
+
+export function conversationTitle(text?:string){
+  if(!text)return 'New conversation';
+  const title=text.replace(/^(?:please |can you |could you |i would like |i want |get me |find me )+/i,'').replace(/[\r\n]+/g,' ').trim().split(/\s+/).slice(0,8).join(' ').slice(0,64);
+  return title.charAt(0).toUpperCase()+title.slice(1);
+}

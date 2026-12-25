@@ -196,3 +196,16 @@ The direct meal request prompt now defaults to one serving and requires a cart p
 Groq returned 0 remaining requests out of 100, Retry-After 864 seconds, and a request-reset header of 24h0m0s. The retry was paused after saving its checkpoint. The wrapper honors Retry-After and the runner records rate headers, waits at least 90 seconds between intents, and pauses when a quota wait exceeds five minutes. See [retry progress](evals/results/retry-progress.json) and the preserved before-retry.json artifact. No improved success score is claimed.
 
 Latest quota check at 2026-12-25T18:47:56.581Z again returned a rate limit for intent 2. The production response retained Groq headers showing 0/100 requests remaining and Retry-After of 864 seconds. The provider cooldown is still active, so this does not establish a fresh upstream quota reading. The request-reset header was 24h0m0s. The earliest suggested retry is 2026-12-25T19:00:19.332Z. This time does not guarantee enough quota for a full intent. All 12 original passing records were verified unchanged. Twelve other failed intents remain unattempted in this retry, and intent 2 remains blocked. The recorded overall score remains 12/25 (48%).
+
+
+## Functional product upgrade
+
+Genie chat renders Markdown, actual tool progress, catalogue dish cards, order previews and tracking cards. Messages can be stopped or retried, and completed tool results persist with conversation history. Conversations have deterministic titles, search, rename and confirmed deletion. Cart state is shared across conversations, and saved preferences remain enforced.
+
+Discover supports restaurant, dish and cuisine search, dietary and allergen filters, price, ETA, spice, rating, restaurant availability, sorting, menus and quantity controls. Representative illustrations are explicitly labelled. Manual checkout continues without any LLM credentials.
+
+Orders show restaurant and dish details, prices, delivery address, short references, active and previous orders, and a five-step timeline refreshed from the backend every five seconds. Cancellation requires confirmation and backend eligibility. Reorder validates current catalogue prices and restrictions atomically, replaces the cart only when valid, and requires a new checkout preview.
+
+Provider configuration supports model-specific Groq cooldowns and bounded waits for short token windows. Defaults try openai/gpt-oss-20b, openai/gpt-oss-120b and llama-3.1-8b-instant. Actual account access can differ. LLM_PROVIDER, GROQ_MODEL, GROQ_FALLBACK_MODELS, LLM_FALLBACK_PROVIDER, GEMINI_API_KEY and GEMINI_MODEL configure optional Gemini support. Gemini remains disabled for this deployment, per the existing-Groq-only preference. No paid credits were purchased.
+
+Local verification passed 18 backend tests, type checks, lint and production builds. Four browser journeys passed, including manual ordering, preference persistence, conversation recovery, reorder and cancellation without an LLM. The Windows browser-test teardown required stopping its isolated test servers after all assertions passed. Production and evaluation evidence is recorded separately in docs/EVALUATION_IMPROVEMENTS.md.

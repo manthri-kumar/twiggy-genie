@@ -6,16 +6,16 @@ import {z,ZodError} from 'zod';
 import {pathToFileURL} from 'node:url';
 import mongoose from 'mongoose';
 import {config} from './config.js';
-import {connect,Order,Conversation,Restaurant,Dish} from './db.js';
+import {connect,Conversation,Restaurant,Dish} from './db.js';
 import {seedCatalogue} from './catalogue.js';
 import {authenticate,signup,login,evalToken,updateProfile} from './auth.js';
 import * as commerce from './commerce.js';
 import {mcpHandler} from './mcp.js';
 import {chat} from './agent.js';
 import {providerConfiguration} from './llm.js';
-import {Fault,statusAt} from './domain.js';
+import {Fault,conversationTitle} from './domain.js';
 const id=z.string().min(1).max(150);
-const qSchema=z.object({city:id.optional(),restaurantName:id.optional(),dishName:id.optional(),cuisine:id.optional(),restaurantId:id.optional(),dietaryCategory:z.enum(['veg','egg','nonveg']).optional(),jainFriendly:z.boolean().optional(),excludeAllergens:z.array(id).max(20).optional(),minSpice:z.number().int().min(0).max(5).optional(),maxSpice:z.number().int().min(0).max(5).optional(),maxPrice:z.number().nonnegative().optional(),minPrice:z.number().nonnegative().optional(),minRestaurantRating:z.number().min(0).max(5).optional(),minDishRating:z.number().min(0).max(5).optional(),maxEta:z.number().nonnegative().optional(),available:z.boolean().optional(),sort:z.enum(['rating','price','eta']).optional(),offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(3000).optional()});
+const qSchema=z.object({query:z.string().max(150).optional(),city:id.optional(),restaurantName:id.optional(),dishName:id.optional(),cuisine:id.optional(),restaurantId:id.optional(),dietaryCategory:z.enum(['veg','egg','nonveg']).optional(),jainFriendly:z.boolean().optional(),excludeAllergens:z.array(id).max(20).optional(),minSpice:z.number().int().min(0).max(5).optional(),maxSpice:z.number().int().min(0).max(5).optional(),maxPrice:z.number().nonnegative().optional(),minPrice:z.number().nonnegative().optional(),minRestaurantRating:z.number().min(0).max(5).optional(),minDishRating:z.number().min(0).max(5).optional(),maxEta:z.number().nonnegative().optional(),available:z.boolean().optional(),sort:z.enum(['rating','price','eta']).optional(),offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(3000).optional()});
 type Authed=Request & {user:string};
 const auth=async(req:Request,_res:Response,next:NextFunction)=>{try{(req as Authed).user=await authenticate(req.headers.authorization);next();}catch(e){next(e);}};
 const user=(r:Request)=>(r as Authed).user;
@@ -47,21 +47,30 @@ export function createApp() {
   app.post('/api/orders/preview',async(r,res)=>res.json(await commerce.preview(user(r))));
   app.post('/api/orders/confirm-high',async(r,res)=>res.json(await commerce.approveHigh(user(r),id.parse(r.body.confirmationId))));
   app.post('/api/orders/place',async(r,res)=>res.status(201).json(await commerce.place(user(r),id.parse(r.body.confirmationId))));
-  app.get('/api/orders',async(r,res)=>{
-    const orders=await Order.find({user:user(r)}).sort({createdAt:-1}).limit(100).lean();
-    res.json(orders.map(o=>({orderId:o.id,status:o.status==='CANCELLED'?o.status:statusAt(o.snapshot.created,Date.now(),config.SIM_STEP_SECONDS),total:o.snapshot.total,created:o.snapshot.created})));
-  });
+  app.get('/api/orders',async(r,res)=>res.json(await commerce.listOrders(user(r))));
+  app.post('/api/orders/:id/reorder',async(r,res)=>res.json(await commerce.reorder(user(r),id.parse(r.params.id))));
   app.get('/api/orders/:id',async(r,res)=>res.json(await commerce.track(user(r),id.parse(r.params.id))));
   app.post('/api/orders/:id/cancel',async(r,res)=>res.json(await commerce.cancel(user(r),id.parse(r.params.id))));
   app.post('/api/chat',limiter(120),async(r,res)=>chat(r,res,user(r)));
   app.get('/api/conversations',async(r,res)=>{
     const rows=await Conversation.find({user:user(r)}).sort({updatedAt:-1}).limit(30).lean();
-    res.json(rows.map(c=>({id:c.id,title:c.messages?.find((m:any)=>m.role==='user')?.content??'New conversation'})));
+    res.json(rows.map(c=>({id:c.id,title:c.title??conversationTitle(c.messages?.find((m:any)=>m.role==='user')?.content),updatedAt:c.updatedAt})));
   });
   app.get('/api/conversations/:id',async(r,res)=>{
     const c=await Conversation.findOne({id:id.parse(r.params.id),user:user(r)}).lean();
     if(!c) throw new Fault('NOT_FOUND','Conversation not found',404);
-    res.json({id:c.id,messages:c.messages});
+    res.json({id:c.id,messages:c.messages,pending:c.pending});
+  });
+  app.put('/api/conversations/:id',async(r,res)=>{
+    const title=z.string().trim().min(1).max(80).parse(r.body.title);
+    const updated=await Conversation.findOneAndUpdate({id:id.parse(r.params.id),user:user(r)},{$set:{title}},{returnDocument:'after'}).lean();
+    if(!updated)throw new Fault('NOT_FOUND','Conversation not found',404);
+    res.json({id:updated.id,title:updated.title});
+  });
+  app.delete('/api/conversations/:id',async(r,res)=>{
+    const result=await Conversation.deleteOne({id:id.parse(r.params.id),user:user(r)});
+    if(!result.deletedCount)throw new Fault('NOT_FOUND','Conversation not found',404);
+    res.json({deleted:true});
   });
   app.all('/mcp',async(r,res,next)=>{
     const origin=r.headers.origin;

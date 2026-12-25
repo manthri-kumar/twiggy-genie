@@ -6,8 +6,8 @@ export async function api<T=any>(path:string,body?:unknown,method?:string):Promi
   if(!r.ok) throw Error(data.error?.message??'Request failed');
   return data;
 }
-export async function streamChat(body:unknown,onEvent:(e:any)=>void) {
-  const r=await fetch(base+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.get()},body:JSON.stringify(body)});
+export async function streamChat(body:unknown,onEvent:(e:any)=>void,signal?:AbortSignal) {
+  const r=await fetch(base+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.get()},body:JSON.stringify(body),signal});
   if(!r.ok){const d=await r.json();throw Error(d.error?.message??'Chat unavailable');}
   const reader=r.body!.getReader(),decoder=new TextDecoder();let buffer='';
   while(true){const {value,done}=await reader.read();buffer+=decoder.decode(value,{stream:!done});

@@ -62,3 +62,12 @@ Order creation records a timestamp. Tracking derives the current stage from elap
 ## Limitations
 
 This is a simulated commerce assessment without payments or real delivery. Allergen checks rely on catalogue labels. The public evaluation endpoint can create many users and needs lifecycle cleanup in a long-running environment. Rate limiting is per process. The chat parser covers common English restrictions and should be expanded with tested language handling before commercial use. The provider must be configured for live chat and evaluations.
+
+
+## Product upgrade
+
+The REST catalogue accepts a combined query while applying the same profile and cart restrictions as MCP. Reorder executes within the shared commerce transaction, rehydrates current catalogue data and keeps the existing cart on validation failure. Order listings and details use the backend simulator to derive status, timeline, cancellation eligibility and simulated arrival timestamps.
+
+Conversation documents add an optional title and persist assistant tool traces. Read, rename and delete operations filter by authenticated user. Legacy conversations derive a title from their first user message. Chat abort signals cancel provider generation while completed cart mutations remain stored.
+
+frontend/src/Chat.tsx renders streamed Markdown and real tool records. frontend/src/Product.tsx implements catalogue browsing, preferences, receipts and backend-driven tracking. Manual checkout stays independent of the LLM. backend/src/llm.ts performs fallback before a provider stream is accepted, passing the same SDK tool transcript to the next configured model. It never restarts completed commerce operations.

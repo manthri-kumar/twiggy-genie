@@ -48,3 +48,40 @@ test('preferences persist and mobile navigation remains usable',async({page})=>{
   await expect(page.getByText('Your cart is empty')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
+test('manual discovery, reorder, cancellation and history work while Genie is unavailable',async({page})=>{
+  await page.goto('/signup');
+  await page.getByLabel('Name',{exact:true}).fill('Product Tester');
+  await page.getByLabel('Email',{exact:true}).fill('product-'+Date.now()+'@example.com');
+  await page.getByLabel('Password',{exact:true}).fill('secure-test-password');
+  await page.getByLabel('Delivery address').fill('42 Product Road');
+  await page.getByRole('button',{name:'Create account'}).click();
+  await page.getByLabel('Message Genie').fill('Get me a Jain lunch');
+  await page.getByRole('button',{name:'Send message'}).click();
+  await expect(page.getByRole('alert')).toContainText('temporarily unavailable');
+  await expect(page.locator('.conversation-row').first()).toContainText('A Jain lunch');
+  await page.reload();
+  await page.locator('.conversation-row').first().getByRole('button').first().click();
+  await expect(page.locator('.messages')).toContainText('Get me a Jain lunch');
+  await page.getByRole('link',{name:'Discover',exact:true}).click();
+  await page.getByLabel('Search catalogue').fill('Dosa');
+  await expect(page.locator('.food-card').first()).toContainText(/Dosa|dosa/);
+  await page.getByRole('button',{name:'View restaurant menu'}).first().click();
+  await expect(page.getByRole('button',{name:'Back to discovery'})).toBeVisible();
+  await page.getByRole('button',{name:'Add',exact:true}).first().click();
+  await page.getByRole('button',{name:'Review order'}).click();
+  await expect(page.getByText('Simulated checkout. No payment is collected.')).toBeVisible();
+  await page.getByRole('button',{name:'Confirm and place order'}).click();
+  await expect(page.getByRole('heading',{name:'Order tracking'})).toBeVisible();
+  await expect(page.locator('.order-timeline li')).toHaveCount(5);
+  page.on('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Cancel order',exact:true}).click();
+  await expect(page.getByText('Order cancelled.',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Reorder',exact:true}).first().click();
+  await expect(page.getByRole('button',{name:'Review order'})).toBeVisible();
+  if(process.env.CAPTURE_SCREENSHOTS){await page.getByRole('button',{name:'Close cart',exact:true}).first().click();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'docs/screenshots/product-orders-desktop.png',fullPage:true});}
+  for(const width of [375,768,1280,1920]){
+    await page.setViewportSize({width,height:900});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  if(process.env.CAPTURE_SCREENSHOTS){await page.setViewportSize({width:375,height:850});await page.screenshot({path:'docs/screenshots/product-orders-mobile.png',fullPage:true});}
+});

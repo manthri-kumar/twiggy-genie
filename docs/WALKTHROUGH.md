@@ -32,3 +32,14 @@ The first production evaluation of intent 1 produced no preview. A separate repr
 Intent 8 also returned `Preview is no longer active` on confirmation. The conversation schema omitted the `pending` field, so MongoDB discarded the approval state. The schema now persists it, and a MongoDB integration test checks the stored value. Live retest results are recorded in `evals/results/latest.json`.
 
 The first 25-intent run after those fixes is preserved in `evals/results/baseline-v1.json`. Its language heuristic missed wording such as “shellfish” and “different” in an appropriate refusal. The evaluator now recognizes more refusal wording and records response text for review. Some provider streams also failed during that run. The agent limits search result size and retries once only before any cart mutation, preview or streamed answer.
+
+
+## Product demonstration
+
+Open Preferences and save the delivery address, diet, listed allergens and budget. Use Discover to search across dish, restaurant and cuisine names, narrow the optional filters, open a menu, and add a compatible dish. The shared cart supports quantity changes, removal and clearing. Review the subtotal, fees and address, then explicitly confirm the fresh preview. Checkout is simulated and collects no payment.
+
+Orders shows the actual receipt, restaurant, quantities and address. Open tracking to see backend timestamps and status updates. Cancel while eligible, or choose Reorder to validate current prices and restrictions before replacing the cart. Reordering requires another preview and explicit approval.
+
+In Genie, direct meal requests default to one serving and request an MCP preview. Use the recommendation cards, quantity follow-ups, less-spicy replacements and current order tracking. The interface shows only actual tool activity. Recent conversations persist, can be searched and renamed, and can be deleted after confirmation without clearing the cart.
+
+Provider outages do not prevent Discover, cart, checkout, tracking, cancellation, preferences or external MCP use. The live Groq fallback check found separate request capacity on openai/gpt-oss-120b. Short token windows require bounded waits. See the evaluation report for completed measurements and outstanding limitations.

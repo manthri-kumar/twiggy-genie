@@ -37,6 +37,38 @@ async function call(c:Client,name:string,args:Record<string,unknown>={}){
   return {data:r.structuredContent as any,error:!!r.isError};
 }
 describe('real MongoDB and MCP',()=>{
+  it('supports catalogue search and isolated conversation management without an LLM',async()=>{
+    const t=await token();const other=await token();const headers={Authorization:'Bearer '+t};
+    const search=await request(app).post('/api/search').set(headers).send({query:'Dosa',limit:30});
+    expect(search.status).toBe(200);expect(search.body.items.length).toBeGreaterThan(0);
+    for(const row of search.body.items)expect([row.dish.name,row.restaurant.name,row.restaurant.cuisine].join(' ').toLowerCase()).toContain('dosa');
+    const chat=await request(app).post('/api/chat').set(headers).send({text:'Get me a Jain lunch'});
+    expect(chat.status).toBe(503);
+    const history=await request(app).get('/api/conversations').set(headers);
+    expect(history.body[0].title).toBe('A Jain lunch');const id=history.body[0].id;
+    expect((await request(app).put('/api/conversations/'+id).set(headers).send({title:'Lunch plans'})).status).toBe(200);
+    expect((await request(app).get('/api/conversations/'+id).set('Authorization','Bearer '+other)).status).toBe(404);
+    expect((await request(app).delete('/api/conversations/'+id).set('Authorization','Bearer '+other)).status).toBe(404);
+    expect((await request(app).delete('/api/conversations/'+id).set(headers)).status).toBe(200);
+    expect((await request(app).get('/api/conversations/'+id).set(headers)).status).toBe(404);
+    expect((await request(app).get('/api/cart').set(headers)).status).toBe(200);
+  });
+  it('reorders with current prices and rejects changed restrictions atomically',async()=>{
+    const t=await token('veg',[],10000),headers={Authorization:'Bearer '+t};
+    await request(app).post('/api/cart').set(headers).send({operation:'add',dishId:'D0001',quantity:1});
+    const preview=await request(app).post('/api/orders/preview').set(headers).send({});
+    const placed=await request(app).post('/api/orders/place').set(headers).send({confirmationId:preview.body.confirmationId});
+    const id=placed.body.orderId;
+    const listing=await request(app).get('/api/orders').set(headers);
+    expect(listing.body[0].snapshot.items[0].name).toBeTruthy();expect(listing.body[0].cancellable).toBe(true);expect(listing.body[0].expectedArrival).toBeGreaterThan(listing.body[0].created);
+    expect((await request(app).post('/api/orders/'+id+'/reorder').set(headers).send({})).status).toBe(200);
+    const p=await request(app).get('/api/profile').set(headers);
+    await request(app).put('/api/profile').set(headers).send({...p.body,budget:1});
+    const before=await request(app).get('/api/cart').set(headers);
+    expect((await request(app).post('/api/orders/'+id+'/reorder').set(headers).send({})).status).toBe(400);
+    const after=await request(app).get('/api/cart').set(headers);expect(after.body.items).toEqual(before.body.items);
+    expect((await request(app).post('/api/orders/place').set(headers).send({confirmationId:preview.body.confirmationId})).status).toBe(400);
+  });
   it('persists the pending approval for a conversation',async()=>{
     const id='pending-approval-test';
     await db.Conversation.create({id,user:'test-user',messages:[]});

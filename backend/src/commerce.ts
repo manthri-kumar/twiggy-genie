@@ -62,6 +62,7 @@ export async function search(user:string,q:Record<string,any>={}) {
   const rows=dishes.flatMap(d=>{
     const r=map.get(d.restaurant_id); if(!r || !compatible(d as unknown as Dish,p,limits)) return [];
     if(q.minSpice!==undefined && d.spice_level<q.minSpice || q.maxSpice!==undefined && d.spice_level>q.maxSpice) return [];
+    if(q.query&&!([d.name,r.name,r.cuisine,d.veg_type].join(' ').toLowerCase().includes(String(q.query).toLowerCase())))return [];
     const minutes=eta(r,[d as unknown as Dish],p,config.DELIVERY_SPEED_KMH);
     if(minutes>maxEta || d.price>budgetFor(p,limits)) return [];
     return [{dish:{id:d.id,restaurant_id:d.restaurant_id,name:d.name,veg_type:d.veg_type,jain_friendly:d.jain_friendly,spice_level:d.spice_level,allergens:d.allergens,price:d.price,prep_minutes:d.prep_minutes,rating:d.rating},restaurant:publicRestaurant(r),eta:minutes}];
@@ -178,18 +179,18 @@ export async function track(user:string,id:string) {
   return transaction(async s=>{
     const o=await Order.findOne({id,user}).session(s).lean();
     if(!o) return fail('NOT_FOUND','Order not found',404);
-    if(o.status==='CANCELLED') return {orderId:id,status:o.status,timeline:o.timeline,snapshot:o.snapshot};
+    if(o.status==='CANCELLED') return {orderId:id,status:o.status,timeline:o.timeline,snapshot:o.snapshot,cancellable:false,expectedArrival:o.snapshot.created+4*config.SIM_STEP_SECONDS*1000};
     const now=Date.now(),step=config.SIM_STEP_SECONDS*1000,created=o.snapshot.created;
     const stages=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED'];
     const status=statusAt(created,now,config.SIM_STEP_SECONDS);
     const timeline=stages.slice(0,stages.indexOf(status)+1).map((x,i)=>({status:x,at:created+i*step}));
     await Order.updateOne({id,user},{$set:{status,timeline}},{session:s});
-    return {orderId:id,status,timeline,snapshot:o.snapshot};
+    return {orderId:id,status,timeline,snapshot:o.snapshot,cancellable:['PLACED','ACCEPTED'].includes(status),expectedArrival:created+4*step};
   });
 }
 export async function listOrders(user:string) {
   const orders=await Order.find({user}).sort({createdAt:-1}).limit(100).lean();
-  return orders.map(o=>({orderId:o.id,status:o.status==='CANCELLED'?o.status:statusAt(o.snapshot.created,Date.now(),config.SIM_STEP_SECONDS),total:o.snapshot.total,created:o.snapshot.created}));
+  return Promise.all(orders.map(async o=>({...await track(user,o.id),total:o.snapshot.total,created:o.snapshot.created})));
 }
 export async function latestOrderId(user:string) {
   const o=await Order.findOne({user}).sort({createdAt:-1}).lean();
@@ -205,5 +206,21 @@ export async function cancel(user:string,id:string) {
     const timeline=[...o.timeline,{status:'CANCELLED',at:Date.now()}];
     await Order.updateOne({id,user},{$set:{status:'CANCELLED',timeline}},{session:s});
     return {orderId:id,status:'CANCELLED',timeline};
+  });
+}
+
+
+export async function reorder(user:string,id:string){
+  await ensureCart(user);
+  return transaction(async s=>{
+    const old=await Order.findOne({id,user}).session(s).lean();
+    if(!old)return fail('NOT_FOUND','Order not found',404);
+    const c=await readCart(user,s),p=await loadProfile(user,s);
+    const items=old.snapshot.items.map((i:Item)=>({dishId:i.dishId,quantity:i.quantity}));
+    const next={...c,items,version:c.version+1};
+    const result=await snapshot(user,next,p,s);
+    if(!result.valid||!items.length)return fail('CART_INVALID',result.issues.join('; ')||'Order has no items');
+    await Cart.updateOne({user},{$set:{items,version:next.version}},{session:s});
+    return result;
   });
 }
