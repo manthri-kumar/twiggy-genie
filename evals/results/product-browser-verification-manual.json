@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-25T19:14:10.906Z",
+  "origin": "https://frontend-alpha-rose-16.vercel.app",
+  "checks": [
+    {
+      "name": "production signup and saved restrictions",
+      "passed": true
+    },
+    {
+      "name": "manual catalogue, menu, shared cart and checkout",
+      "passed": true
+    },
+    {
+      "name": "backend status progresses automatically and eligible cancellation works",
+      "passed": true
+    },
+    {
+      "name": "responsive workspace at four target widths",
+      "passed": true
+    }
+  ],
+  "pageErrors": []
+}

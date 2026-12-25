@@ -1,13 +1,21 @@
 # Verification notes
 
-## Local checks
+## Local regression
 
-The production build, type checking and linting passed. Fourteen backend unit and integration tests passed against a real MongoDB 7.0.14 replica set, including the official MCP client over HTTP. The default MongoDB 8.3.16 Windows binary crashed with exit code 3221225477, so the test run used the official 7.0.14 binary in the ignored project cache.
+Twenty-two backend unit and integration tests passed against the official MongoDB 7.0.14 binary running as a replica set. Tests cover strict discovered MCP output schemas, error envelopes, independent provider cooldowns, fallback, authenticated conversation isolation, rename/delete, duplicate chat request IDs, atomic reorder, budgets, allergens, diets, current catalogue data, single-use confirmation, high-value approval and cross-user isolation.
 
-Three Playwright tests passed in Chrome, covering signup, discovery, cart, preview, order placement, preference persistence and mobile navigation. The suite checked widths of 375, 768, 1280 and 1920 pixels.
+Type checking, linting and backend/frontend production builds passed. Four Playwright tests passed in Chrome. These cover signup, manual discovery, checkout, responsive widths, preferences, conversation persistence, cancellation and reorder while Genie has no LLM credentials. The final run completed normally. Target widths were 375, 768, 1280 and 1920 pixels.
 
-## Production checks
+## Production regression
 
-The deployed MCP verification passed nine checks, including discovery, checkout, tracking, cancellation and user isolation. See [production-verification.json](../evals/results/production-verification.json). A live Genie assessment prompt returned a vegetarian preview for ₹272 with a 20-minute ETA and no order before approval. A follow-up doubling the quantity was rejected for exceeding the budget.
+All nine deployed REST/MCP checks passed after correcting tracking output-schema fields. See [raw checks](../evals/results/production-verification.json). The strict MCP client discovers the tool schemas before validating results. Error tool responses use the MCP error flag and text content, leaving successful structured schemas strict.
 
-The live evaluation attempted 25 intents. Twelve passed, twelve were blocked by Groq rate limits and one lacked a preview. Overall success was 48%, with 92.3% among unblocked attempts. See [evaluation results](EVALUATION_IMPROVEMENTS.md) for limitations and [raw results](../evals/results/latest.json). Production availability and provider quota can change.
+The live Vercel browser check passed the exact assessment prompt with real MCP preview, budget enforcement and explicit checkout, signup and preference persistence, manual catalogue/menu/cart/checkout, automatic progression to restaurant accepted, confirmed cancellation, reorder and all target viewport widths with no page errors. See [browser checks](../evals/results/product-browser-verification.json).
+
+Screenshots in docs/screenshots include the actual desktop and mobile product views. Checkout and delivery remain simulated. Food illustrations are representative.
+
+## Evaluation evidence
+
+The original 25-intent run remains preserved in evals/results/latest.json. The product-upgrade retry has a separate mixed-provider checkpoint and output. Intent 2 passed a real MCP preview and explicit-confirmation flow with Groq openai/gpt-oss-120b. See [evaluation report](EVALUATION_IMPROVEMENTS.md) for final retry counts, provenance and remaining limitations. Historical passing records are retained as historical evidence and do not represent a fresh full regression run.
+
+The final live browser run at 2026-12-25T20:07:21.962Z passed all five checks with zero page errors. It ran after the token-efficient agent and Qwen instruct-mode deployment. The original result and original checkpoint files were verified byte-for-byte unchanged against the archived pre-upgrade copies.

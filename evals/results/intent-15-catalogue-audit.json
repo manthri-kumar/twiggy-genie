@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-12-25T20:03:37.709Z",
+  "intentId": 15,
+  "city": "Delhi",
+  "source": "Official local restaurant and dish dataset, unchanged",
+  "biryaniDishCount": 0,
+  "note": "No biryani dishes exist in the Delhi catalogue. The original preview expectation is retained. A faithful response must disclose the absence and offer available alternatives."
+}

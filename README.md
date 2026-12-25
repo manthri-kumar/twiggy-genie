@@ -13,6 +13,12 @@ A simulated food-ordering application with a React workspace, a MongoDB commerce
 
 The frontend and backend health checks were verified publicly. Genie depends on Groq availability and quota.
 
+<!-- CURRENT_EVALUATION_START -->
+The mixed retry retains all 12 original passes and adds 11/13 successful live retries. The combined result is 23/25 (92.0%). This combines historical results and new model-fallback results. It is not a clean single-model or single-release regression score.
+
+Intent 2’s real preview and confirmation flow passed. [Measured results and limitations](docs/EVALUATION_IMPROVEMENTS.md) include provider attribution for every result. Production REST/MCP verification passed 9 checks, and [live browser evidence](evals/results/product-browser-verification.json) records the deployed UI checks.
+<!-- CURRENT_EVALUATION_END -->
+
 ## Features
 
 - Signup, login, JWT sessions and delivery profiles
@@ -159,14 +165,14 @@ npm.cmd run eval
 
 The runner creates isolated users, sends real sample intents to Genie, inspects tool events and cart/order state, and performs approval turns for previews. Results are written to `evals/results/latest.json`. Set `EVAL_COUNT=25` for the baseline subset, `EVAL_SPACING_MS` for request spacing, `EVAL_CONCURRENCY` for bounded concurrency, and `EVAL_RESUME=1` to resume a matching checkpoint. Use `EVAL_PRICE_MODEL=openai/gpt-oss-20b` only when that model is configured. Cost estimates cover recorded usage only. Language-quality checks require manual review. See [evaluation improvements](docs/EVALUATION_IMPROVEMENTS.md) for measured results and limitations.
 
-The latest production run attempted 25 intents. 12 passed, 12 were rate limited and one lacked a preview. Overall success was 48%, or 92.3% among unblocked attempts. See [measured results](docs/EVALUATION_IMPROVEMENTS.md).
+The preserved pre-fallback run recorded 12/25 passes (48%). Current retry measurements appear above and in the evaluation report.
 
 ## Deployment
 
-1. Authenticate GitHub CLI securely with `gh auth login`. Create a new public repository named `twiggy-genie` from this directory after checking the staged files.
-2. Create an Atlas database with transaction support and a least-privilege database user. Configure network access for Render. Set `SEED_CATALOGUE=true` on Render to download and seed the official dataset at startup. The seed checks record counts and preserves IDs.
-3. Create a free Render web service from the repository using `render.yaml`. Set the secret environment variables in Render. Set `PUBLIC_BACKEND_URL` to the service’s HTTPS origin and `FRONTEND_ORIGIN` to the Vercel origin. Do not commit secrets.
-4. Import the repository into Vercel with the root directory set to the repository root. The included `vercel.json` builds the frontend workspace and handles SPA routes. Set `VITE_API_URL` to the Render HTTPS origin before building.
+1. Use the existing public repository `manthri-kumar/twiggy-genie`. Authenticate GitHub CLI securely if needed and push verified changes to its existing main branch.
+2. Use the existing Atlas database with transaction support and its configured database user. Configure network access for Render. Set `SEED_CATALOGUE=true` on Render to download and seed the official dataset at startup. The seed checks record counts and preserves IDs.
+3. Keep the existing Render service connected to the repository and `render.yaml`. Set the secret environment variables in Render. Set `PUBLIC_BACKEND_URL` to the service’s HTTPS origin and `FRONTEND_ORIGIN` to the Vercel origin. Do not commit secrets.
+4. Keep the existing Vercel project connected to this repository with the root directory set to the repository root. The included `vercel.json` builds the frontend workspace and handles SPA routes. Set `VITE_API_URL` to the Render HTTPS origin before building.
 5. Update CORS to the actual Vercel origin. Test signup, login, discovery, chat, checkout and tracking. Obtain an evaluation token and connect a real MCP client to the deployed endpoint. Verify the public repository and both submission links.
 
 Free Render services may sleep and take time to start. No paid infrastructure is provisioned by this project.
@@ -189,15 +195,6 @@ The script creates isolated verification users and a simulated order, then cance
 - [Verification notes](docs/VERIFICATION.md)
 - [Implementation checklist](IMPLEMENTATION_PLAN.md)
 
-## Failed-intent retry status
-
-The direct meal request prompt now defaults to one serving and requires a cart preview. All 14 backend tests pass. Live verification of the missing preview remains blocked by Groq quota. The 12 passing intent records were preserved without rerunning them. Intent 2 was retried and received a provider rate-limit response. Twelve failed intents remain pending. The original 25-intent report remains unchanged.
-
-Groq returned 0 remaining requests out of 100, Retry-After 864 seconds, and a request-reset header of 24h0m0s. The retry was paused after saving its checkpoint. The wrapper honors Retry-After and the runner records rate headers, waits at least 90 seconds between intents, and pauses when a quota wait exceeds five minutes. See [retry progress](evals/results/retry-progress.json) and the preserved before-retry.json artifact. No improved success score is claimed.
-
-Latest quota check at 2026-12-25T18:47:56.581Z again returned a rate limit for intent 2. The production response retained Groq headers showing 0/100 requests remaining and Retry-After of 864 seconds. The provider cooldown is still active, so this does not establish a fresh upstream quota reading. The request-reset header was 24h0m0s. The earliest suggested retry is 2026-12-25T19:00:19.332Z. This time does not guarantee enough quota for a full intent. All 12 original passing records were verified unchanged. Twelve other failed intents remain unattempted in this retry, and intent 2 remains blocked. The recorded overall score remains 12/25 (48%).
-
-
 ## Functional product upgrade
 
 Genie chat renders Markdown, actual tool progress, catalogue dish cards, order previews and tracking cards. Messages can be stopped or retried, and completed tool results persist with conversation history. Conversations have deterministic titles, search, rename and confirmed deletion. Cart state is shared across conversations, and saved preferences remain enforced.
@@ -206,6 +203,10 @@ Discover supports restaurant, dish and cuisine search, dietary and allergen filt
 
 Orders show restaurant and dish details, prices, delivery address, short references, active and previous orders, and a five-step timeline refreshed from the backend every five seconds. Cancellation requires confirmation and backend eligibility. Reorder validates current catalogue prices and restrictions atomically, replaces the cart only when valid, and requires a new checkout preview.
 
-Provider configuration supports model-specific Groq cooldowns and bounded waits for short token windows. Defaults try openai/gpt-oss-20b, openai/gpt-oss-120b and llama-3.1-8b-instant. Actual account access can differ. LLM_PROVIDER, GROQ_MODEL, GROQ_FALLBACK_MODELS, LLM_FALLBACK_PROVIDER, GEMINI_API_KEY and GEMINI_MODEL configure optional Gemini support. Gemini remains disabled for this deployment, per the existing-Groq-only preference. No paid credits were purchased.
+Provider configuration supports model-specific Groq cooldowns and bounded waits for short token windows. Defaults try openai/gpt-oss-20b, openai/gpt-oss-120b and the emergency qwen/qwen3.8-27b preview fallback. Preview models can change or be retired. Actual account access can differ. LLM_PROVIDER, GROQ_MODEL, GROQ_FALLBACK_MODELS, LLM_FALLBACK_PROVIDER, GEMINI_API_KEY and GEMINI_MODEL configure optional Gemini support. Gemini remains disabled for this deployment, per the existing-Groq-only preference. No paid credits were purchased.
 
-Local verification passed 18 backend tests, type checks, lint and production builds. Four browser journeys passed, including manual ordering, preference persistence, conversation recovery, reorder and cancellation without an LLM. The Windows browser-test teardown required stopping its isolated test servers after all assertions passed. Production and evaluation evidence is recorded separately in docs/EVALUATION_IMPROVEMENTS.md.
+Local verification passed 22 backend tests, type checks, lint and production builds. Four Chrome browser journeys passed, including manual ordering, preference persistence, conversation recovery, reorder and cancellation without an LLM. The final browser run completed normally.
+
+Account email remains read-only to preserve the current login identity flow. Nutrition values are absent from the official catalogue. Voice and favorites are optional follow-up work.
+
+[Live Genie preview](docs/screenshots/production-genie-preview.png) · [Desktop order tracking](docs/screenshots/production-orders-desktop.png) · [Mobile order tracking](docs/screenshots/production-orders-mobile.png)

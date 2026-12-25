@@ -4,7 +4,7 @@
 flowchart TD
   UI[React workspace] --> API[Express API]
   UI --> Agent[Genie streaming endpoint]
-  Agent --> LLM[Groq via AI SDK]
+  Agent --> LLM[Configured models via AI SDK]
   Agent --> Client[Official MCP client]
   Client --> MCP[Streamable HTTP /mcp]
   External[External MCP assistant] --> MCP
@@ -71,3 +71,5 @@ The REST catalogue accepts a combined query while applying the same profile and 
 Conversation documents add an optional title and persist assistant tool traces. Read, rename and delete operations filter by authenticated user. Legacy conversations derive a title from their first user message. Chat abort signals cancel provider generation while completed cart mutations remain stored.
 
 frontend/src/Chat.tsx renders streamed Markdown and real tool records. frontend/src/Product.tsx implements catalogue browsing, preferences, receipts and backend-driven tracking. Manual checkout stays independent of the LLM. backend/src/llm.ts performs fallback before a provider stream is accepted, passing the same SDK tool transcript to the next configured model. It never restarts completed commerce operations.
+
+The emergency Groq fallback uses the documented Qwen preview instruct mode. The private menu schema exposed to the model includes only restaurant ID, price, sort and limit, while external MCP schemas retain the full supported filters. Agent catalogue output is capped at three results per call to reduce token-window pressure.
