@@ -7,6 +7,14 @@ beforeAll(async()=>{
   llm=await import('../src/llm.js');
 });
 describe('provider fallback',()=>{
+  it('respects exhausted allowance headers on successful responses before issuing another request',async()=>{
+    const events:import('../src/llm.js').ProviderAttempt[]=[];
+    const fetcher=vi.fn().mockResolvedValue(new Response('',{status:200,headers:{'x-ratelimit-remaining-requests':'0','x-ratelimit-reset-requests':'2h'}}));
+    const wrapped=llm.modelFetch('groq','successful-last-request',e=>events.push(e),fetcher as typeof fetch);
+    expect((await wrapped('https://example.test')).status).toBe(200);
+    expect((await wrapped('https://example.test')).status).toBe(429);
+    expect(fetcher).toHaveBeenCalledTimes(1);expect(events[1].cached).toBe(true);
+  });
   it('keeps cooldowns independent between models and never leaks credentials',async()=>{
     const events:import('../src/llm.js').ProviderAttempt[]=[];
     const fetcher=vi.fn().mockResolvedValueOnce(new Response('',{status:429,headers:{'retry-after':'600','x-ratelimit-remaining-requests':'0','authorization':'secret'}}))

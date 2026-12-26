@@ -17,6 +17,8 @@ The frontend and backend health checks were verified publicly. Genie depends on 
 The mixed retry retains all 12 original passes and adds 11/13 successful live retries. The combined result is 23/25 (92.0%). This combines historical results and new model-fallback results. It is not a clean single-model or single-release regression score.
 
 Intent 2’s real preview and confirmation flow passed. [Measured results and limitations](docs/EVALUATION_IMPROVEMENTS.md) include provider attribution for every result. Production REST/MCP verification passed 9 checks, and [live browser evidence](evals/results/product-browser-verification.json) records the deployed UI checks.
+
+A fresh 25-intent location-release run completed **19/25 (76%)**, with six failures and zero detected constraint violations. It uses the adaptive three-model Groq configuration, separately from the historical mixed score above. [Raw results](evals/results/location-upgrade-fresh25.json) and [the report](docs/EVALUATION_IMPROVEMENTS.md) describe errors and measurement limits.
 <!-- CURRENT_EVALUATION_END -->
 
 ## Location and catalogue upgrade

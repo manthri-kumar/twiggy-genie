@@ -73,3 +73,16 @@ Conversation documents add an optional title and persist assistant tool traces. 
 frontend/src/Chat.tsx renders streamed Markdown and real tool records. frontend/src/Product.tsx implements catalogue browsing, preferences, receipts and backend-driven tracking. Manual checkout stays independent of the LLM. backend/src/llm.ts performs fallback before a provider stream is accepted, passing the same SDK tool transcript to the next configured model. It never restarts completed commerce operations.
 
 The emergency Groq fallback uses the documented Qwen preview instruct mode. The private menu schema exposed to the model includes only restaurant ID, price, sort and limit, while external MCP schemas retain the full supported filters. Agent catalogue output is capped at three results per call to reduce token-window pressure.
+
+
+## Location, photography and catalogue browsing
+
+REST `/api/search` and `/api/menu` use the shared commerce service's browse scope: saved profile diet, allergens, budget and delivery city apply, while temporary cart/chat restrictions are excluded. MCP search and every cart/preview/place operation retain the checkout scope and active limits. Resetting optional browse filters does not change saved safety preferences. Typed MCP search/cart schemas include the added location and estimate-source fields.
+
+`locations.ts` owns authenticated saved addresses and geocoding. Selection updates the profile and cart version inside a transaction, invalidating earlier confirmations. Google-derived locations are refreshed when confirmed and expire after 29 days. Profile reads suppress expired content; scheduled cleanup purges old address/coordinate content. Source-specific retention includes order destinations.
+
+`maps.ts` performs server-only Routes calls with explicit field masks and seven-second timeouts. Requests with identical endpoints deduplicate while in flight, with no persisted route geometry. Commerce fetches routes before Mongo transactions and uses them only if the profile destination still matches. Assessment users bypass route requests. Fallback uses the existing deterministic calculation and declares its approximate source. Official restaurant coordinates remain the only restaurant source.
+
+`images.ts` resolves representative images independently of commerce. A small source/license metadata index protects first loads against intermittent Commons search misses; metadata age is bounded by IMAGE_CACHE_HOURS. Dynamic positive and negative results use Mongo TTL entries. Normalized name and veg type prevent variant mixing. The browser lazily batches IDs, deduplicates requests, handles broken files and exposes creator/source/license credits, including compact image surfaces. No image availability is required for ordering or evaluation.
+
+The agent remains an actual provider-backed MCP client. A final LLM summary receives retrieved results as untrusted JSON facts rather than replaying tool-protocol messages without tool definitions. It does not synthesize evaluation answers. Provider cooldowns also respect successful responses whose headers show an exhausted allowance, allowing an alternate configured Groq model before another HTTP request to that exhausted model.

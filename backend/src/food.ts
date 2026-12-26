@@ -14,6 +14,7 @@ export function foodCategory(name:string,cuisine=''){
 }
 export function imageRelevant(title:string,name:string,veg:string){
   const t=title.toLowerCase().replace(/[^a-z ]/g,' ');
+  if(veg==='veg'&&/\b(?:non\s*veg(?:etarian)?|nonvegetarian)\b/.test(t))return false;
   if(veg==='veg'&&/\b(chicken|mutton|beef|pork|fish|prawn|shrimp|egg|meat|lamb|bacon)\b/.test(t))return false;
   if(veg==='egg'&&/\b(chicken|mutton|beef|pork|fish|prawn|shrimp|meat|lamb|bacon)\b/.test(t))return false;
   const words=foodKey(name,veg).split('|')[0].split(' ').filter(w=>w.length>2);

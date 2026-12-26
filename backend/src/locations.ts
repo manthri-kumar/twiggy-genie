@@ -24,6 +24,11 @@ export async function geocode(input:{query?:string;lat?:number;lng?:number;place
 export async function addresses(user:string){return Address.find({user,$or:[{expires:{$exists:false}},{expires:{$gt:new Date()}}]}).sort({updatedAt:-1}).lean();}
 export async function saveAddress(user:string,input:unknown,id?:string){
   const value=addressSchema.parse(input);
+  if(value.source==='google'){
+    const matches=await geocode(value.placeId?{placeId:value.placeId}:{lat:value.lat??undefined,lng:value.lng??undefined});
+    const fresh=matches.find((r:any)=>r.city===value.city);if(!fresh)throw new Fault('UNSUPPORTED_LOCATION','Select a supported Google location again.');
+    value.lat=fresh.lat;value.lng=fresh.lng;value.placeId=fresh.placeId;value.address=fresh.address;
+  }
   if(value.lat!==null&&distanceKm(value.lat,value.lng!,...cityCentre(value.city))>65)throw new Fault('UNSUPPORTED_LOCATION','Twiggy is not available at this location yet.');
   const expires=value.source==='google'?new Date(Date.now()+29*86400000):undefined;
   if(id){const found=await Address.findOneAndUpdate({id,user},{$set:{...value,...(expires?{expires}:{})},...(!expires?{$unset:{expires:1}}:{})},{returnDocument:'after'}).lean();if(!found)throw new Fault('NOT_FOUND','Address not found',404);return found;}

@@ -1,3 +1,4 @@
+import verifiedPhotos from './photo-catalogue.json' with {type:'json'};
 import {Dish,ImageCache} from './db.js';
 import {config} from './config.js';
 import {foodKey,imageRelevant,permittedLicense,plainMetadata} from './food.js';
@@ -43,6 +44,8 @@ export async function findPhoto(name:string,veg:string):Promise<Photo|null>{
 }
 export async function photoFor(dish:any):Promise<Photo|null>{
   const key=config.IMAGE_PROVIDER+'|'+foodKey(dish.name,dish.veg_type);
+  const verified=(verifiedPhotos as Record<string,Photo&{verifiedAt:string}>)[foodKey(dish.name,dish.veg_type)];
+  if(config.IMAGE_PROVIDER==='commons'&&verified&&Date.now()-Date.parse(verified.verifiedAt)<config.IMAGE_CACHE_HOURS*3600000)return verified;
   const saved=await ImageCache.findOne({key,expires:{$gt:new Date()}}).lean();if(saved)return saved.photo??null;
   if(pending.has(key))return pending.get(key)!;
   const promise=limited(async()=>{let photo:Photo|null=null;try{photo=await findPhoto(dish.name,dish.veg_type);}catch{cooldown=Date.now()+60000;/* Images never block commerce */}

@@ -72,3 +72,21 @@ A new complete 25- or 40-intent regression is reported only if a separate comple
 Twenty-two backend tests, four local Chrome browser tests, type checks, lint and production builds passed. The nine production REST/MCP checks passed. The final production browser artifact records five passing checks after token-footprint and Qwen instruct-mode improvements, including the exact assessment prompt, backend status progression and viewport assertions. See [verification notes](VERIFICATION.md).
 
 To retry remaining failures without rerunning retained passes, set EVAL_BASE_URL to the production backend, EVAL_COUNT=25, EVAL_RETRY_FAILED=1 and EVAL_RETRY_SOURCE=mixed-provider-final.json. EVAL_RETRY_IDS can restrict a follow-up to specific failed IDs while retaining all other records. Use a new EVAL_OUTPUT filename and EVAL_CHECKPOINT filename, EVAL_CONCURRENCY=1, EVAL_INTENT_SPACING_MS=60000 and EVAL_TIMEOUT_MS=240000, then run npm.cmd run eval. EVAL_RESUME=1 resumes the matching checkpoint without retrying completed failures. Existing checkpoint and historical result files remain preserved.
+
+
+## Location release verification (2026-12-26)
+
+The release adds saved locations, strict catalogue browse scope, optional filters, Commons licensing metadata and Google route estimates. Thirty-three backend tests and five Chrome regression scenarios pass; typechecks, lint and production builds pass. Production REST/MCP checks pass all nine checks. The first live location/UI run passed seven of eight checks with zero page errors: signup/connection, filter reset/zero state, geocoding, address persistence, preview/checkout, browser Google map/Places widget and all four viewport widths. Commons runtime search initially returned no licensed result; the follow-up adds an individually verified photo metadata index, with a final live recheck recorded separately.
+
+The original latest.json, checkpoint.json and mixed-provider-final.json remain unchanged. A fresh 25-intent run uses location-upgrade-checkpoint.json and location-upgrade-fresh25.json, independent of historical results. The run is complete; its measured score is below. It uses the deployed Groq fallback configuration and records every model attempt and actual rate-limit headers. Request errors and missing previews remain failures; guardrails and expectations are not relaxed.
+
+
+## Completed fresh release evaluation
+
+The independent 25-intent run against release e2b596d completed **19/25 (76%)**, with six failures and zero detected constraint violations. IDs 3, 5, 6 and 7 returned invalid-provider-request errors; 22 timed out; 15 had no preview for the unavailable Delhi biryani request. Intent 2 passed an actual preview and approval flow.
+
+This is a fresh run of one deployed release with an adaptive Groq configuration, not a single-model run. Observed models: openai/gpt-oss-20b, openai/gpt-oss-120b and qwen/qwen3.8-27b. See [raw per-result model attempts and headers](../evals/results/location-upgrade-fresh25.json) and its separate checkpoint. Mean latency 26.19s; median 21.16s; p95 35.64s; average tool calls 4.00. Cost is unavailable because some failed-call usage is missing.
+
+The overall rate is 76%, including failures. The runner's 95% rate among non-infrastructure outcomes must not replace the overall score. Zero detected violations applies to inspected cart state and premature-order checks; failed requests limit inspection, and ETA was not independently asserted. Historical 23/25 mixed results remain unchanged and are not a fresh score.
+
+A separate follow-up after the photo and summary patch retries only IDs 3, 5, 6, 7 and 22, retaining all other records. Any completed follow-up artifact mixes releases and must be reported separately. Intent 15 is not retried without a catalogue change. No guardrail, dataset ID or evaluation expectation was weakened.

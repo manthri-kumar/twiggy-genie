@@ -43,3 +43,16 @@ Orders shows the actual receipt, restaurant, quantities and address. Open tracki
 In Genie, direct meal requests default to one serving and request an MCP preview. Use the recommendation cards, quantity follow-ups, less-spicy replacements and current order tracking. The interface shows only actual tool activity. Recent conversations persist, can be searched and renamed, and can be deleted after confirmation without clearing the cart.
 
 Provider outages do not prevent Discover, cart, checkout, tracking, cancellation, preferences or external MCP use. The live Groq fallback check found separate request capacity on openai/gpt-oss-120b. Short token windows require bounded waits. See the evaluation report for completed measurements and outstanding limitations.
+
+
+## Location-aware product demonstration
+
+Open Discover: show catalogue-derived categories, saved-preference notice and real search results. Filters start collapsed. Apply maximum price 1 to show the truthful zero state, then Reset optional filters to recover compatible food without clearing dietary/allergen preferences.
+
+Open the header location picker. Explain GPS permission and manual fallback, choose an address, review the pin and explicitly confirm it. Addresses belong to the signed-in user. An address change invalidates any earlier order preview. Maps use official restaurant coordinates; Google supplies addresses and routes, never replacement restaurants.
+
+Show a dish photo's actual creator, source and license. Explain that images are representative and do not establish ingredients or allergy safety. Missing photos retain neutral placeholders and do not disable commerce.
+
+Add a compatible item, review total/address/ETA, and explicitly confirm a fresh preview. Track the recorded order destination on the route map. Delivery status is a backend simulation; no real delivery person GPS is claimed. A legacy/manual order without confirmed coordinates explicitly shows that a route was not recorded.
+
+Quote the evaluation report precisely: historical mixed-provider results and fresh release results are separate. Never present retained historical passes as a clean score for the latest release. Show raw provider/model provenance and remaining failures.

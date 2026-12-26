@@ -29,6 +29,9 @@ export function modelFetch(provider:string,model:string,observe:(event:ProviderA
     const event={provider,model,status:response.status,headers,waitUntil:wait?Date.now()+wait:0};
     if(response.status===404)cooldowns.set(key,{...event,waitUntil:Date.now()+86400000});
     if(response.status===429||response.status>=500)cooldowns.set(key,event);
+    // Successful calls can exhaust an allowance. Honor the reset immediately
+    // so the next step can select an alternate model without another HTTP 429.
+    if(response.ok&&reset>0)cooldowns.set(key,{...event,status:429,waitUntil:Date.now()+reset});
     observe(event);
     return response;
   };

@@ -2,6 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {foodKey,foodCategory,imageRelevant,permittedLicense,plainMetadata} from '../src/food.js';
 
 import {currentProfile} from '../src/domain.js';
+import verifiedPhotos from '../src/photo-catalogue.json' with {type:'json'};
 describe('food metadata and location fallback',()=>{
  it('normalizes portion variants while retaining dietary identity',()=>{
   expect(foodKey('Paneer (Large) Special','veg')).toBe(foodKey('Paneer','veg'));
@@ -9,12 +10,21 @@ describe('food metadata and location fallback',()=>{
   expect(foodCategory('Masala Dosa')).toBe('Dosa');
  });
  it('rejects misleading meat photographs and unknown licenses',()=>{
+  expect(imageRelevant('File:Non-Veg Thali.jpg','Veg Thali','veg')).toBe(false);
   expect(imageRelevant('File:Chicken biryani.jpg','Biryani','veg')).toBe(false);
   expect(imageRelevant('File:Paneer butter masala.jpg','Paneer Butter Masala','veg')).toBe(true);
   expect(imageRelevant('File:Chicken curry.jpg','Paneer Butter Masala','veg')).toBe(false);
   expect(permittedLicense('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')).toBe(true);
   expect(permittedLicense('All rights reserved','https://example.com')).toBe(false);
   expect(plainMetadata('<script>bad</script><b>Artist</b>')).not.toContain('<');
+ });
+ it('retains individual license evidence for every bundled metadata entry',()=>{
+  expect(Object.keys(verifiedPhotos).length).toBeGreaterThan(20);
+  for(const p of Object.values(verifiedPhotos)){
+   expect(permittedLicense(p.license,p.licenseUrl)).toBe(true);
+   expect(p.creator).toBeTruthy();expect(p.sourceUrl.startsWith('https://commons.wikimedia.org/')).toBe(true);
+   expect(p.url.startsWith('https://upload.wikimedia.org/')).toBe(true);expect(Date.parse(p.verifiedAt)).not.toBeNaN();
+  }
  });
  it('returns an explicit deterministic fallback with no invented road geometry',async()=>{
   process.env.MONGODB_URI='mongodb://127.0.0.1/test';process.env.JWT_SECRET='product-test-secret-at-least-32-characters';

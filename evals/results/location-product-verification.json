@@ -1,0 +1,68 @@
+{
+  "checkedAt": "2026-12-26T06:18:40.645Z",
+  "origin": "https://frontend-alpha-rose-16.vercel.app",
+  "base": "https://twiggy-genie-k3lg.onrender.com",
+  "checks": [
+    {
+      "name": "live signup, production connection and nonempty Discover",
+      "passed": true
+    },
+    {
+      "name": "advanced filters remain collapsed, blanks preserve results and zero state is valid",
+      "passed": true
+    },
+    {
+      "name": "Commons photos resolve with source and license metadata",
+      "passed": false,
+      "error": "No licensed image returned"
+    },
+    {
+      "name": "Google server geocoding works or reports a concrete external blocker",
+      "passed": true
+    },
+    {
+      "name": "location picker, manual address confirmation and saved address persistence",
+      "passed": true
+    },
+    {
+      "name": "live preview, recorded order, route label and cancellation",
+      "passed": true
+    },
+    {
+      "name": "Google browser SDK configuration and address UI",
+      "passed": true
+    },
+    {
+      "name": "production viewport screenshots at all assessment widths",
+      "passed": true
+    }
+  ],
+  "observations": {
+    "backend": "https://twiggy-genie-k3lg.onrender.com",
+    "integrations": {
+      "mapsServerConfigured": true,
+      "imageProvider": "commons",
+      "mealDbProductionEnabled": false
+    },
+    "photo": null,
+    "geocode": {
+      "results": 1,
+      "supported": true
+    },
+    "savedAddresses": 1,
+    "preview": {
+      "total": 343,
+      "eta": 37,
+      "etaSource": "approximate"
+    },
+    "orderRoute": {
+      "available": false,
+      "notice": "A confirmed map pin was not recorded for this order."
+    },
+    "restaurantRoute": {
+      "source": "road",
+      "destinationApproximate": true
+    }
+  },
+  "pageErrors": []
+}

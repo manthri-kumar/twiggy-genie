@@ -1,4 +1,4 @@
-import {beforeAll,afterAll,describe,it,expect} from 'vitest';
+import {beforeAll,afterAll,describe,it,expect,vi} from 'vitest';
 import {MongoMemoryReplSet} from 'mongodb-memory-server';
 import {readFileSync} from 'node:fs';
 import {createServer,type Server} from 'node:http';
@@ -37,6 +37,31 @@ async function call(c:Client,name:string,args:Record<string,unknown>={}){
   return {data:toolData(r),error:!!r.isError};
 }
 describe('real MongoDB and MCP',()=>{
+  it('deduplicates image misses, caches them and isolates image-provider failures',async()=>{
+    const {photoFor}=await import('../src/images.js');
+    const fixture={name:'Unlisted test sentinel dish',veg_type:'veg'};
+    const fetcher=vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({query:{pages:{}}}),{headers:{'Content-Type':'application/json'}}));
+    try{
+      expect(await Promise.all([photoFor(fixture),photoFor(fixture)])).toEqual([null,null]);
+      expect(await photoFor(fixture)).toBeNull();expect(fetcher).toHaveBeenCalledTimes(1);
+      await db.ImageCache.updateMany({key:{$regex:'unlisted test sentinel dish'}},{$set:{expires:new Date(0)}});
+      fetcher.mockRejectedValueOnce(Error('Provider offline'));
+      expect(await photoFor(fixture)).toBeNull();expect(fetcher).toHaveBeenCalledTimes(2);
+    }finally{fetcher.mockRestore();}
+    const t=await token();expect((await request(app).post('/api/search').set('Authorization','Bearer '+t).send({limit:1})).body.total).toBeGreaterThan(0);
+  });
+  it('deduplicates road requests and keeps failure estimates explicitly approximate',async()=>{
+    const {config}=await import('../src/config.js'),old=config.GOOGLE_MAPS_SERVER_API_KEY;config.GOOGLE_MAPS_SERVER_API_KEY='unit-test-key';
+    const fetcher=vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('Routes unavailable'));
+    try{
+      const {routeBetween}=await import('../src/maps.js');const origin={lat:12.9716,lng:77.5946},destination={lat:12.98,lng:77.60};
+      const routes=await Promise.all([routeBetween(origin,destination),routeBetween(origin,destination)]);
+      expect(fetcher).toHaveBeenCalledTimes(1);expect(routes[0].source).toBe('approximate');expect(routes[0].polyline).toBeNull();
+      fetcher.mockResolvedValueOnce(new Response(JSON.stringify({routes:[{duration:'121s',distanceMeters:1500,polyline:{encodedPolyline:'test-geometry'}}]}),{headers:{'Content-Type':'application/json'}}));
+      const road=await routeBetween(origin,destination);expect(road.source).toBe('road');expect(road.travelMinutes).toBe(3);expect(road.distanceKm).toBe(1.5);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    }finally{fetcher.mockRestore();config.GOOGLE_MAPS_SERVER_API_KEY=old;}
+  });
   it('keeps browsing independent of chat limits while checkout and saved allergies stay enforced',async()=>{
     const t=await token('veg',['peanut'],1000),headers={Authorization:'Bearer '+t};
     const {authenticate}=await import('../src/auth.js');const user=await authenticate(headers.Authorization);
@@ -107,6 +132,12 @@ describe('real MongoDB and MCP',()=>{
     await db.Conversation.updateOne({id},{$set:{pending:{confirmationId:'preview-id',high:true,stage:0}}});
     const row=await db.Conversation.findOne({id}).lean();
     expect(row?.pending).toEqual({confirmationId:'preview-id',high:true,stage:0});
+  });
+  it('classifies pre-execution tool-generation errors without retrying quota or authentication errors',async()=>{
+    const {diagnostic}=await import('../src/agent.js');
+    expect(diagnostic({statusCode:400,message:'Failed to call a function: tool_use_failed'}).category).toBe('invalid_tool_call');
+    expect(diagnostic({statusCode:429,message:'tool_use_failed'}).category).toBe('rate_limit');
+    expect(diagnostic({statusCode:401,message:'tool_use_failed'}).category).toBe('authentication');
   });
   it('extracts multiple explicit restrictions without confusing time and budget',async()=>{
     const {parseLimits}=await import('../src/agent.js');
