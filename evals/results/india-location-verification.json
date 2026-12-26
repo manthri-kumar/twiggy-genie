@@ -1,0 +1,185 @@
+{
+  "checkedAt": "2026-12-26T07:31:04.793Z",
+  "origin": "https://frontend-alpha-rose-16.vercel.app",
+  "base": "https://twiggy-genie-k3lg.onrender.com",
+  "mode": "Real production Google requests; controlled browser GPS is explicitly identified",
+  "checks": [
+    {
+      "name": "authenticated setup and actual initial preview",
+      "passed": true
+    },
+    {
+      "name": "real geocoding and address save: Visakhapatnam",
+      "passed": true,
+      "evidence": {
+        "countryVerified": true,
+        "statePopulated": true,
+        "postalCodePopulated": true,
+        "deliveryAvailable": false,
+        "savedOutsideArea": true,
+        "googleRetentionBounded": true
+      }
+    },
+    {
+      "name": "real geocoding and address save: Vijayawada",
+      "passed": true,
+      "evidence": {
+        "countryVerified": true,
+        "statePopulated": true,
+        "postalCodePopulated": true,
+        "deliveryAvailable": false,
+        "savedOutsideArea": true,
+        "googleRetentionBounded": true
+      }
+    },
+    {
+      "name": "real geocoding and address save: Hyderabad",
+      "passed": true,
+      "evidence": {
+        "countryVerified": true,
+        "statePopulated": true,
+        "postalCodePopulated": true,
+        "deliveryAvailable": true,
+        "savedOutsideArea": false,
+        "googleRetentionBounded": true
+      }
+    },
+    {
+      "name": "real geocoding and address save: Bengaluru",
+      "passed": true,
+      "evidence": {
+        "countryVerified": true,
+        "statePopulated": true,
+        "postalCodePopulated": true,
+        "deliveryAvailable": true,
+        "savedOutsideArea": false,
+        "googleRetentionBounded": true
+      }
+    },
+    {
+      "name": "real geocoding and address save: New Delhi",
+      "passed": true,
+      "evidence": {
+        "countryVerified": true,
+        "statePopulated": true,
+        "postalCodePopulated": true,
+        "deliveryAvailable": true,
+        "savedOutsideArea": false,
+        "googleRetentionBounded": true
+      }
+    },
+    {
+      "name": "real geocoding and address save: Tenali",
+      "passed": true,
+      "evidence": {
+        "countryVerified": true,
+        "statePopulated": true,
+        "postalCodePopulated": true,
+        "deliveryAvailable": false,
+        "savedOutsideArea": true,
+        "googleRetentionBounded": true
+      }
+    },
+    {
+      "name": "live single-bar Places autocomplete: Visakhapatnam",
+      "passed": true,
+      "evidence": {
+        "nativeSearchBars": 1,
+        "oldWidgetRemoved": true,
+        "autocompleteSelected": true,
+        "stateAutofilled": true,
+        "deliveryAvailable": false
+      }
+    },
+    {
+      "name": "live single-bar Places autocomplete: Vijayawada",
+      "passed": true,
+      "evidence": {
+        "nativeSearchBars": 1,
+        "oldWidgetRemoved": true,
+        "autocompleteSelected": true,
+        "stateAutofilled": true,
+        "deliveryAvailable": false
+      }
+    },
+    {
+      "name": "live single-bar Places autocomplete: Hyderabad",
+      "passed": true,
+      "evidence": {
+        "nativeSearchBars": 1,
+        "oldWidgetRemoved": true,
+        "autocompleteSelected": true,
+        "stateAutofilled": true,
+        "deliveryAvailable": true
+      }
+    },
+    {
+      "name": "live single-bar Places autocomplete: Bengaluru",
+      "passed": true,
+      "evidence": {
+        "nativeSearchBars": 1,
+        "oldWidgetRemoved": true,
+        "autocompleteSelected": true,
+        "stateAutofilled": true,
+        "deliveryAvailable": true
+      }
+    },
+    {
+      "name": "live single-bar Places autocomplete: New Delhi",
+      "passed": true,
+      "evidence": {
+        "nativeSearchBars": 1,
+        "oldWidgetRemoved": true,
+        "autocompleteSelected": true,
+        "stateAutofilled": true,
+        "deliveryAvailable": true
+      }
+    },
+    {
+      "name": "live single-bar Places autocomplete: Tenali",
+      "passed": true,
+      "evidence": {
+        "nativeSearchBars": 1,
+        "oldWidgetRemoved": true,
+        "autocompleteSelected": true,
+        "stateAutofilled": true,
+        "deliveryAvailable": false
+      }
+    },
+    {
+      "name": "controlled GPS, actual reverse geocoding and draggable pin update",
+      "passed": true,
+      "evidence": {
+        "gpsMode": "Controlled browser coordinates from the actual city geocode",
+        "reverseApiExecuted": true,
+        "dragTriggeredReverseLookup": true
+      }
+    },
+    {
+      "name": "all-India picker fits mobile, tablet and desktop",
+      "passed": true,
+      "evidence": {
+        "widths": [
+          375,
+          768,
+          1280,
+          1920
+        ],
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "name": "confirmed supported address uses real preview, order and Google road route",
+      "passed": true,
+      "evidence": {
+        "previewVerified": true,
+        "explicitPlacementOnly": true,
+        "etaSource": "road",
+        "recordedDestination": true,
+        "routeSource": "road",
+        "cancelled": true
+      }
+    }
+  ],
+  "pageErrors": []
+}

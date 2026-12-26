@@ -1,0 +1,168 @@
+{
+  "checkedAt": "2026-12-26T06:49:41.339Z",
+  "origin": "https://frontend-alpha-rose-16.vercel.app",
+  "mode": "Actual production browser requests, no mocks",
+  "checks": [
+    {
+      "name": "production photos load and credits occupy no extra column",
+      "passed": true,
+      "evidence": {
+        "realImagesLoaded": true,
+        "imageApiUnmodified": true
+      }
+    },
+    {
+      "name": "/genie fills the screen with aligned cart and accessible credits",
+      "passed": true,
+      "evidence": [
+        {
+          "width": 1920,
+          "mainRight": 1920,
+          "cartRight": 1920,
+          "credits": 5,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 1280,
+          "mainRight": 1280,
+          "cartRight": 1280,
+          "credits": 5,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 768,
+          "mainRight": 768,
+          "cartRight": 768,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 375,
+          "mainRight": 375,
+          "cartRight": 375,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        }
+      ]
+    },
+    {
+      "name": "/discover fills the screen with aligned cart and accessible credits",
+      "passed": true,
+      "evidence": [
+        {
+          "width": 1920,
+          "mainRight": 1920,
+          "cartRight": 1920,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 1280,
+          "mainRight": 1280,
+          "cartRight": 1280,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 768,
+          "mainRight": 768,
+          "cartRight": 768,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 375,
+          "mainRight": 375,
+          "cartRight": 375,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        }
+      ]
+    },
+    {
+      "name": "/orders fills the screen with aligned cart and accessible credits",
+      "passed": true,
+      "evidence": [
+        {
+          "width": 1920,
+          "mainRight": 1920,
+          "cartRight": 1920,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 1280,
+          "mainRight": 1280,
+          "cartRight": 1280,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 768,
+          "mainRight": 768,
+          "cartRight": 768,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 375,
+          "mainRight": 375,
+          "cartRight": 375,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        }
+      ]
+    },
+    {
+      "name": "/profile fills the screen with aligned cart and accessible credits",
+      "passed": true,
+      "evidence": [
+        {
+          "width": 1920,
+          "mainRight": 1920,
+          "cartRight": 1920,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 1280,
+          "mainRight": 1280,
+          "cartRight": 1280,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 768,
+          "mainRight": 768,
+          "cartRight": 768,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        },
+        {
+          "width": 375,
+          "mainRight": 375,
+          "cartRight": 375,
+          "credits": 10,
+          "overflow": false,
+          "keyboardVerified": true
+        }
+      ]
+    }
+  ],
+  "pageErrors": []
+}

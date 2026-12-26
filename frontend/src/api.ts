@@ -19,6 +19,6 @@ export async function streamChat(body:unknown,onEvent:(e:any)=>void,signal?:Abor
   if(buffer.trim()) emit(JSON.parse(buffer));
   if(!completed&&!failed)throw Error('Genie response was interrupted. Your cart is saved. Refresh it before retrying.');
 }
-export type Profile={name:string;email:string;address:string;city:string;diet:string;allergens:string[];budget:number;lat:number|null;lng:number|null;locationSource?:string;locationExpiresAt?:string;placeId?:string;apartment?:string;landmark?:string;streetAddress?:string;locationNotes?:string;state?:string;postalCode?:string;countryCode?:string;serviceCity?:string|null;deliveryAvailable?:boolean};
+export type Profile={name:string;email:string;address:string;city:string;diet:string;allergens:string[];budget:number;lat:number|null;lng:number|null;locationSource?:string;locationExpiresAt?:string;placeId?:string;apartment?:string;landmark?:string;streetAddress?:string;locationNotes?:string;state?:string;postalCode?:string;countryCode?:string;serviceCity?:string|null;deliveryAvailable?:boolean;evaluationMode?:boolean};
 export type Cart={items:{dishId:string;name:string;restaurantId:string;restaurantName:string;quantity:number;unitPrice:number}[];subtotal:number;fee:number;total:number;eta:number;etaSource?:'road'|'approximate';valid:boolean;issues:string[];budget:number;version:number;limits?:Record<string,unknown>};
 export type Preview=Cart & {confirmationId:string;expires:string;address:string;additionalConfirmationRequired:boolean};

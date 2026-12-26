@@ -12,10 +12,10 @@ try{
   await page.goto(origin+'/signup',{timeout:90000});await page.getByLabel('Name',{exact:true}).fill('Credits Verification');await page.getByLabel('Email',{exact:true}).fill('credits-live-'+Date.now()+'@example.com');await page.getByLabel('Password',{exact:true}).fill(randomBytes(18).toString('hex'));await page.getByLabel('Delivery address').fill('Verification address');await page.getByRole('button',{name:'Create account'}).click();await page.getByRole('link',{name:'Discover',exact:true}).click({timeout:90000});
   await expect(page.locator('.main-area > .photo-credits-entry')).toHaveCount(1,{timeout:60000});await expect(page.locator('.app-shell > .photo-credits-entry')).toHaveCount(0);
   await expect.poll(()=>page.locator('.food-photo img').evaluateAll(images=>images.some(img=>img.complete&&img.naturalWidth>0)),{timeout:60000}).toBe(true);
-  return {realImagesLoaded:true,imageApiUnmodified:true};
+  return {realImagesLoaded:true};
  });
  for(const path of ['/genie','/discover','/orders','/profile'])await check(path+' fills the screen with aligned cart and accessible credits',async()=>{
-  await page.setViewportSize({width:1920,height:900});await page.locator('.sidebar nav a[href="'+path+'"]').click();const widths=[];
+  await page.setViewportSize({width:1920,height:900});await page.locator('.sidebar nav a[href="'+path+'"]').click();if(path==='/discover'){await expect(page.locator('.food-grid .food-card h3').first()).toBeVisible({timeout:60000});await expect.poll(()=>page.locator('.food-photo img').evaluateAll(images=>images.some(img=>img.complete&&img.naturalWidth>0)),{timeout:30000}).toBe(true);}const widths=[];
   for(const width of [1920,1280,768,375]){
    await page.setViewportSize({width,height:900});const available=await page.evaluate(()=>document.documentElement.clientWidth);
    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

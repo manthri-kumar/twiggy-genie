@@ -19,7 +19,7 @@ try{
  });
  await check('Commons photos resolve with source and license metadata',async()=>{
   const rows=await api('/api/search',{query:'Masala Dosa',limit:1});const id=rows.items[0]?.dish.id;if(!id)throw Error('No official dosa');const photos=await api('/api/images',{dishIds:[id]});const photo=photos[id];observations.photo=photo;if(!photo?.sourceUrl||!photo.licenseUrl)throw Error('No licensed image returned');
-  await page.getByLabel('Search catalogue').fill('Masala Dosa');await expect(page.locator('.food-photo img').first()).toBeVisible({timeout:60000});await expect(page.locator('.all-photo-credits summary')).toContainText('credits & licenses');
+  await page.getByLabel('Search catalogue').fill('Masala Dosa');await expect(page.locator('.food-photo img').first()).toBeVisible({timeout:60000});await expect.poll(()=>page.locator('.food-photo img').first().evaluate(img=>img.complete&&img.naturalWidth>0),{timeout:30000}).toBe(true);await expect(page.getByRole('button',{name:'Photo credits',exact:true})).toBeVisible();
  });
  await check('Google server geocoding works or reports a concrete external blocker',async()=>{
   const rows=await api('/api/location/search',{query:'MG Road Bengaluru India'});observations.geocode={results:rows.length,supported:rows.some(r=>r.city==='Bengaluru')};if(!rows.some(r=>r.city==='Bengaluru'))throw Error('No supported Google address returned');

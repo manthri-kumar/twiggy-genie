@@ -14,7 +14,7 @@ const fail=(code:string,message:string,status=400):never=>{throw new Fault(code,
 export async function profileOf(user:string):Promise<Profile> {
   const u=await User.findById(user).lean();
   if(!u) return fail('UNAUTHORIZED','User not found',401);
-  const p=currentProfile(u.profile as Profile);return {...p,serviceCity:deliveryCity(p),deliveryAvailable:!!deliveryCity(p)} as Profile;
+  const p=currentProfile(u.profile as Profile);return {...p,evaluationMode:!!u.eval,serviceCity:deliveryCity(p),deliveryAvailable:!!deliveryCity(p)} as Profile;
 }
 async function ensureCart(user:string) {
   await Cart.updateOne({user},{$setOnInsert:{items:[],version:0,limits:empty()}},{upsert:true});

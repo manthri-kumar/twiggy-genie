@@ -3,7 +3,7 @@ import {MapPin,LocateFixed,X,Search} from 'lucide-react';
 import {api,type Profile} from './api';
 declare global {interface Window {google:any;__twiggyMapsLoaded?:()=>void;gm_authFailure?:()=>void;}}
 type Point={lat:number;lng:number};
-type Pin=Point&{id:string;name:string};
+type Pin=Point&{id:string;name:string;action?:boolean};
 let loading:Promise<any>|undefined;
 export function loadGoogle(){
   if(window.google?.maps?.importLibrary)return Promise.resolve(window.google);
@@ -16,7 +16,7 @@ export function loadGoogle(){
     const script=document.createElement('script');script.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&v=weekly&loading=async&libraries=places,marker,geometry&callback=__twiggyMapsLoaded';script.async=true;script.onerror=()=>{clearTimeout(timeout);reject(Error('Google Maps could not load.'));};document.head.append(script);
   });return loading;
 }
-export function GeoMap({pins,polyline,onPick,onChoose,height=320}:{pins:Pin[];polyline?:string|null;onPick?:(p:Point)=>void;onChoose?:(id:string)=>void;height?:number}){
+export function GeoMap({pins,polyline,onPick,onChoose,height=320,chooseLabel='View menu'}:{pins:Pin[];polyline?:string|null;onPick?:(p:Point)=>void;onChoose?:(id:string)=>void;height?:number;chooseLabel?:string}){
   const target=useRef<HTMLDivElement>(null),[error,setError]=useState(''),pick=useRef(onPick),choose=useRef(onChoose);pick.current=onPick;choose.current=onChoose;
   const key=JSON.stringify(pins);
   useEffect(()=>{let disposed=false;const markers:any[]=[];let map:any;
@@ -26,7 +26,7 @@ export function GeoMap({pins,polyline,onPick,onChoose,height=320}:{pins:Pin[];po
       const bounds=new g.maps.LatLngBounds();
       for(const pin of pins){const marker=new AdvancedMarkerElement({map,position:{lat:pin.lat,lng:pin.lng},title:pin.name,gmpDraggable:!!pick.current});markers.push(marker);bounds.extend(pin);
         if(pick.current)marker.addListener('dragend',()=>{const p=marker.position;pick.current?.({lat:typeof p.lat==='function'?p.lat():p.lat,lng:typeof p.lng==='function'?p.lng():p.lng});});
-        else marker.addListener('click',()=>{const content=document.createElement('div'),label=document.createElement('strong');label.textContent=pin.name;content.append(label);if(choose.current){const button=document.createElement('button');button.textContent='View menu';button.addEventListener('click',()=>choose.current?.(pin.id));content.append(button);}new g.maps.InfoWindow({content}).open({map,anchor:marker});});
+        else marker.addListener('click',()=>{const content=document.createElement('div'),label=document.createElement('strong');label.textContent=pin.name;content.append(label);if(choose.current&&pin.action!==false){const button=document.createElement('button');button.textContent=chooseLabel;button.addEventListener('click',()=>choose.current?.(pin.id));content.append(button);}new g.maps.InfoWindow({content}).open({map,anchor:marker});});
       }
       if(pins.length>1)map.fitBounds(bounds,40);
       if(pick.current)map.addListener('click',(e:any)=>{if(e.latLng)pick.current?.({lat:e.latLng.lat(),lng:e.latLng.lng()});});

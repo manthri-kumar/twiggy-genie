@@ -4,6 +4,8 @@ import type {Request,Response} from 'express';
 import {z} from 'zod';
 import {authenticate} from './auth.js';
 import * as commerce from './commerce.js';
+import * as live from './live.js';
+import {User} from './db.js';
 import {Fault} from './domain.js';
 const str=z.string().min(1).max(150);
 const num=z.number().nonnegative();
@@ -28,7 +30,7 @@ const outputs:Record<string,z.ZodType>={
 };
 function required(v:string|undefined,label:string) {if(!v) throw new Fault('INVALID_INPUT',label+' is required');return v;}
 function result(value:any) {return {content:[{type:'text' as const,text:JSON.stringify(value)}],structuredContent:value as Record<string,unknown>};}
-export function makeMcp(user:string) {
+export function makeMcp(user:string,allowLive=false) {
   const m=new McpServer({name:'twiggy-genie',version:'1.0.0'});
   const register=(name:string,description:string,inputSchema:z.ZodType,fn:(a:any)=>Promise<unknown>)=>{
     m.registerTool(name,{description,inputSchema,outputSchema:outputs[name]??out},async (a:any)=>{
@@ -58,11 +60,16 @@ export function makeMcp(user:string) {
   register('update_cart','Set quantity, remove, replace, or clear items.',z.object({operation:z.enum(['set','remove','replace','clear']),dishId:str.optional(),newDishId:str.optional(),quantity:z.number().int().min(0).max(20).default(1)}),async a=>commerce.changeCart(user,a.operation,a.dishId,a.quantity,a.newDishId));
   register('confirm_high_value','Record the second explicit user confirmation for a preview above ₹2,000.',z.object({confirmationId:str}),async a=>commerce.approveHigh(user,a.confirmationId));
   register('set_order_constraints','Add user-stated restrictions to the active order. Set replaceSpice only on an explicit change of spice preference.',z.object({allergens:z.array(str).max(20).default([]),diet:z.enum(['veg','jain','eggetarian','nonveg']).optional(),budget:num.optional(),maxEta:num.optional(),maxDistance:num.optional(),minSpice:spice.optional(),maxSpice:spice.optional(),replaceSpice:z.boolean().optional()}),async a=>commerce.tighten(user,a,a.replaceSpice));
+  if(allowLive){
+    register('search_live_restaurants','Read-only Google Places restaurant discovery near the confirmed address, or a user-requested Indian area. External listings have no Twiggy menus, allergen guarantees, prices or ordering integration.',live.liveQuery,async a=>live.searchLive(user,a));
+    register('get_live_restaurant','Retrieve fresh Google details for an external restaurant. Never treat this as an ordering integration.',z.object({placeId:live.placeId}),async a=>live.detailLive(user,a.placeId));
+  }
   return m;
 }
 export async function mcpHandler(req:Request,res:Response) {
   const user=await authenticate(req.headers.authorization);
-  const server=makeMcp(user);
+  const account=await User.findById(user).select('eval').lean();
+  const server=makeMcp(user,!account?.eval);
   const transport=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
   res.on('close',()=>{void server.close();});
   await server.connect(transport);

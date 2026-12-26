@@ -90,3 +90,7 @@ This is a fresh run of one deployed release with an adaptive Groq configuration,
 The overall rate is 76%, including failures. The runner's 95% rate among non-infrastructure outcomes must not replace the overall score. Zero detected violations applies to inspected cart state and premature-order checks; failed requests limit inspection, and ETA was not independently asserted. Historical 23/25 mixed results remain unchanged and are not a fresh score.
 
 A separate follow-up after the photo and summary patch retries only IDs 3, 5, 6, 7 and 22, retaining all other records. Any completed follow-up artifact mixes releases and must be reported separately. Intent 15 is not retried without a catalogue change. No guardrail, dataset ID or evaluation expectation was weakened.
+
+## Live discovery provider boundary
+
+The real-world discovery upgrade adds a separate Google Places path for normal users. It is not folded into the 25-intent score: evaluation accounts are explicitly denied live tools, and the official catalogue remains the only source used for ordering, dietary/allergen/budget checks and confirmation. Live results are externally sourced, bounded to India and up to 20 listings, and are never converted into simulated menu or delivery facts. Production verification of live requests must record the actual Places response status and returned fields; a quota or API-permission failure is reported as unavailable rather than replaced with fabricated results.
