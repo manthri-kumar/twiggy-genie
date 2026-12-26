@@ -33,7 +33,7 @@ function persistedToolData(name:string,data:Record<string,any>){
   }
   return safeToolData(name,data);
 }
-function liveDiscoveryIntent(text:string){return /\b(restaurant|restaurants|cafe|cafes|coffee|biryani|dosa|pizza|burger|places to eat|near me|nearby|open now|high.?rated|best .*?(food|place|restaurant)|in [a-z][a-z .'-]{2,})\b/i.test(text)&&!/^\s*(order|get|add|buy|checkout|place)\b/i.test(text);}
+export function liveDiscoveryIntent(text:string,evaluationMode=false){return !evaluationMode&&/\b(restaurant|restaurants|cafe|cafes|coffee|biryani|dosa|pizza|burger|places to eat|near me|nearby|open now|high.?rated|best .*?(food|place|restaurant)|in [a-z][a-z .'-]{2,})\b/i.test(text)&&!/^\s*(order|get|add|buy|checkout|place|cancel|swap|remove|make)\b/i.test(text);}
 export async function mcpClient(token:string) {
   const client=new Client({name:'genie-agent',version:'1.0.0'});
   await client.connect(new StreamableHTTPClientTransport(new URL('/mcp',config.PUBLIC_BACKEND_URL),{requestInit:{headers:{Authorization:'Bearer '+token}}}));
@@ -138,7 +138,7 @@ export async function chat(req:Request,res:Response,user:string) {
     } else {
       const limits=parseLimits(input.text);
       const profile=await profileOf(user);
-      const liveIntent=liveDiscoveryIntent(input.text);
+      const liveIntent=liveDiscoveryIntent(input.text,!!(profile as typeof profile & {evaluationMode?:boolean}).evaluationMode);
       if(!liveIntent && ((limits.allergens?.length??0)>0 || Object.keys(limits).some(k=>k!=='allergens')))
         await call('set_order_constraints',{...limits,...(/\b(less spicy|mild|spicier)\b/i.test(input.text)?{replaceSpice:true}:{})});
       stage='tool_discovery';
