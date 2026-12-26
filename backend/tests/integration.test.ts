@@ -37,6 +37,31 @@ async function call(c:Client,name:string,args:Record<string,unknown>={}){
   return {data:toolData(r),error:!!r.isError};
 }
 describe('real MongoDB and MCP',()=>{
+  it('keeps browsing independent of chat limits while checkout and saved allergies stay enforced',async()=>{
+    const t=await token('veg',['peanut'],1000),headers={Authorization:'Bearer '+t};
+    const {authenticate}=await import('../src/auth.js');const user=await authenticate(headers.Authorization);
+    const {tighten}=await import('../src/commerce.js');await tighten(user,{budget:1,maxEta:1,allergens:[]});
+    const browse=await request(app).post('/api/search').set(headers).send({limit:30});
+    expect(browse.status).toBe(200);expect(browse.body.total).toBeGreaterThan(0);
+    for(const row of browse.body.items){expect(row.dish.veg_type).toBe('veg');expect(row.dish.allergens).not.toContain('peanut');}
+    const c=await client(t);expect((await call(c,'search_restaurants',{})).data.items).toHaveLength(0);await c.close();
+    const addition=await request(app).post('/api/cart').set(headers).send({operation:'add',dishId:browse.body.items[0].dish.id,quantity:1});
+    expect(addition.status).toBe(400);
+    const distance=await request(app).post('/api/search').set(headers).send({maxDistance:0});expect(distance.body.items).toHaveLength(0);
+    const {parseLimits}=await import('../src/agent.js');expect(parseLimits('Find vegetarian meals under 3 km')).toMatchObject({maxDistance:3});expect(parseLimits('Find meals under 3 km').budget).toBeUndefined();
+  });
+  it('owns saved addresses, rejects unsupported pins and invalidates a preview after location changes',async()=>{
+    const t=await token(),other=await token(),headers={Authorization:'Bearer '+t};
+    await request(app).post('/api/cart').set(headers).send({operation:'add',dishId:'D0001',quantity:1});
+    const preview=await request(app).post('/api/orders/preview').set(headers).send({});expect(preview.status).toBe(200);
+    const a=await request(app).post('/api/addresses').set(headers).send({label:'Work',city:'Bengaluru',address:'12 Actual Test Road',lat:12.9716,lng:77.5946});expect(a.status).toBe(201);
+    expect((await request(app).post('/api/addresses/'+a.body.id+'/select').set('Authorization','Bearer '+other).send({})).status).toBe(404);
+    expect((await request(app).post('/api/addresses/'+a.body.id+'/select').set(headers).send({})).status).toBe(200);
+    expect((await request(app).post('/api/orders/place').set(headers).send({confirmationId:preview.body.confirmationId})).status).toBe(400);
+    expect((await request(app).post('/api/addresses').set(headers).send({city:'Bengaluru',address:'Far away',lat:40,lng:-74})).status).toBe(400);
+    expect((await request(app).delete('/api/addresses/'+a.body.id).set('Authorization','Bearer '+other)).status).toBe(404);
+    expect((await request(app).delete('/api/addresses/'+a.body.id).set(headers)).status).toBe(200);
+  });
   it('supports catalogue search and isolated conversation management without an LLM',async()=>{
     const t=await token();const other=await token();const headers={Authorization:'Bearer '+t};
     const search=await request(app).post('/api/search').set(headers).send({query:'Dosa',limit:30});

@@ -19,6 +19,18 @@ The mixed retry retains all 12 original passes and adds 11/13 successful live re
 Intent 2’s real preview and confirmation flow passed. [Measured results and limitations](docs/EVALUATION_IMPROVEMENTS.md) include provider attribution for every result. Production REST/MCP verification passed 9 checks, and [live browser evidence](evals/results/product-browser-verification.json) records the deployed UI checks.
 <!-- CURRENT_EVALUATION_END -->
 
+## Location and catalogue upgrade
+
+Discover now uses saved preferences independently of temporary chat/cart restrictions. Blank numeric filters are omitted, filters open on request, and empty pagination reads 0–0. Checkout continues to enforce active restrictions. Categories and recommendations come from the official catalogue and actual order history.
+
+The header opens a location picker with Google Places New, GPS, draggable map pins, manual fallback and owned Home/Work/Other addresses. Changes require explicit confirmation and invalidate existing previews. Restaurant pins use official coordinates. Routes display actual Google road estimates when available and clearly labelled straight-line estimates otherwise. Delivery progression remains simulated, with no invented driver GPS. Assessment users retain deterministic ETA calculations and make no checkout route requests.
+
+Food photos resolve lazily by normalized dish name and dietary variant. Production defaults to Wikimedia Commons with per-image creator, source and license validation, metadata caching and attribution. Missing, irrelevant or failed photos show a neutral fallback. TheMealDB key 1 is development-only; production use requires an authorized non-test key and explicit configuration. See [integration setup and limitations](docs/LOCATION_AND_PHOTOGRAPHY.md).
+
+Required configuration: Vercel `VITE_GOOGLE_MAPS_API_KEY`; Render `GOOGLE_MAPS_SERVER_API_KEY`. Optional `VITE_GOOGLE_MAP_ID`, `IMAGE_PROVIDER=commons`, `IMAGE_CACHE_HOURS=168`. Never put the server key in Vite variables. Browser referrer restrictions and server API restrictions must match the deployed domains and APIs. No credentials belong in Git. The existing Sarathi application and cloud project configuration are outside this release.
+
+[Assessment compliance](docs/ASSESSMENT_COMPLIANCE.md) and [verification evidence](docs/VERIFICATION.md) distinguish measured production behavior from implementation and provider limitations.
+
 ## Features
 
 - Signup, login, JWT sessions and delivery profiles

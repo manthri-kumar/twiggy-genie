@@ -3,8 +3,9 @@ import bcrypt from 'bcryptjs';
 import {randomUUID} from 'node:crypto';
 import {User,Cart} from './db.js';
 import {config} from './config.js';
-import {Fault,profileSchema,diets,citySchema} from './domain.js';
+import {Fault,profileSchema,diets,citySchema,distanceKm} from './domain.js';
 import {z} from 'zod';
+import {cityCentre} from './commerce.js';
 export function tokenFor(id:string){return jwt.sign({},config.JWT_SECRET,{subject:id,expiresIn:'24h',issuer:'twiggy-genie'});}
 export async function authenticate(header?:string) {
   if(!header?.startsWith('Bearer ')) throw new Fault('UNAUTHORIZED','Bearer token required',401);
@@ -17,6 +18,7 @@ export async function authenticate(header?:string) {
 export const signupSchema=z.object({profile:profileSchema,password:z.string().min(8).max(72)});
 export async function signup(input:unknown) {
   const {profile,password}=signupSchema.parse(input); const email=profile.email.toLowerCase();
+  if(profile.lat!==null&&distanceKm(profile.lat,profile.lng!,...cityCentre(profile.city))>65)throw new Fault('UNSUPPORTED_LOCATION','Twiggy is not available at this location yet.');
   if(await User.exists({email})) throw new Fault('EMAIL_EXISTS','Email already registered',409);
   const hash=await bcrypt.hash(password,12);
   try {const u=await User.create({email,password:hash,profile:{...profile,email}}); return {token:tokenFor(String(u._id)),profile:u.profile};}
@@ -37,12 +39,14 @@ export async function evalToken(input:unknown) {
 // Updating the cart version serializes profile changes with checkout transactions.
 export async function updateProfile(id:string,input:unknown) {
   const p=profileSchema.parse(input);
+  if(p.lat!==null&&distanceKm(p.lat,p.lng!,...cityCentre(p.city))>65)throw new Fault('UNSUPPORTED_LOCATION','Twiggy is not available at this location yet.');
   const mongoose=await import('mongoose'); const s=await mongoose.default.startSession();
   try {await s.withTransaction(async()=>{
     const u=await User.findById(id).session(s);
     if(!u) throw new Fault('UNAUTHORIZED','User not found',401);
     if(p.email.toLowerCase()!==u.email) throw new Fault('EMAIL_IMMUTABLE','Email cannot be changed here');
-    await User.updateOne({_id:id},{$set:{profile:{...p,email:u.email}}},{session:s});
+    const locationMeta=u.profile.locationSource==='google'&&!p.locationSource?{locationSource:u.profile.locationSource,locationExpiresAt:u.profile.locationExpiresAt,placeId:u.profile.placeId}:{};
+    await User.updateOne({_id:id},{$set:{profile:{...p,...locationMeta,email:u.email}}},{session:s});
     await Cart.updateOne({user:id},{$inc:{version:1}},{session:s});
   });} finally {await s.endSession();}
   return p;

@@ -14,3 +14,6 @@ export const Conversation=mongoose.model<Record<string, any>>('Conversation',loo
 
 
 export const ChatRequest=mongoose.model<Record<string,any>>('ChatRequest',new Schema({key:{type:String,unique:true},createdAt:{type:Date,default:Date.now,expires:86400}}));
+
+export const ImageCache=mongoose.model<Record<string,any>>('ImageCache',loose({key:{type:String,unique:true},photo:Schema.Types.Mixed,expires:{type:Date,index:{expires:0}}}));
+export const Address=mongoose.model<Record<string,any>>('Address',loose({id:{type:String,unique:true},user:{type:String,index:true},label:String,city:String,address:String,apartment:String,landmark:String,postalCode:String,lat:Number,lng:Number,placeId:String,source:String,expires:{type:Date,index:{expires:0}}}));

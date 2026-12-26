@@ -10,12 +10,13 @@ export const profileSchema = z.object({
   lat:z.number().min(-90).max(90).nullable().default(null),
   lng:z.number().min(-180).max(180).nullable().default(null),
   diet:z.enum(diets), allergens:z.array(z.string().min(1).max(40)).max(20).default([]),
+  locationSource:z.enum(['manual','gps','google','pin']).optional(),placeId:z.string().max(300).optional(),locationExpiresAt:z.string().datetime().optional(),
   budget:z.number().positive().max(100000).default(1000)
 }).refine(p=>(p.lat===null)===(p.lng===null),'Provide both coordinates');
 export type Profile = z.infer<typeof profileSchema>;
 export type Restaurant = {id:string;name:string;city:string;cuisine:string;description:string;lat:number;lng:number;rating:number;open_hours:string;is_open:boolean;price_band:number};
 export type Dish = {id:string;restaurant_id:string;name:string;veg_type:'veg'|'egg'|'nonveg';jain_friendly:boolean;spice_level:number;allergens:string[];price:number;prep_minutes:number;rating:number};
-export type Limits = {allergens:string[];diet?:Diet;budget?:number;maxEta?:number;maxSpice?:number;minSpice?:number};
+export type Limits = {allergens:string[];diet?:Diet;budget?:number;maxEta?:number;maxSpice?:number;minSpice?:number;maxDistance?:number};
 export class Fault extends Error {
   constructor(public code:string, message:string, public status=400){super(message);}
 }
@@ -64,4 +65,9 @@ export function toolData(result:Record<string,unknown>):Record<string,any>{
   const text=Array.isArray(result.content)?result.content.find((c:any)=>c.type==='text')?.text:undefined;
   try{const value=JSON.parse(text);if(value?.error)return value;}catch{ /* MCP validation errors may be plain text */ }
   return {error:{code:'TOOL_ERROR',message:typeof text==='string'?text:'Tool request was rejected'}};
+}
+
+export function currentProfile(p:Profile):Profile {
+  if(p.locationExpiresAt&&Date.parse(p.locationExpiresAt)<=Date.now())return {...p,lat:null,lng:null,address:'',placeId:undefined};
+  return p;
 }

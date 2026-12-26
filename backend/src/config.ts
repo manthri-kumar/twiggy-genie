@@ -14,6 +14,12 @@ const schema = z.object({
   LLM_FALLBACK_PROVIDER: z.enum(['none','groq','gemini']).default('none'),
   GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
   SEED_CATALOGUE: z.enum(['true','false']).default('false').transform(v=>v==='true'),
+  GOOGLE_MAPS_SERVER_API_KEY:z.string().optional(),
+  IMAGE_PROVIDER:z.enum(['commons','mealdb','none']).default('commons'),
+  IMAGE_CACHE_HOURS:z.coerce.number().positive().default(168),
+  MEALDB_API_KEY:z.string().default('1'),
+  MEALDB_BASE_URL:z.string().url().default('https://www.themealdb.com/api/json/v1'),
+  MEALDB_PRODUCTION_AUTHORIZED:z.enum(['true','false']).default('false').transform(v=>v==='true'),
   DELIVERY_SPEED_KMH: z.coerce.number().positive().default(20),
   SIM_STEP_SECONDS: z.coerce.number().positive().default(60)
 });

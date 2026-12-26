@@ -1,4 +1,38 @@
 import {test,expect} from '@playwright/test';
+test('Discover filters, saved locations and responsive layouts preserve real results',async({page})=>{
+  await page.goto('/signup');
+  await page.getByLabel('Name',{exact:true}).fill('Location Tester');
+  await page.getByLabel('Email',{exact:true}).fill('location-'+Date.now()+'@example.com');
+  await page.getByLabel('Password',{exact:true}).fill('secure-test-password');
+  await page.getByLabel('Delivery address').fill('12 Test Road');
+  await page.getByRole('button',{name:'Create account'}).click();
+  await page.getByRole('link',{name:'Discover',exact:true}).click();
+  await expect(page.locator('.food-card').first()).toBeVisible();
+  await expect(page.getByRole('dialog',{name:'Advanced food filters'})).toHaveCount(0);
+  await page.getByRole('button',{name:/^Filters/}).click();
+  await page.getByLabel('Maximum price',{exact:true}).fill('1');
+  await page.getByRole('button',{name:'Apply Filters'}).click();
+  await expect(page.getByRole('heading',{name:'No compatible food matches these filters'})).toBeVisible();
+  await expect(page.locator('.pagination')).toContainText('0–0 of 0');
+  await page.getByRole('button',{name:'Reset optional filters',exact:true}).first().click();
+  await expect(page.locator('.food-card').first()).toBeVisible();
+  await page.getByRole('button',{name:/^Filters/}).click();
+  await expect(page.getByLabel('Maximum price',{exact:true})).toHaveValue('');
+  await page.getByRole('button',{name:'Apply Filters'}).click();
+  await expect(page.locator('.food-card').first()).toBeVisible();
+  await page.locator('button.location').click();
+  const modal=page.getByRole('dialog',{name:'Select delivery location'});
+  await expect(modal).toBeVisible();
+  await modal.getByLabel('Street / delivery address').fill('42 Confirmed Location Road');
+  await modal.getByRole('button',{name:'Confirm delivery location'}).click();
+  await expect(modal).toHaveCount(0);
+  await expect(page.locator('button.location')).toContainText('42 Confirmed');
+  for(const width of [375,768,1280,1920]){
+    await page.setViewportSize({width,height:900});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if(process.env.CAPTURE_SCREENSHOTS)await page.screenshot({path:'docs/screenshots/discover-'+width+'.png',fullPage:true});
+  }
+});
 test('sign up, browse, add and review a real cart',async({page})=>{
   await page.goto('/');
   await expect(page.getByRole('heading',{name:/Your cravings/})).toBeVisible();

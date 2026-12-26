@@ -8,6 +8,7 @@ process.env.JWT_SECRET=randomBytes(32).toString('hex');
 process.env.PUBLIC_BACKEND_URL='http://127.0.0.1:4000';
 process.env.FRONTEND_ORIGIN='http://127.0.0.1:5173';
 process.env.PORT='4000';
+process.env.IMAGE_PROVIDER='none';
 const db=await import('../backend/src/db.ts');
 await db.connect();
 await Promise.all(Object.values(mongoose.models).map(m=>m.init()));

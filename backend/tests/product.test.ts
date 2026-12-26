@@ -1,0 +1,29 @@
+import {describe,it,expect} from 'vitest';
+import {foodKey,foodCategory,imageRelevant,permittedLicense,plainMetadata} from '../src/food.js';
+
+import {currentProfile} from '../src/domain.js';
+describe('food metadata and location fallback',()=>{
+ it('normalizes portion variants while retaining dietary identity',()=>{
+  expect(foodKey('Paneer (Large) Special','veg')).toBe(foodKey('Paneer','veg'));
+  expect(foodKey('Biryani','veg')).not.toBe(foodKey('Biryani','nonveg'));
+  expect(foodCategory('Masala Dosa')).toBe('Dosa');
+ });
+ it('rejects misleading meat photographs and unknown licenses',()=>{
+  expect(imageRelevant('File:Chicken biryani.jpg','Biryani','veg')).toBe(false);
+  expect(imageRelevant('File:Paneer butter masala.jpg','Paneer Butter Masala','veg')).toBe(true);
+  expect(imageRelevant('File:Chicken curry.jpg','Paneer Butter Masala','veg')).toBe(false);
+  expect(permittedLicense('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')).toBe(true);
+  expect(permittedLicense('All rights reserved','https://example.com')).toBe(false);
+  expect(plainMetadata('<script>bad</script><b>Artist</b>')).not.toContain('<');
+ });
+ it('returns an explicit deterministic fallback with no invented road geometry',async()=>{
+  process.env.MONGODB_URI='mongodb://127.0.0.1/test';process.env.JWT_SECRET='product-test-secret-at-least-32-characters';
+  const {approximateRoute}=await import('../src/maps.js');
+  const r=approximateRoute({lat:12.9716,lng:77.5946},{lat:12.9816,lng:77.6046});
+  expect(r.source).toBe('approximate');expect(r.polyline).toBeNull();expect(r.distanceKm).toBeGreaterThan(0);expect(r.travelMinutes).toBeGreaterThan(0);
+ });
+ it('does not expose expired map-derived profile content',()=>{
+  const p=currentProfile({city:'Bengaluru',address:'Expired address',lat:12,lng:77,placeId:'old',locationExpiresAt:'2020-01-01T00:00:00.000Z'} as any);
+  expect(p.lat).toBeNull();expect(p.address).toBe('');expect(p.placeId).toBeUndefined();
+ });
+});
