@@ -51,7 +51,10 @@ export function agentModel(observe:(event:ProviderAttempt)=>void){
       try{return await candidate.model.doStream(candidate.id==='qwen/qwen3.8-27b'?{...params,providerOptions:{...params.providerOptions,groq:{...params.providerOptions?.groq,reasoningEffort:'none'}}}:params);}catch(error){
         if(!failure||(error as {statusCode?:number}).statusCode!==404)failure=error;
         const status=(error as {statusCode?:number}).statusCode;
-        if(!status||![404,429,500,502,503,504].includes(status))throw error;
+        // Groq can return a 400 when a tool-call envelope is malformed. Retry
+        // that generation on the next configured model before surfacing a
+        // provider error. Tool mutations are deduplicated by the agent layer.
+        if(!status||![400,404,429,500,502,503,504].includes(status))throw error;
       }
     }
     const next=Math.min(...models.map(c=>cooldowns.get(c.provider+'/'+c.id)?.waitUntil??Infinity));

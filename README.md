@@ -28,6 +28,8 @@ The backend uses Node.js, TypeScript, Express, Mongoose, the MCP TypeScript SDK 
 
 The frontend and backend health checks were verified publicly. Genie depends on Groq availability and quota.
 
+The final reliability pass retries malformed Groq tool-call requests on the next configured model, deduplicates tool mutations, and bounds repeated catalogue searches and total tool calls per turn. It does not substitute external restaurants or bypass MCP guardrails. The official dataset has no Paneer Biryani in Pune and no Chicken Biryani in Delhi, so Genie explains those unavailable requests and waits for the user to choose a retrieved alternative.
+
 <!-- CURRENT_EVALUATION_START -->
 The [fresh final production audit](evals/results/final-audit-fresh25.json) passed **22/25 (88%)** with zero detected constraint violations, 3.48 average tool calls and 18.33 seconds average latency. One intent was blocked by a provider error and two did not produce the requested preview. Recorded usage is estimated at US$0.0410–0.0627 using published Groq rates. This run used adaptive model fallback. See the [final assessment audit](FINAL_ASSESSMENT_AUDIT.md) for limitations and evidence.
 

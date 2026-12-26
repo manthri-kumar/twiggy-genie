@@ -86,6 +86,8 @@ export async function chat(req:Request,res:Response,user:string) {
   send({type:'conversation',id});
   let answer='',pending:any=null,cartChanged=false,mutationStarted=false,stage='constraints';
   const completedCalls=new Map<string,Promise<Record<string,any>>>();
+  const toolCallCounts=new Map<string,number>();
+  let totalToolCalls=0;
   const call=async(name:string,args:Record<string,unknown>)=>{
     send({type:'tool_start',name});
     const r=await client.callTool({name,arguments:args});
@@ -156,6 +158,13 @@ export async function chat(req:Request,res:Response,user:string) {
         if(!allowed.has(t.name)) continue;
         tools[t.name]=tool({description:t.description??t.name,inputSchema:jsonSchema((t.name==='get_menu'?{type:'object',properties:Object.fromEntries(Object.entries(t.inputSchema.properties??{}).filter(([key])=>['restaurantId','maxPrice','sort','limit'].includes(key))),required:['restaurantId'],additionalProperties:false}:t.inputSchema) as any),
           execute:async(args:any)=>{
+            const count=(toolCallCounts.get(t.name)??0)+1;
+            toolCallCounts.set(t.name,count);
+            totalToolCalls++;
+            if(t.name==='search_restaurants'&&count>3)
+              return {error:{code:'SEARCH_LIMIT',message:'Search limit reached. Use the best compatible result already returned or explain that no compatible catalogue item was found.'}};
+            if(totalToolCalls>16)
+              return {error:{code:'TOOL_LIMIT',message:'Tool-call limit reached. Summarize the verified results and ask the user what to do next.'}};
             if(t.name==='cancel_order'){
               const listing=await call('list_orders',{});
               const active=(listing.orders??[]).filter((o:any)=>!['CANCELLED','DELIVERED'].includes(o.status));
