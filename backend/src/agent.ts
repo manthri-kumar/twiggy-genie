@@ -67,6 +67,18 @@ export function parseLimits(text:string):Partial<Limits> {
   out.allergens=[...new Set(out.allergens)];
   return out;
 }
+function requestedQuantity(text:string) {
+  const words:Record<string,number>={one:1,two:2,three:3,four:4,five:5,ten:10};
+  const m=text.toLowerCase().match(/\b(?:order|get|add|buy)\s+(one|two|three|four|five|ten|\d{1,2})\b|\bfor\s+(one|two|three|four|five|ten|\d{1,2})\b/);
+  const value=m?.[1]??m?.[2];
+  return value?Math.min(20,words[value]??Number(value)):1;
+}
+function requestedDishHint(text:string) {
+  const specific=text.match(/\b(chicken|paneer|mutton|veg|vegetable|fish|prawn|egg|masala|idli|dosa|pizza|burger|noodle|rice|biryani|curry|roll)\s+(biryani|dosa|pizza|burger|curry|roll|rice|noodle)s?\b/i);
+  if(specific) return `${specific[1]} ${specific[2]}`;
+  const single=text.match(/\b(chicken|paneer|mutton|vegetarian|fish|prawn|egg|dosa|pizza|burger|noodle|rice|biryani|curry|roll)\b/i);
+  return single?.[1];
+}
 export async function chat(req:Request,res:Response,user:string) {
   const input=chatSchema.parse(req.body);
   if(input.requestId){try{await ChatRequest.create({key:user+'/'+input.requestId});}catch(e){if((e as {code?:number}).code===11000)throw new Fault('DUPLICATE_REQUEST','This request was already accepted. Refresh your cart and conversation before retrying.',409);throw e;}}
@@ -95,6 +107,36 @@ export async function chat(req:Request,res:Response,user:string) {
     send({type:'tool_result',name,data,error:!!r.isError});
     turnTraces.push({name,data:persistedToolData(name,data),error:!!r.isError});
     return data as Record<string,any>;
+  };
+  const deterministicRecovery=async()=>{
+    const text=input.text;
+    if(!/\b(?:order|get|add|buy|have|dinner|lunch|meal)\b/i.test(text)||/^(?:show|find|suggest|recommend)\b/i.test(text)) return false;
+    const limits=parseLimits(text),quantity=requestedQuantity(text),hint=requestedDishHint(text);
+    const constraintArgs={...limits,allergens:limits.allergens??[]};
+    if(Object.keys(constraintArgs).some(k=>k!=='allergens')||constraintArgs.allergens.length) await call('set_order_constraints',constraintArgs);
+    const searchArgs:any={...hint?{dishName:hint}:{},...limits,excludeAllergens:limits.allergens, maxPrice:limits.budget===undefined?undefined:Math.floor(limits.budget/quantity),limit:5,sort:'price'};
+    delete searchArgs.budget;
+    const first=await call('search_restaurants',searchArgs);
+    if(first.error) return false;
+    if(!first.items?.length && hint){
+      const alternatives=await call('search_restaurants',{...searchArgs,dishName:undefined,limit:5});
+      if(alternatives.items?.length){
+        const names=alternatives.items.slice(0,3).map((x:any)=>`${x.dish.name} (₹${x.dish.price})`).join(', ');
+        answer=`I couldn't find ${hint} in the official catalogue for this delivery city. Compatible alternatives are ${names}. Would you like me to add one?`;
+      } else answer=`I couldn't find a compatible ${hint} in the official catalogue for this delivery city. Please try another dish or city.`;
+      send({type:'text',text:answer});
+      return true;
+    }
+    const item=first.items?.[0];
+    if(!item) {answer='I could not find a compatible catalogue item for those restrictions. Please try a different dish or loosen one constraint.';send({type:'text',text:answer});return true;}
+    const added=await call('add_to_cart',{dishId:item.dish.id,quantity});
+    if(added.error) return false;
+    cartChanged=true;const preview=await call('preview_order',{});
+    if(!preview.confirmationId) return false;
+    pending={confirmationId:preview.confirmationId,high:preview.additionalConfirmationRequired,stage:0};
+    answer=preview.additionalConfirmationRequired?'Your order preview is ready. It exceeds ₹2,000, so I need your confirmation twice before placing it.':'Your order preview is ready. Please confirm it before I place the order.';
+    send({type:'text',text:answer});
+    return true;
   };
   try {
     const oldPending=conv.pending as {confirmationId:string;high:boolean;stage:number}|null;
@@ -226,6 +268,17 @@ export async function chat(req:Request,res:Response,user:string) {
   } catch(e) {
     const detail=diagnostic(e);
     console.error(JSON.stringify({event:'genie_error',stage,...detail}));
+    if(!answer&&!mutationStarted&&['rate_limit','provider_unavailable','invalid_provider_request','timeout','internal_or_transport'].includes(detail.category)) {
+      try {
+        if(await deterministicRecovery()) {
+          await Conversation.updateOne({id,user},{$set:{pending,messages:[...(conv.messages??[]),{role:'user',content:input.text},{role:'assistant',content:answer,traces:turnTraces}].slice(-40)}});
+          send({type:'fallback_execution',provider:'deterministic_mcp'});
+          send({type:'done'});
+          res.end();
+          return;
+        }
+      } catch(recoveryError) { console.error(JSON.stringify({event:'deterministic_recovery_error',message:String(recoveryError)})); }
+    }
     if(cartChanged&&!pending) {
       try {const p=await call('preview_order',{});if(p.confirmationId) pending={confirmationId:p.confirmationId,high:p.additionalConfirmationRequired,stage:0};} catch { /* cart remains saved */ }
     }
