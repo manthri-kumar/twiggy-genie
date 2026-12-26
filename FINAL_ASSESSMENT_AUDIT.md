@@ -11,7 +11,7 @@ Assessment date 26 December 2026. This is an engineering estimate using the supp
 | Render | [Backend](https://twiggy-genie-k3lg.onrender.com) and [health](https://twiggy-genie-k3lg.onrender.com/api/health) |
 | MCP | [Streamable HTTP endpoint](https://twiggy-genie-k3lg.onrender.com/mcp) |
 
-The unauthenticated GitHub API returned 200 with `private=false` and a creation time of 2026-12-25 04:57 UTC. The frontend returned 200 without a login. This meets the displayed creation-date threshold of 21 December. The health endpoint reported a connected database. Deployment commit verification is recorded in the final deployment evidence below.
+The unauthenticated GitHub API returned 200 with `private=false` and a creation time of 2026-12-25 04:57 UTC. The frontend returned 200 without a login. This meets the displayed creation-date threshold of 21 December. The health endpoint reported a connected database. [Deployment evidence](evals/results/final-assessment-deployment.json) verified GitHub main, Render and Vercel at `d442b40ab7fdf268cc8fe25e0583cebc69298406`. The subsequent evidence-only commit can be checked with the deployment script.
 
 ## Estimated marks
 

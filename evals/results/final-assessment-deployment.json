@@ -1,10 +1,14 @@
 {
-  "checkedAt": "2026-12-26T17:38:42.020Z",
-  "expectedCommit": "c1ab1a1d89d1f4888c8097459baac0cb174b4a99",
-  "githubMain": "c1ab1a1d89d1f4888c8097459baac0cb174b4a99",
-  "renderCommit": "c1ab1a1d89d1f4888c8097459baac0cb174b4a99",
+  "checkedAt": "2026-12-26T18:04:20.550Z",
+  "expectedCommit": "d442b40ab7fdf268cc8fe25e0583cebc69298406",
+  "githubMain": "d442b40ab7fdf268cc8fe25e0583cebc69298406",
+  "renderCommit": "d442b40ab7fdf268cc8fe25e0583cebc69298406",
   "database": "connected",
   "frontendStatus": 200,
+  "frontendBuild": {
+    "commit": "d442b40ab7fdf268cc8fe25e0583cebc69298406",
+    "branch": "main"
+  },
   "frontendAssets": {
     "publicPath": "/assets/index-B5ywR-7B.js",
     "localPath": "/assets/index-Bd-fde9l.js",
@@ -19,5 +23,5 @@
   },
   "checks": [],
   "deployments": [],
-  "limitations": "An HTTP 200 alone does not identify the frontend commit. Asset hashes compare the public bundle with the local build. GitHub check and deployment metadata are reported when publicly available."
+  "limitations": "Asset hashes can differ with deployment build configuration. Frontend build metadata identifies the Vercel Git revision when available."
 }
