@@ -49,11 +49,11 @@ export function makeMcp(user:string,allowLive=false) {
       await commerce.tighten(user,{allergens:q.excludeAllergens??[],diet:q.diet,budget:q.budget??q.max_total,maxEta:q.maxEta,maxDistance:q.maxDistance,minSpice:q.minSpice,maxSpice:q.maxSpice});
     return commerce.search(user,q);
   });
-  register('get_menu','Retrieve compatible dishes for a restaurant.',z.object(filterSchema),async a=>commerce.menu(user,required(a.restaurantId??a.restaurant_id,'restaurantId'),mapFilters(a)));
-  register('add_to_cart','Add a validated dish to the current single-restaurant cart.',z.object({...idFields,quantity:z.number().int().min(1).max(20).default(1)}),async a=>commerce.changeCart(user,'add',required(a.dishId??a.dish_id,'dishId'),a.quantity));
+  register('get_menu','Retrieve compatible dishes for a restaurant.',z.object({...filterSchema,restaurantId:str}),async a=>commerce.menu(user,required(a.restaurantId,'restaurantId'),mapFilters(a)));
+  register('add_to_cart','Add a validated dish to the current single-restaurant cart.',z.object({...idFields,dishId:str,quantity:z.number().int().min(1).max(20).default(1)}),async a=>commerce.changeCart(user,'add',required(a.dishId,'dishId'),a.quantity));
   register('view_cart','Return the current cart and validation status.',z.object({}),async()=>commerce.viewCart(user));
   register('preview_order','Validate the cart and create a short-lived confirmation. Show it to the user and wait for explicit approval.',z.object({}),async()=>commerce.preview(user));
-  register('place_order','Place only after the user explicitly approves the specific preview. Requires confirmation ID.',z.object(idFields),async a=>commerce.place(user,required(a.confirmationId??a.confirmation_id,'confirmationId')));
+  register('place_order','Place only after the user explicitly approves the specific preview. Requires confirmation ID.',z.object({...idFields,confirmationId:str}),async a=>commerce.place(user,required(a.confirmationId,'confirmationId')));
   register('track_order','Track an order belonging to this user. Omit the ID for the latest order.',z.object(idFields),async a=>commerce.track(user,a.orderId??a.order_id??await commerce.latestOrderId(user)));
   register('cancel_order','Cancel an eligible order after the user requests cancellation. Omit the ID for the latest order.',z.object(idFields),async a=>commerce.cancel(user,a.orderId??a.order_id??await commerce.latestOrderId(user)));
   register('list_orders','List the authenticated user’s recent orders.',z.object({}),async()=>({orders:await commerce.listOrders(user)}));

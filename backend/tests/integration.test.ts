@@ -216,6 +216,8 @@ describe('real MongoDB and MCP',()=>{
   });
   it('discovers mandatory tools and validates inputs',async()=>{
     const c=await client(await token());const list=await c.listTools();
+    for(const [name,field] of [['get_menu','restaurantId'],['add_to_cart','dishId'],['place_order','confirmationId']])
+      expect(list.tools.find(t=>t.name===name)?.inputSchema.required).toContain(field);
     for(const n of ['search_restaurants','get_menu','add_to_cart','view_cart','preview_order','place_order','track_order','cancel_order'])
       expect(list.tools.some(t=>t.name===n)).toBe(true);
     const r=await call(c,'add_to_cart',{dishId:'D0001',quantity:-1});expect(r.error).toBe(true);
