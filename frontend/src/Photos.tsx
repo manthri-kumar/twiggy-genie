@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
-import {UtensilsCrossed} from 'lucide-react';
+import {UtensilsCrossed,X} from 'lucide-react';
 import {api} from './api';
+import {Modal} from './Maps';
 type Photo={thumbnail:string;url:string;sourceUrl:string;creator:string;license:string;licenseUrl:string;provider:string};
 const cache=new Map<string,Photo|null>();
 const waiting=new Map<string,((photo:Photo|null)=>void)[]>();
@@ -34,7 +35,7 @@ export function FoodPhoto({id,name,compact=false}:{id:string;name:string;compact
 }
 
 export function PhotoCredits(){
- const [,refresh]=useState(0);useEffect(()=>{const fn=()=>refresh(n=>n+1);listeners.add(fn);return()=>{listeners.delete(fn);};},[]);
+ const [,refresh]=useState(0),[open,setOpen]=useState(false);useEffect(()=>{const fn=()=>refresh(n=>n+1);listeners.add(fn);return()=>{listeners.delete(fn);};},[]);
  const photos=[...new Map([...cache.values()].filter((p):p is Photo=>p!==null).map(p=>[p.sourceUrl,p])).values()];
- return photos.length?<details className="all-photo-credits"><summary>Representative food photography · credits & licenses ({photos.length})</summary><p>Images illustrate food and do not establish ingredients or allergen safety.</p>{photos.map(p=><p key={p.sourceUrl}>{p.creator} · <a href={p.sourceUrl} target="_blank" rel="noreferrer">Original photograph</a> · <a href={p.licenseUrl} target="_blank" rel="noreferrer">{p.license}</a></p>)}</details>:null;
+ return <footer className="photo-credits-entry" aria-label="Food photo attribution"><button className="photo-credits-link" aria-haspopup="dialog" onClick={()=>setOpen(true)}>Photo credits</button>{open&&<Modal close={()=>setOpen(false)} label="Photo credits" className="location-modal photo-credits-modal"><div className="modal-title"><h2>Photo credits</h2><button className="icon" aria-label="Close photo credits" onClick={()=>setOpen(false)}><X/></button></div><p>Representative food photography. Photos may be resized or cropped for display. Images do not establish ingredients or allergen safety.</p>{photos.length?<ul className="photo-credits-list">{photos.map((p,i)=><li key={p.sourceUrl}><strong>Photo {i+1} · {p.creator}</strong><div><a href={p.sourceUrl} target="_blank" rel="noreferrer">Original photograph</a><a href={p.licenseUrl} target="_blank" rel="noreferrer">{p.license}</a></div></li>)}</ul>:<p>Credits appear here as licensed food photos load.</p>}</Modal>}</footer>;
 }

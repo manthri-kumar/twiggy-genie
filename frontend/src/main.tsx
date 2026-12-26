@@ -88,8 +88,8 @@ function Workspace({profile,setProfile,logout}:{profile:Profile|null;setProfile:
           <button className="primary" onClick={confirm}>{preview.additionalConfirmationRequired&&!high?'Confirm high-value order':high?'Confirm again and place':'Confirm and place order'}</button><button className="secondary" onClick={()=>setPreview(null)}>Cancel preview</button></div>}
         <div className="cart-note"><ShieldCheck size={18}/><span>Review your order before confirming. Allergen checks use catalogue data.</span></div>
         {cart?.limits&&Object.entries(cart.limits).some(([k,v])=>k==='allergens'?Array.isArray(v)&&v.length>0:v!=null)&&<button className="secondary" onClick={async()=>{try{setCart(await api<Cart>('/api/cart/reset-constraints',{}));setPreview(null);setHigh(false);}catch(e){setError((e as Error).message);}}}>Clear request filters</button>}
-      </aside></div></div>
-    <PhotoCredits/>{locationOpen&&profile&&<LocationPicker profile={profile} close={()=>setLocationOpen(false)} saved={p=>{setProfile(p);setPreview(null);setHigh(false);refresh();}}/>}
+      </aside></div><PhotoCredits/></div>
+    {locationOpen&&profile&&<LocationPicker profile={profile} close={()=>setLocationOpen(false)} saved={p=>{setProfile(p);setPreview(null);setHigh(false);refresh();}}/>}
     {drawer&&<button className="overlay cart-overlay" aria-label="Close cart" onClick={()=>setDrawer(false)}/>}
   </div>;
 }
