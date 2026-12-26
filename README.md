@@ -23,6 +23,8 @@ A fresh 25-intent location-release run completed **19/25 (76%)**, with six failu
 
 ## Location and catalogue upgrade
 
+Delivery addresses support locations across India through one Google Places search bar, GPS or draggable pins. Unsupported addresses can be saved; the official six-city catalogue remains unchanged and checkout is blocked outside its service areas. Discover has a separate Explore city selector that leaves the saved address unchanged. [India-wide location behavior and verification](docs/INDIA_LOCATIONS.md).
+
 Discover now uses saved preferences independently of temporary chat/cart restrictions. Blank numeric filters are omitted, filters open on request, and empty pagination reads 0–0. Checkout continues to enforce active restrictions. Categories and recommendations come from the official catalogue and actual order history.
 
 The header opens a location picker with Google Places New, GPS, draggable map pins, manual fallback and owned Home/Work/Other addresses. Changes require explicit confirmation and invalidate existing previews. Restaurant pins use official coordinates. Routes display actual Google road estimates when available and clearly labelled straight-line estimates otherwise. Delivery progression remains simulated, with no invented driver GPS. Assessment users retain deterministic ETA calculations and make no checkout route requests.

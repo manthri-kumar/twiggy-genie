@@ -8,9 +8,8 @@ import './style.css';
 import {Chat} from './Chat';
 import {Preferences,Orders} from './Product';
 import {Discover} from './Discover';
-import {LocationPicker} from './Maps';
+import {LocationPicker,LocationPolicy} from './Maps';
 import {FoodPhoto,PhotoCredits} from './Photos';
-const cities=['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'];
 const money=(n:number)=>'₹'+n.toLocaleString('en-IN');
 function Brand(){return <span className="brand"><span className="brand-mark"><Sparkles size={23} strokeWidth={2.4}/></span><span>Twiggy <b>Genie</b></span></span>}
 function ErrorBox({error}:{error:string}){return error?<div className="error"><AlertCircle size={17}/>{error}</div>:null}
@@ -20,6 +19,7 @@ function App(){
   const login=(t:string,p:Profile)=>{session.set(t);setToken(t);setProfile(p);};
   const logout=()=>{session.clear();setToken(null);setProfile(null);};
   return <Routes>
+    <Route path="/location-privacy" element={<LocationPolicy/>}/><Route path="/location-terms" element={<LocationPolicy terms/>}/>
     <Route path="/" element={token?<Navigate to="/genie"/>:<Landing/>}/>
     <Route path="/login" element={<Auth signup={false} onLogin={login}/>}/>
     <Route path="/signup" element={<Auth signup onLogin={login}/>}/>
@@ -41,7 +41,7 @@ function Auth({signup,onLogin}:{signup:boolean;onLogin:(t:string,p:Profile)=>voi
   return <div className="auth-page"><Link to="/"><Brand/></Link><form className="auth-card" onSubmit={submit}><span className="eyebrow">TWIGGY ACCOUNT</span><h1>{signup?'Create your account':'Welcome back'}</h1><p>{signup?'Set up your delivery details to get started.':'Log in to continue your food conversations.'}</p>
     {signup&&<label>Name<input name="name" required maxLength={100}/></label>}
     <label>Email<input name="email" type="email" required autoComplete="email"/></label><label>Password<input name="password" type="password" minLength={8} required autoComplete={signup?'new-password':'current-password'}/></label>
-    {signup&&<><label>City<select name="city">{cities.map(c=><option key={c}>{c}</option>)}</select></label><label>Delivery address<input name="address" required/></label><label>Diet<select name="diet">{['veg','jain','eggetarian','nonveg'].map(d=><option key={d}>{d}</option>)}</select></label></>}
+    {signup&&<><label>City<input name="city" defaultValue="Bengaluru" required/></label><label>Delivery address<input name="address" required/></label><label>Diet<select name="diet">{['veg','jain','eggetarian','nonveg'].map(d=><option key={d}>{d}</option>)}</select></label></>}
     <ErrorBox error={error}/><button className="primary" disabled={busy}>{busy?'Please wait…':signup?'Create account':'Log in'}</button>
     <p>{signup?'Already registered?':'New to Twiggy Genie?'} <Link to={signup?'/login':'/signup'}>{signup?'Log in':'Create account'}</Link></p></form></div>;
 }
@@ -70,7 +70,7 @@ function Workspace({profile,setProfile,logout}:{profile:Profile|null;setProfile:
       <div className="account"><Link to="/profile" aria-label="User profile"><span className="avatar">{profile?.name?.[0]?.toUpperCase()??'T'}</span></Link><div><strong>{profile?.name??'Account'}</strong><small>{profile?.city??'Loading'}</small></div><button className="icon" onClick={logout} aria-label="Log out"><LogOut size={18}/></button></div>
     </aside>
     {navOpen&&<button className="overlay" aria-label="Close navigation" onClick={()=>setNavOpen(false)}/>}
-    <div className="main-area"><header className="topbar"><button className="icon mobile-menu" onClick={()=>setNavOpen(true)} aria-label="Open navigation"><Menu/></button><div className="crumb">Workspace <ChevronRight size={15}/> <strong>Twiggy Genie</strong></div><div className="top-actions"><button className="location location-select" aria-label="Change delivery location" onClick={()=>setLocationOpen(true)}><MapPin size={16}/><span><small>{profile?.address?.split(',')[0]?.slice(0,24)??'Delivery location'}</small><strong>{profile?.city??'Choose location'}</strong></span><ChevronRight size={13}/></button><button className="cart-toggle" onClick={()=>setDrawer(true)}><ShoppingBag size={18}/> Cart <b>{cart?.items.reduce((n,i)=>n+i.quantity,0)??0}</b></button></div></header>
+    <div className="main-area"><header className="topbar"><button className="icon mobile-menu" onClick={()=>setNavOpen(true)} aria-label="Open navigation"><Menu/></button><div className="crumb">Workspace <ChevronRight size={15}/> <strong>Twiggy Genie</strong></div><div className="top-actions"><button className="location location-select" aria-label="Change delivery location" onClick={()=>setLocationOpen(true)}><MapPin size={16}/><span><small>{profile?.address?.split(',')[0]?.slice(0,24)??'Delivery location'}</small><strong>{profile?.city??'Choose location'}</strong></span><ChevronRight size={13}/></button><button className="cart-toggle" onClick={()=>setDrawer(true)}><ShoppingBag size={18}/> Cart <b>{cart?.items.reduce((n,i)=>n+i.quantity,0)??0}</b></button></div></header>{profile?.deliveryAvailable===false&&<div className="service-availability-notice" role="status">Your address in {profile.city} is saved. Food delivery is not available here yet. <Link to="/discover">Explore supported cities</Link></div>}
       <ErrorBox error={error}/>{error&&<button className="dismiss" onClick={()=>setError('')}>Dismiss</button>}
       <div className="workspace-body"><main className="content"><Routes>
         <Route path="/genie" element={<Chat key={revision} selected={selected} profile={profile} cart={cart} add={id=>mutate('add',id,1)} onRefresh={()=>{refresh();setPreview(null);}} onPreview={p=>{setPreview(p);setHigh(false);setDrawer(true);}}/>}/>

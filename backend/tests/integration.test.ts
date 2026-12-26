@@ -37,6 +37,49 @@ async function call(c:Client,name:string,args:Record<string,unknown>={}){
   return {data:toolData(r),error:!!r.isError};
 }
 describe('real MongoDB and MCP',()=>{
+  it('keeps preview labels out of model context and persisted tool traces without mutating checkout data',async()=>{
+    const {safeToolData}=await import('../src/agent.js');const preview={address:'Fresh provider label',confirmationId:'same-id',total:250};
+    const persisted=safeToolData('preview_order',preview);expect(persisted.address).toBe('Delivery address shown in checkout');expect(persisted.confirmationId).toBe(preview.confirmationId);expect(persisted.total).toBe(250);expect(preview.address).toBe('Fresh provider label');
+  });
+  it('keeps Google labels transient while persisting coordinates, place IDs and owned notes',async()=>{
+    const t=await token(),headers={Authorization:'Bearer '+t};
+    const {config}=await import('../src/config.js'),old=config.GOOGLE_MAPS_SERVER_API_KEY;config.GOOGLE_MAPS_SERVER_API_KEY='unit-test-key';
+    const fixture={status:'OK',results:[{formatted_address:'Provider formatted street',place_id:'transient-test-place',geometry:{location:{lat:12.9716,lng:77.5946}},address_components:[{long_name:'Bengaluru',types:['locality']},{long_name:'Karnataka',types:['administrative_area_level_1']},{long_name:'560001',types:['postal_code']},{short_name:'IN',types:['country']}]}]};
+    const mock=vi.spyOn(globalThis,'fetch').mockImplementation(async()=>new Response(JSON.stringify(fixture),{headers:{'Content-Type':'application/json'}}));
+    try{
+      const a=await request(app).post('/api/addresses').set(headers).send({city:'Bengaluru',address:'Provider formatted street',source:'google',placeId:'transient-test-place',apartment:'My entered flat 12',landmark:'My entered gate',lat:12.9716,lng:77.5946});expect(a.status).toBe(201);expect(a.body.city).toBe('Bengaluru');
+      const raw=await db.Address.findOne({id:a.body.id}).lean();expect(raw?.city).toBe('India');expect(raw?.state).toBe('');expect(raw?.postalCode).toBe('');expect(raw?.address).toBe('Confirmed map pin');expect(raw?.placeId).toBe('transient-test-place');expect(raw?.apartment).toBe('My entered flat 12');
+      const selection=await request(app).post('/api/addresses/'+a.body.id+'/select').set(headers).send({});expect(selection.body.profile.city).toBe('Bengaluru');expect(selection.body.profile.address).toContain('Provider formatted street');
+      const {authenticate}=await import('../src/auth.js');const id=await authenticate(headers.Authorization);const u=await db.User.findById(id).lean();expect(u?.profile.city).toBe('India');expect(u?.profile.address).not.toContain('Provider formatted street');expect(u?.profile.locationNotes).toContain('My entered flat 12');
+      await db.User.updateOne({_id:id},{$set:{'profile.locationExpiresAt':'2020-01-01T00:00:00.000Z'}});const expired=await request(app).get('/api/profile').set(headers);expect(expired.body.deliveryAvailable).toBe(false);expect(expired.body.lat).toBeNull();
+    }finally{mock.mockRestore();config.GOOGLE_MAPS_SERVER_API_KEY=old;}
+  });
+  it('saves all-India addresses, isolates catalogue exploration and blocks unsupported checkout',async()=>{
+    const t=await token('veg',['peanut']),headers={Authorization:'Bearer '+t};
+    await request(app).post('/api/cart').set(headers).send({operation:'add',dishId:'D0001',quantity:1});
+    const preview=await request(app).post('/api/orders/preview').set(headers).send({});expect(preview.status).toBe(200);
+    const locations=[['Visakhapatnam','Andhra Pradesh',17.6868,83.2185,false],['Vijayawada','Andhra Pradesh',16.5062,80.648,false],['Hyderabad','Telangana',17.385,78.4867,true],['Bengaluru','Karnataka',12.9716,77.5946,true],['Delhi','Delhi',28.6139,77.209,true],['Tenali','Andhra Pradesh',16.242,80.64,false]] as const;
+    const saved=[];
+    for(const [city,state,lat,lng,supported] of locations){const a=await request(app).post('/api/addresses').set(headers).send({city,state,lat,lng,address:'Test street, '+city,countryCode:'IN',postalCode:'530001'});expect(a.status).toBe(201);expect(a.body.supported).toBe(supported);expect(a.body.city).toBe(city);saved.push(a.body);}
+    expect((await request(app).get('/api/profile').set(headers)).body.city).toBe('Bengaluru');
+    const selected=await request(app).post('/api/addresses/'+saved[0].id+'/select').set(headers).send({});expect(selected.status).toBe(200);expect(selected.body.profile).toMatchObject({city:'Visakhapatnam',state:'Andhra Pradesh',deliveryAvailable:false,serviceCity:null});expect(selected.body.cart.valid).toBe(false);
+    expect((await request(app).post('/api/orders/place').set(headers).send({confirmationId:preview.body.confirmationId})).status).toBe(400);
+    expect((await request(app).post('/api/cart').set(headers).send({operation:'add',dishId:'D0001',quantity:1})).status).toBe(400);
+    const explore=await request(app).post('/api/search').set(headers).send({city:'Hyderabad',limit:3});expect(explore.body.items.length).toBeGreaterThan(0);expect(explore.body.deliveryAvailable).toBe(false);expect(explore.body.items.every((r:any)=>r.restaurant.city==='Hyderabad'&&r.dish.veg_type==='veg'&&!r.dish.allergens.includes('peanut'))).toBe(true);
+    expect((await request(app).get('/api/profile').set(headers)).body.city).toBe('Visakhapatnam');
+    expect((await request(app).post('/api/search').set(headers).send({})).body.items).toHaveLength(0);
+    const c=await client(t);expect((await call(c,'search_restaurants')).data.error.code).toBe('SERVICE_UNAVAILABLE');await c.close();
+    expect((await request(app).post('/api/cart').set(headers).send({operation:'clear'})).status).toBe(200);
+    const available=await request(app).post('/api/addresses/'+saved[2].id+'/select').set(headers).send({});expect(available.body.profile.deliveryAvailable).toBe(true);
+    expect((await request(app).post('/api/cart').set(headers).send({operation:'add',dishId:explore.body.items[0].dish.id,quantity:1})).status).toBe(200);
+    expect((await request(app).post('/api/orders/preview').set(headers).send({})).status).toBe(200);
+  });
+  it('extracts Indian locality, state and postal code and rejects foreign geocodes',async()=>{
+    const {googleLocation}=await import('../src/locations.js');
+    const r={formatted_address:'Test address',place_id:'test-place',geometry:{location:{lat:17.6868,lng:83.2185}},address_components:[{long_name:'Visakhapatnam',types:['locality']},{long_name:'Andhra Pradesh',types:['administrative_area_level_1']},{long_name:'530001',types:['postal_code']},{long_name:'India',short_name:'IN',types:['country']}]};
+    expect(googleLocation(r)).toMatchObject({city:'Visakhapatnam',state:'Andhra Pradesh',postalCode:'530001',countryCode:'IN',supported:false});
+    expect(googleLocation({...r,address_components:[{short_name:'US',types:['country']}]})).toBeNull();
+  });
   it('deduplicates image misses, caches them and isolates image-provider failures',async()=>{
     const {photoFor}=await import('../src/images.js');
     const fixture={name:'Unlisted test sentinel dish',veg_type:'veg'};

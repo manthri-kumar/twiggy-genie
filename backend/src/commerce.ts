@@ -2,9 +2,9 @@ import mongoose from 'mongoose';
 import {randomUUID} from 'node:crypto';
 import {Cart,Confirmation,Dish as DishModel,Order,Restaurant as RestaurantModel,User} from './db.js';
 import {config} from './config.js';
-import {routeBetween,type Route} from './maps.js';
+import {routeBetween,displayLocation,type Route} from './maps.js';
 import {foodCategory} from './food.js';
-import {budgetFor,compatible,eta,distanceKm,currentProfile,fingerprint,Fault,statusAt,type Dish,type Restaurant,type Profile,type Limits} from './domain.js';
+import {budgetFor,compatible,eta,distanceKm,currentProfile,deliveryCity,cities,fingerprint,Fault,statusAt,type Dish,type Restaurant,type Profile,type Limits} from './domain.js';
 export const cityCentre=(city:string):[number,number]=>({Bengaluru:[12.9716,77.5946],Mumbai:[19.076,72.8777],Delhi:[28.6139,77.209],Hyderabad:[17.385,78.4867],Chennai:[13.0827,80.2707],Pune:[18.5204,73.8567]} as Record<string,[number,number]>)[city];
 
 type Item={dishId:string;quantity:number};
@@ -14,7 +14,7 @@ const fail=(code:string,message:string,status=400):never=>{throw new Fault(code,
 export async function profileOf(user:string):Promise<Profile> {
   const u=await User.findById(user).lean();
   if(!u) return fail('UNAUTHORIZED','User not found',401);
-  return currentProfile(u.profile as Profile);
+  const p=currentProfile(u.profile as Profile);return {...p,serviceCity:deliveryCity(p),deliveryAvailable:!!deliveryCity(p)} as Profile;
 }
 async function ensureCart(user:string) {
   await Cart.updateOne({user},{$setOnInsert:{items:[],version:0,limits:empty()}},{upsert:true});
@@ -43,10 +43,16 @@ export function publicRestaurant(r:Restaurant) {
   return {id:r.id,name:r.name,city:r.city,cuisine:r.cuisine,rating:r.rating,is_open:r.is_open,price_band:r.price_band,lat:r.lat,lng:r.lng};
 }
 export async function search(user:string,q:Record<string,any>={},scope:'checkout'|'browse'='checkout') {
-  const p=await profileOf(user); const c=await readCart(user);
+  const saved=await profileOf(user); const c=await readCart(user);
+  const service=deliveryCity(saved);
+  const city=q.city??service;
+  if(!service&&scope==='checkout')return fail('SERVICE_UNAVAILABLE','Your address is saved, but food delivery is not available here yet. Explore a supported city in Discover.');
+  if(!city)return {total:0,items:[],deliveryAvailable:false,serviceCity:null,supportedCities:cities,scope:'saved_preferences'};
+  if(!cities.includes(city as typeof cities[number]))return fail('CITY_MISMATCH','Choose one of the official catalogue cities to explore.');
+  if(scope==='checkout'&&city!==service)return fail('CITY_MISMATCH','Restaurant is outside your delivery service area.');
   if(scope==='browse')c.limits=empty();
-  const city=q.city??p.city;
-  if(city!==p.city) return fail('CITY_MISMATCH','Update your delivery city in your profile first');
+  const exploring=city!==service;
+  const p:Profile={...saved,city,...(exploring?{lat:null,lng:null}:{})};
   const rf:Record<string,any>={city,is_open:q.available??true};
   if(q.restaurantName) rf.name={$regex:escapeRegex(q.restaurantName),$options:'i'};
   if(q.cuisine) rf.cuisine={$regex:'^'+escapeRegex(q.cuisine)+'$',$options:'i'};
@@ -70,7 +76,7 @@ export async function search(user:string,q:Record<string,any>={},scope:'checkout
     if(q.category&&foodCategory(d.name,r.cuisine)!==q.category)return [];
     if(q.query&&!([d.name,r.name,r.cuisine,d.veg_type].join(' ').toLowerCase().includes(String(q.query).toLowerCase())))return [];
     const minutes=eta(r,[d as unknown as Dish],p,config.DELIVERY_SPEED_KMH);
-    const distance=distanceKm(r.lat,r.lng,p.lat??cityCentre(p.city)[0],p.lng??cityCentre(p.city)[1]);
+    const distance=distanceKm(r.lat,r.lng,p.lat??cityCentre(deliveryCity(p)??p.city)[0],p.lng??cityCentre(deliveryCity(p)??p.city)[1]);
     if(distance>Math.min(q.maxDistance??Infinity,limits.maxDistance??Infinity))return [];
     if(minutes>maxEta || d.price>budgetFor(p,limits)) return [];
     return [{dish:{id:d.id,restaurant_id:d.restaurant_id,name:d.name,veg_type:d.veg_type,jain_friendly:d.jain_friendly,spice_level:d.spice_level,allergens:d.allergens,price:d.price,prep_minutes:d.prep_minutes,rating:d.rating},restaurant:publicRestaurant(r),eta:minutes,distanceKm:Math.round(distance*10)/10,etaSource:'approximate' as const,category:foodCategory(d.name,r.cuisine),verified:{diet:true,allergens:true,budget:true,delivery:Number.isFinite(maxEta)?true:null,spice:q.minSpice!==undefined||q.maxSpice!==undefined||limits.minSpice!==undefined||limits.maxSpice!==undefined?true:null}}];
@@ -78,7 +84,7 @@ export async function search(user:string,q:Record<string,any>={},scope:'checkout
   const sort=q.sort??'rating';
   rows.sort((a,b)=>sort==='distance'?(a.distanceKm??0)-(b.distanceKm??0):sort==='price'?a.dish.price-b.dish.price:sort==='eta'?a.eta-b.eta:b.dish.rating-a.dish.rating);
   const offset=q.offset??0,limit=q.limit??20;
-  return {total:rows.length,items:rows.slice(offset,offset+limit),...(scope==='browse'?{scope:'saved_preferences',savedRestrictions:{diet:p.diet,allergens:p.allergens,budget:p.budget},optionalFilters:q}: {})};
+  return {total:rows.length,items:rows.slice(offset,offset+limit),...(scope==='browse'?{scope:'saved_preferences',deliveryAvailable:!exploring&&!!service,serviceCity:service,browseCity:city,supportedCities:cities,savedRestrictions:{diet:p.diet,allergens:p.allergens,budget:p.budget},optionalFilters:q}: {})};
 }
 function escapeRegex(s:string){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 export async function menu(user:string,id:string,q:Record<string,any>={},scope:'checkout'|'browse'='checkout') {
@@ -90,11 +96,11 @@ async function snapshot(user:string,c:CartData,p:Profile,s?:mongoose.ClientSessi
   const ds=await DishModel.find({id:{$in:c.items.map(i=>i.dishId)}}).session(s??null).lean();
   const rm=await RestaurantModel.find({id:{$in:ds.map(d=>d.restaurant_id)}}).session(s??null).lean();
   const dm=new Map(ds.map(d=>[d.id,d as unknown as Dish])); const rs=new Map(rm.map(r=>[r.id,r as unknown as Restaurant]));
-  const issues:string[]=[]; const items=[];
+  const issues:string[]=[]; const items=[];const service=deliveryCity(p);if(!service)issues.push('Food delivery is not available at your saved location yet');
   for(const i of c.items){
     const d=dm.get(i.dishId),r=d&&rs.get(d.restaurant_id);
     if(!d||!r){issues.push('Item unavailable');continue;}
-    if(!r.is_open||r.city!==p.city) issues.push('Restaurant unavailable');
+    if(!r.is_open||r.city!==service) issues.push('Restaurant unavailable');
     if(!compatible(d,p,c.limits)) issues.push('Dietary or allergen restriction');
     items.push({dishId:d.id,name:d.name,restaurantId:r.id,restaurantName:r.name,quantity:i.quantity,unitPrice:d.price,dish:d});
   }
@@ -104,8 +110,8 @@ async function snapshot(user:string,c:CartData,p:Profile,s?:mongoose.ClientSessi
   if(total>budgetFor(p,c.limits)) issues.push('Budget exceeded');
   const r=items[0]&&rs.get(items[0].restaurantId);
   const route=r&&road&&road.lat===p.lat&&road.lng===p.lng?road.routes.get(r.id):undefined;
-  const minutes=r?(route?.source==='road'?Math.max(...items.map(i=>i.dish.prep_minutes))+route.travelMinutes:eta(r,items.map(i=>i.dish),p,config.DELIVERY_SPEED_KMH)):0;
-  if(r&&c.limits.maxDistance!==undefined&&distanceKm(r.lat,r.lng,p.lat??cityCentre(p.city)[0],p.lng??cityCentre(p.city)[1])>c.limits.maxDistance)issues.push('Distance limit exceeded');
+  const minutes=r&&service?(route?.source==='road'?Math.max(...items.map(i=>i.dish.prep_minutes))+route.travelMinutes:eta(r,items.map(i=>i.dish),p,config.DELIVERY_SPEED_KMH)):0;
+  if(r&&service&&c.limits.maxDistance!==undefined&&distanceKm(r.lat,r.lng,p.lat??cityCentre(deliveryCity(p)??p.city)[0],p.lng??cityCentre(deliveryCity(p)??p.city)[1])>c.limits.maxDistance)issues.push('Distance limit exceeded');
   if(c.limits.maxEta!==undefined && minutes>c.limits.maxEta) issues.push('Delivery time exceeded');
   return {items:items.map(({dish:_d,...i})=>i),subtotal,fee,total,eta:minutes,valid:issues.length===0,issues:[...new Set(issues)],budget:budgetFor(p,c.limits),etaSource:route?.source??'approximate',limits:c.limits,version:c.version};
 }
@@ -132,7 +138,7 @@ export async function changeCart(user:string,op:'add'|'set'|'remove'|'replace'|'
     }
     if(items.some(i=>!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>20)||items.length>30) return fail('INVALID_QUANTITY','Quantity must be between 1 and 20');
     const next={...c,items,version:c.version+1}; const result=await snapshot(user,next,p,s,road);
-    if(!result.valid) return fail('CART_INVALID',result.issues.join('; '));
+    if(!result.valid&&items.length) return fail('CART_INVALID',result.issues.join('; '));
     await Cart.updateOne({user},{$set:{items,version:next.version}},{session:s});
     return result;
   });
@@ -158,14 +164,14 @@ export async function resetLimits(user:string) {
 }
 export async function preview(user:string) {
   await ensureCart(user);
-  const road=await roadContext(user);
+  const road=await roadContext(user);const display=await displayLocation(await profileOf(user));
   return transaction(async s=>{
     const c=await readCart(user,s),p=await loadProfile(user,s),v=await snapshot(user,c,p,s,road);
     if(!v.items.length||!v.valid) return fail('INVALID_CART',v.issues.join('; ')||'Cart is empty');
     if(!p.address) return fail('ADDRESS_REQUIRED','Set a delivery address in your profile');
     const id=randomUUID(),expires=new Date(Date.now()+5*60*1000);
     await Confirmation.create([{id,user,hash:fingerprint(c,p,c.limits,v.total),expires,used:false,highApproved:false}],{session:s});
-    return {...v,address:p.address,confirmationId:id,expires:expires.toISOString(),additionalConfirmationRequired:v.total>2000};
+    return {...v,address:display.placeId===p.placeId&&display.lat===p.lat&&display.lng===p.lng?display.address:p.address,confirmationId:id,expires:expires.toISOString(),additionalConfirmationRequired:v.total>2000};
   });
 }
 export async function approveHigh(user:string,id:string) {
@@ -184,7 +190,7 @@ export async function place(user:string,id:string) {
     const used=await Confirmation.updateOne({id,user,used:false},{$set:{used:true}},{session:s});
     if(!used.modifiedCount) return fail('INVALID_CONFIRMATION','Confirmation already used');
     const orderId=randomUUID(),created=Date.now();
-    await Order.create([{id:orderId,user,confirmation:id,snapshot:{...v,address:p.address,delivery:{lat:p.lat??cityCentre(p.city)[0],lng:p.lng??cityCentre(p.city)[1],city:p.city,confirmed:p.lat!==null},locationExpiresAt:p.locationExpiresAt,created},status:'PLACED',timeline:[{status:'PLACED',at:created}]}],{session:s});
+    await Order.create([{id:orderId,user,confirmation:id,snapshot:{...v,address:p.address,delivery:{lat:p.lat??cityCentre(deliveryCity(p)??p.city)[0],lng:p.lng??cityCentre(deliveryCity(p)??p.city)[1],city:deliveryCity(p)!,confirmed:p.lat!==null},locationExpiresAt:p.locationExpiresAt,googleTextTransient:p.locationSource==='google',created},status:'PLACED',timeline:[{status:'PLACED',at:created}]}],{session:s});
     await Cart.updateOne({user},{$set:{items:[],limits:empty()},$inc:{version:1}},{session:s});
     return {orderId,status:'PLACED',total:v.total};
   });
@@ -245,20 +251,20 @@ export async function reorder(user:string,id:string){
 async function roadContext(user:string,extra:string[]=[]){
  if(!config.GOOGLE_MAPS_SERVER_API_KEY)return undefined;
  const u=await User.findById(user).lean();if(!u||u.eval)return undefined;
- const p=currentProfile(u.profile);if(p.lat===null||p.lng===null)return undefined;
+ const p=currentProfile(u.profile);if(!deliveryCity(p)||p.lat===null||p.lng===null)return undefined;
  const cart=await readCart(user);
  const ds=await DishModel.find({id:{$in:[...cart.items.map(i=>i.dishId),...extra]}}).lean();
- const rs=await RestaurantModel.find({id:{$in:ds.map(d=>d.restaurant_id)}}).lean();
+ const rs=await RestaurantModel.find({id:{$in:ds.map(d=>d.restaurant_id)},city:deliveryCity(p)}).lean();
  const routes=new Map<string,Route>();
  await Promise.all(rs.map(async r=>routes.set(r.id,await routeBetween({lat:r.lat,lng:r.lng},{lat:p.lat!,lng:p.lng!}))));
  return {lat:p.lat,lng:p.lng,routes};
 }
-export async function discovery(user:string){
- const result=await search(user,{limit:3000},'browse');
+export async function discovery(user:string,city?:string){
+ const result=await search(user,{limit:3000,city},'browse');
  const items=result.items;
  const orderIds=(await Order.find({user}).sort({createdAt:-1}).limit(10).lean()).flatMap(o=>o.snapshot.items.map((i:any)=>i.dishId));
  const top=(list:typeof items)=>list.slice(0,6);
- return {categories:[...new Set(items.map(i=>i.category))].map(name=>({name,count:items.filter(i=>i.category===name).length,dish:items.find(i=>i.category===name)!.dish})),
+ return {deliveryAvailable:result.deliveryAvailable,serviceCity:result.serviceCity,supportedCities:cities,categories:[...new Set(items.map(i=>i.category))].map(name=>({name,count:items.filter(i=>i.category===name).length,dish:items.find(i=>i.category===name)!.dish})),
  sections:[{name:'Recommended for you',items:top(items)},{name:'Quick delivery',items:top([...items].sort((a,b)=>a.eta-b.eta))},{name:'Budget-friendly meals',items:top([...items].sort((a,b)=>a.dish.price-b.dish.price))},{name:'Top-rated compatible dishes',items:top(items)},{name:'Nearby restaurants',items:top([...new Map([...items].sort((a,b)=>(a.distanceKm??0)-(b.distanceKm??0)).map(i=>[i.restaurant.id,i])).values()])},{name:'Order again',items:top(items.filter(i=>orderIds.includes(i.dish.id)))}].filter(s=>s.items.length),
  profileLocation:{city:(await profileOf(user)).city,confirmed:(await profileOf(user)).lat!==null}};
 }

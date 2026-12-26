@@ -32,13 +32,13 @@ export function createApp() {
   app.use(express.json({limit:'128kb'}));
   const limiter=(limit:number)=>rateLimit({windowMs:60000,limit,standardHeaders:'draft-7',legacyHeaders:false});
   const sensitive=limiter(30),mapsLimit=limiter(30),imageLimit=limiter(90);
-  app.get('/api/health',(_r,res)=>res.json({ok:true,database:mongoose.connection.readyState===1?'connected':'disconnected',llm:providerConfiguration()}));
+  app.get('/api/health',(_r,res)=>res.json({ok:true,commit:process.env.RENDER_GIT_COMMIT??null,database:mongoose.connection.readyState===1?'connected':'disconnected',llm:providerConfiguration()}));
   app.post('/api/auth/signup',sensitive,async(r,res)=>res.status(201).json(await signup(r.body)));
   app.post('/api/auth/login',sensitive,async(r,res)=>res.json(await login(r.body)));
   app.post('/api/eval/token',limiter(120),async(r,res)=>res.json(await evalToken(r.body)));
   app.use('/api',auth);
   app.get('/api/integrations',(_r,res)=>res.json({mapsServerConfigured:!!config.GOOGLE_MAPS_SERVER_API_KEY,imageProvider:config.IMAGE_PROVIDER,mealDbProductionEnabled:config.MEALDB_PRODUCTION_AUTHORIZED&&config.MEALDB_API_KEY!=='1'}));
-  app.get('/api/discovery',async(r,res)=>res.json(await commerce.discovery(user(r))));
+  app.get('/api/discovery',async(r,res)=>res.json(await commerce.discovery(user(r),z.string().optional().parse(r.query.city))));
   app.post('/api/images',imageLimit,async(r,res)=>res.json(await photos(z.array(id).max(8).parse(r.body.dishIds))));
   app.post('/api/location/search',mapsLimit,async(r,res)=>res.json(await locations.geocode({query:z.string().trim().min(3).max(250).parse(r.body.query)})));
   app.post('/api/location/reverse',mapsLimit,async(r,res)=>res.json(await locations.geocode(z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180)}).parse(r.body))));
@@ -53,7 +53,7 @@ export function createApp() {
     if(!o.snapshot.delivery||!o.snapshot.delivery.confirmed)return res.json({available:false,notice:'A confirmed map pin was not recorded for this order.'});
     res.json(await locations.routeFor(user(r),o.snapshot.items[0].restaurantId,o.snapshot.delivery));
   });
-  app.get('/api/profile',async(r,res)=>res.json(await commerce.profileOf(user(r))));
+  app.get('/api/profile',async(r,res)=>res.json(await locations.locationProfile(user(r))));
   app.put('/api/profile',async(r,res)=>res.json(await updateProfile(user(r),r.body)));
   app.post('/api/search',async(r,res)=>res.json(await commerce.search(user(r),qSchema.parse(r.body),'browse')));
   app.get('/api/menu/:id',async(r,res)=>res.json(await commerce.menu(user(r),id.parse(r.params.id),{},'browse')));

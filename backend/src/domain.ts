@@ -6,7 +6,8 @@ export const cities = ['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'
 export const citySchema = z.enum(cities);
 export const profileSchema = z.object({
   name:z.string().trim().min(1).max(100), email:z.string().email().max(254),
-  address:z.string().trim().max(500).default(''), city:citySchema,
+  address:z.string().trim().max(500).default(''), city:z.string().trim().min(1).max(150),
+  apartment:z.string().max(100).optional(),landmark:z.string().max(100).optional(),streetAddress:z.string().max(500).optional(),locationNotes:z.string().max(400).optional(),googleTextTransient:z.boolean().optional(),state:z.string().max(150).optional(),postalCode:z.string().max(12).optional(),countryCode:z.literal('IN').optional(),
   lat:z.number().min(-90).max(90).nullable().default(null),
   lng:z.number().min(-180).max(180).nullable().default(null),
   diet:z.enum(diets), allergens:z.array(z.string().min(1).max(40)).max(20).default([]),
@@ -34,6 +35,16 @@ export function compatible(d:Dish,p:Pick<Profile,'diet'|'allergens'>,l:Limits={a
     (l.maxSpice===undefined||d.spice_level<=l.maxSpice) && (l.minSpice===undefined||d.spice_level>=l.minSpice);
 }
 const centres:Record<string,[number,number]>={Bengaluru:[12.9716,77.5946],Mumbai:[19.076,72.8777],Delhi:[28.6139,77.209],Hyderabad:[17.385,78.4867],Chennai:[13.0827,80.2707],Pune:[18.5204,73.8567]};
+export function inIndiaBounds(lat:number,lng:number){return lat>=6&&lat<=37.7&&lng>=68&&lng<=98;}
+export function deliveryCity(p:Pick<Profile,'city'|'lat'|'lng'|'countryCode'>):string|null{
+  if(p.countryCode&&p.countryCode!=='IN')return null;
+  if(p.lat!==null&&p.lng!==null){
+    const nearest=Object.entries(centres).map(([city,c])=>({city,distance:distanceKm(p.lat!,p.lng!,...c)})).sort((a,b)=>a.distance-b.distance)[0];
+    return nearest.distance<=65?nearest.city:null;
+  }
+  const name=p.city.trim().toLowerCase();
+  return Object.entries({Bengaluru:['bengaluru','bangalore'],Mumbai:['mumbai','bombay'],Delhi:['delhi','new delhi'],Hyderabad:['hyderabad'],Chennai:['chennai','madras'],Pune:['pune']}).find(([,names])=>names.includes(name))?.[0]??null;
+}
 export function distanceKm(a:number,b:number,c:number,d:number) {
   const rad=(x:number)=>x*Math.PI/180;
   const h=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;
@@ -68,6 +79,14 @@ export function toolData(result:Record<string,unknown>):Record<string,any>{
 }
 
 export function currentProfile(p:Profile):Profile {
-  if(p.locationExpiresAt&&Date.parse(p.locationExpiresAt)<=Date.now())return {...p,lat:null,lng:null,address:'',placeId:undefined};
+  if(p.locationExpiresAt&&Date.parse(p.locationExpiresAt)<=Date.now())return {...p,lat:null,lng:null,address:'',city:'Location expired',state:'',postalCode:'',placeId:undefined};
   return p;
+}
+
+export function storedLocation(p:Profile,previous?:Profile):Profile{
+ if(p.locationSource!=='google')return {...p,locationExpiresAt:undefined,googleTextTransient:undefined};
+ const same=previous?.placeId===p.placeId&&previous?.lat===p.lat&&previous?.lng===p.lng;
+ const expiry=Math.min(Date.now()+29*86400000,same&&previous?.locationExpiresAt?Date.parse(previous.locationExpiresAt):Infinity);
+ const notes=[p.apartment,p.landmark].filter(Boolean).join(', ')||p.locationNotes||'';
+ return {...p,city:'India',state:'',postalCode:'',streetAddress:'',address:notes||'Confirmed map pin',locationNotes:notes,googleTextTransient:true,locationExpiresAt:new Date(expiry).toISOString()};
 }

@@ -1,9 +1,15 @@
 import {describe,it,expect} from 'vitest';
 import {foodKey,foodCategory,imageRelevant,permittedLicense,plainMetadata} from '../src/food.js';
 
-import {currentProfile} from '../src/domain.js';
+import {currentProfile,deliveryCity,inIndiaBounds} from '../src/domain.js';
 import verifiedPhotos from '../src/photo-catalogue.json' with {type:'json'};
 describe('food metadata and location fallback',()=>{
+ it('accepts Indian locations while deriving only official delivery service areas',()=>{
+  const locations=[['Visakhapatnam',17.6868,83.2185,null],['Vijayawada',16.5062,80.648,null],['Hyderabad',17.385,78.4867,'Hyderabad'],['Bengaluru',12.9716,77.5946,'Bengaluru'],['New Delhi',28.6139,77.209,'Delhi'],['Tenali',16.242,80.64,null]] as const;
+  for(const [city,lat,lng,service] of locations){expect(inIndiaBounds(lat,lng)).toBe(true);expect(deliveryCity({city,lat,lng,countryCode:'IN'})).toBe(service);}
+  expect(deliveryCity({city:'Hyderabad',lat:17.6868,lng:83.2185})).toBeNull();
+  expect(deliveryCity({city:'Bengaluru',lat:null,lng:null})).toBe('Bengaluru');
+ });
  it('normalizes portion variants while retaining dietary identity',()=>{
   expect(foodKey('Paneer (Large) Special','veg')).toBe(foodKey('Paneer','veg'));
   expect(foodKey('Biryani','veg')).not.toBe(foodKey('Biryani','nonveg'));
