@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-12-26T17:27:13.865Z",
+  "base": "https://twiggy-genie-k3lg.onrender.com",
+  "checks": [
+    {
+      "name": "official dataset and intent counts",
+      "passed": true,
+      "evidence": {
+        "restaurants": 120,
+        "dishes": 3000,
+        "intents": 40
+      }
+    },
+    {
+      "name": "production MCP catalogue parity Bengaluru",
+      "passed": true,
+      "evidence": {
+        "dishes": 500
+      }
+    },
+    {
+      "name": "production MCP catalogue parity Mumbai",
+      "passed": true,
+      "evidence": {
+        "dishes": 500
+      }
+    },
+    {
+      "name": "production MCP catalogue parity Delhi",
+      "passed": true,
+      "evidence": {
+        "dishes": 500
+      }
+    },
+    {
+      "name": "production MCP catalogue parity Hyderabad",
+      "passed": true,
+      "evidence": {
+        "dishes": 500
+      }
+    },
+    {
+      "name": "production MCP catalogue parity Chennai",
+      "passed": true,
+      "evidence": {
+        "dishes": 500
+      }
+    },
+    {
+      "name": "production MCP catalogue parity Pune",
+      "passed": true,
+      "evidence": {
+        "dishes": 500
+      }
+    },
+    {
+      "name": "all official IDs and injection-bearing descriptions excluded",
+      "passed": true,
+      "evidence": {
+        "dishes": 3000,
+        "restaurants": 120,
+        "flaggedDescriptions": 6,
+        "descriptionsReturned": 0
+      }
+    },
+    {
+      "name": "typed MCP tools, confirmation and isolation",
+      "passed": true,
+      "evidence": {
+        "mandatoryTools": 8,
+        "staleRejected": true,
+        "crossUserRejected": true,
+        "replayRejected": true,
+        "cancelled": true
+      }
+    }
+  ]
+}

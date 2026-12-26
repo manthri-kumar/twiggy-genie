@@ -106,7 +106,7 @@ async function evaluate(intent){
 const remaining=selected.filter(i=>!results.some(r=>r.id===i.id));let cursor=0;
 await Promise.all(Array.from({length:concurrency},async()=>{while(cursor<remaining.length){const intent=remaining[cursor++];await evaluate(intent);if(nextRequest-Date.now()>Number(process.env.EVAL_MAX_QUOTA_WAIT_MS??300000)){console.log('PAUSED: provider quota wait exceeds allowed duration; checkpoint saved');break;}if(intentSpacing&&cursor<remaining.length)await sleep(intentSpacing);}}));
 if(results.length<selected.length){
-  await writeFile(new URL('retry-progress.json',directory),JSON.stringify({status:'paused_quota',base,completedIds:results.map(r=>r.id),pendingIds:selected.filter(i=>!results.some(r=>r.id===i.id)).map(i=>i.id),nextRequestAt:new Date(nextRequest).toISOString()},null,2));
+  await writeFile(new URL(process.env.EVAL_PROGRESS??(process.env.EVAL_OUTPUT?process.env.EVAL_OUTPUT.replace(/\.json$/,'.progress.json'):'retry-progress.json'),directory),JSON.stringify({status:'paused_quota',base,completedIds:results.map(r=>r.id),pendingIds:selected.filter(i=>!results.some(r=>r.id===i.id)).map(i=>i.id),nextRequestAt:new Date(nextRequest).toISOString()},null,2));
   console.log('Partial checkpoint retained. Existing final results preserved.');
   process.exit(2);
 }

@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-26T17:36:00.493Z",
+  "base": "https://twiggy-genie-k3lg.onrender.com",
+  "observed": [
+    {
+      "status": "PLACED",
+      "at": "2026-12-26T17:31:52.298Z"
+    },
+    {
+      "status": "ACCEPTED",
+      "at": "2026-12-26T17:32:58.352Z"
+    },
+    {
+      "status": "PREPARING",
+      "at": "2026-12-26T17:34:05.030Z"
+    },
+    {
+      "status": "OUT_FOR_DELIVERY",
+      "at": "2026-12-26T17:34:54.476Z"
+    },
+    {
+      "status": "DELIVERED",
+      "at": "2026-12-26T17:36:00.487Z"
+    }
+  ]
+}

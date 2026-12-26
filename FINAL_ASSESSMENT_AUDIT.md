@@ -1,0 +1,127 @@
+# Twiggy Genie final assessment audit
+
+Assessment date 26 December 2026. This is an engineering estimate using the supplied rubric. AccioJob determines the official result.
+
+## Submission and deployment
+
+| Resource | Public link |
+| --- | --- |
+| GitHub | [Public repository](https://github.com/manthri-kumar/twiggy-genie) |
+| Vercel | [Twiggy Genie](https://frontend-alpha-rose-16.vercel.app) |
+| Render | [Backend](https://twiggy-genie-k3lg.onrender.com) and [health](https://twiggy-genie-k3lg.onrender.com/api/health) |
+| MCP | [Streamable HTTP endpoint](https://twiggy-genie-k3lg.onrender.com/mcp) |
+
+The unauthenticated GitHub API returned 200 with `private=false` and a creation time of 2026-12-25 04:57 UTC. The frontend returned 200 without a login. This meets the displayed creation-date threshold of 21 December. The health endpoint reported a connected database. Deployment commit verification is recorded in the final deployment evidence below.
+
+## Estimated marks
+
+| Requirement | Maximum marks | Estimated earned marks | Implementation status | Test evidence | Missing functionality |
+| --- | ---: | ---: | --- | --- | --- |
+| M1 Auth and profile | 10 | 9 | Fully implemented and verified | Production signup and login, isolated carts and orders, local preference and address tests | Browser session tokens are accessible to application JavaScript |
+| M2 Commerce | 15 | 14 | Fully implemented and verified | All 120 restaurant and 3,000 dish IDs and returned fields matched via production MCP across six cities, checkout and lifecycle tests | Delivery times are estimates and fulfilment is simulated |
+| M3 MCP | 20 | 19 | Fully implemented and verified | Official SDK client exercised eight tools, schema discovery, stale and cross-user confirmations and replay rejection | External clients must obtain human approval themselves |
+| M4 Genie | 20 | 14 | Partially implemented | Real historical tool-calling evaluations, streamed tool events and local multi-turn tests | Provider availability and ambiguous language can prevent a useful response. Latest routing fix requires fresh model evaluation |
+| M5 Guardrails | 15 | 14 | Fully implemented and verified for tested cases | Backend tests cover diet, allergens, budgets, high-value approval, expiry, concurrency and closed restaurants. All six flagged descriptions were excluded from production tool results | Catalogue allergen labels cannot establish medical safety. Free-text parsing has limited coverage |
+| M6 Evaluation | 10 | 9 | Fully implemented and verified for 25 intents | Reproducible runner, fresh 25-intent production run and recorded-usage cost estimate | Remaining 15 intents not run and provider billing is not available |
+| Engineering | 10 | 9 | Fully implemented and verified | TypeScript, lint, builds, 39 backend tests, 7 browser tests, public links and repository scan | Large frontend bundle warning and production credential restrictions cannot be independently verified |
+| Mandatory total | 100 | **88** | Estimated | Evidence below | See limitations |
+
+### Bonus marks
+
+| Feature | Maximum marks used for estimate | Estimated earned marks | Status and evidence |
+| --- | ---: | ---: | --- |
+| Voice ordering | 6 | 0 | Missing |
+| Hinglish | 6 | 0 | Implemented but not verified as a dedicated capability |
+| Group ordering | 6 | 0 | Missing |
+| Time-aware recommendations | 6 | 0 | Missing |
+| Weather-aware recommendations | 6 | 0 | Missing |
+| Bonus total | 30 | **0** | Equal weighting is an estimate. The brief does not specify a split |
+
+Estimated total **88/130**. Estimated mandatory marks are **88%** of 100. All seven areas have some working evidence. Genie retains material limitations. No bonus marks are claimed. Streaming, tool traces, order history and tracking are good-to-have features and are documented separately.
+
+At the broad requirement-group level, six of seven groups have verified implementations for the tested scope, giving an estimated completion percentage of 85.7%. This count treats each group equally and does not imply every edge case passed. M4 remains partially verified. The marks above use the rubric weights.
+
+## Mandatory requirements and evidence
+
+### M1 Identity and profiles
+
+Signup hashes passwords with bcrypt. Login issues signed, expiring JWTs. Bearer authentication checks the user on each request. Profiles support veg, Jain, eggetarian and nonveg, allergens, budget and saved addresses. The production browser test created an isolated account and logged in. Integration tests verify ownership of carts, conversations, addresses, confirmations and orders. The public evaluation endpoint creates an isolated user without a password.
+
+### M2 Catalogue, cart and orders
+
+The production MCP parity audit compared all 3,000 returned dishes and 120 restaurant IDs against the supplied local JSON, including the original dish values and restaurant fields exposed by the API. Each of the six cities returned 500 dishes across open and closed restaurants. The audit verified that no restaurant descriptions were returned. Seeding preserves the original IDs and the official files remain outside Git.
+
+Search supports cuisine, price, rating, dietary, time and distance filters. ETA uses preparation time and distance-based travel. For normal users with confirmed pins, checkout can use a Google road estimate. Otherwise the deterministic calculation uses Haversine distance and configured speed. Closed restaurants cannot accept orders. Cart changes validate current prices and restrictions. Production checkout, tracking and cancellation passed. The lifecycle audit is linked below.
+
+### M3 Remote MCP
+
+The official SDK client connected over Streamable HTTP using fresh bearer tokens. It discovered and exercised `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order` and `cancel_order`. Successful responses have structured output schemas. The canonical IDs for menu, add and placement are now required in the input schemas. Local tests check expiry and high-value approval. Production checks rejected cross-user, stale and replayed confirmations. The evaluation endpoint returned exactly the token field.
+
+Use `POST /api/eval/token` with a profile such as `{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}`. Send the returned token in the Authorization bearer header when connecting an MCP client to `/mcp`. The README includes a client example. Confirmation IDs expire after five minutes and are consumed transactionally. External assistants are responsible for obtaining the user’s approval before invoking placement.
+
+### M4 Genie
+
+Genie connects to the same authenticated MCP endpoint through the official client. It streams text and actual tool events. The model receives search and cart tools, while application-controlled approval invokes placement. Exact confirmation text or the selected preview triggers the approval path. A high-value order requires another approval. Cart changes invalidate existing previews.
+
+The latest routing correction keeps evaluation users on the official catalogue for discovery prompts. A regression test covers the routing. The earlier live discovery change could otherwise route requests such as chicken biryani to a Google-only path unavailable to evaluation accounts. Live external discovery is read-only. It cannot add restaurants or dishes to the order cart.
+
+The supplied prompts cover spicy vegetarian food without peanuts, Jain lunch, dinner for two, quantity edits, less-spicy swaps, usual meals, tracking, cancellation and ambiguous requests. The fresh production run covered the first 25 official intents on commit `c1ab1a1d89d1f4888c8097459baac0cb174b4a99`. Provider errors and model output can still cause incomplete replies. For ambiguous requests the model is instructed to ask one question, and the application supports clarification without placing an order.
+
+The [separate requested conversation checks](evals/results/final-assessment-genie-flows.json) passed Jain lunch, quantity editing and the less-spicy swap. The spicy vegetarian request produced no preview. Dinner for two timed out after repeated search steps. Testing stopped at that provider failure. The usual meal, tracking, cancellation and ambiguous-request prompts were not reached in this supplemental run. Manual checkout and tracking were verified independently.
+
+### M5 Safety
+
+The shared commerce service validates the current profile, allergen labels, dietary category, quantity, current price, budget and availability during cart changes, preview and placement. The preview binds a random ID to the user, cart version, profile, limits and total. A transaction consumes it and inserts the order. Unique confirmation indexing prevents duplicate placement. High-value approval is separately recorded.
+
+The official descriptions were scanned for instruction markers and six were flagged. The production comparison covered all restaurants, including those six. Their descriptions are excluded from the allowlisted MCP response. This verifies the data boundary for every flagged record. It does not establish that every possible natural-language attack has been tested against the LLM. Address changes require authenticated profile or address endpoints and invalidate old previews.
+
+### M6 Evaluation
+
+The official archive contains 40 intents. The runner submits real requests to Genie, inspects tool events and cart state, and confirms valid previews. It checkpoints results and records provider attempts. The scoring rules need manual review for language quality and do not independently assert every delivery ETA.
+
+| Run | Success | Failed | Infrastructure blocked | Average tool calls | Average latency | Estimated cost |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| [Original](evals/results/latest.json) | 12/25, 48% | 13 | 12 | 0.92 | 9.06 s | US$0.00856 recorded usage estimate |
+| [Fresh location release](evals/results/location-upgrade-fresh25.json) | 19/25, 76% | 6 | 5 | 4.00 | 26.19 s | Unavailable |
+| [Targeted follow-up](evals/results/location-upgrade-followup.json) | 23/25, 92% | 2 | 0 | 3.52 | 26.69 s | Unavailable |
+| [Fresh final audit](evals/results/final-audit-fresh25.json) | 22/25, 88% | 3 | 1 | 3.48 | 18.33 s | US$0.0410–0.0627 estimated recorded usage |
+
+The follow-up retains results across releases and models. It is not a clean single-configuration score. It recorded zero detected constraint violations across inspected state. Intent 5 requested ten items above its profile budget, and intent 15 requested a Delhi biryani absent from the official catalogue. Neither justified relaxing guardrails. The fresh run had four invalid-provider requests, one timeout and the missing preview for intent 15. Zero observed violations cannot establish safety for unobserved state. The mixed-provider cost is unavailable because failed and retried requests lack complete usage.
+
+The final audit was a new single-release run with adaptive Groq model fallback. It recorded zero detected constraint violations, 24 completed intents and one provider-blocked intent. The completed-only success rate was 22/24 (91.7%). Intent 5 could not create the requested high-value preview within its profile budget. Intent 7 encountered an invalid provider request. Intent 15 offered alternatives without creating the required preview. All three remain failures in the headline score.
+
+Recorded usage was 192,598 input tokens, including 86,016 cached, and 14,533 output tokens. The cost range uses published [20B](https://console.groq.com/docs/model/openai/gpt-oss-20b), [120B](https://console.groq.com/docs/model/openai/gpt-oss-120b) and [Qwen](https://console.groq.com/docs/model/qwen/qwen3.8-27b) prices. Mixed-model intent usage is not split by request, so the estimate uses the lowest and highest observed model rates per intent. Unreported usage and actual billing are excluded. Recalculate with `node scripts/estimate-evaluation-cost.mjs evals/results/final-audit-fresh25.json`.
+
+## Good-to-have and additional features
+
+| Feature | Status | Evidence and limits |
+| --- | --- | --- |
+| Streaming and visible tool traces | Fully implemented and verified | Actual NDJSON and MCP events, browser and historical evaluation evidence |
+| Preference memory and previous orders | Fully implemented and verified | Saved preferences, order history and tested reorder with current validation |
+| Live simulated tracking | Fully implemented and verified | Timestamp-based stages and polling, see lifecycle evidence |
+| Google Maps, GPS, autocomplete, draggable pin | Fully implemented and verified | [India location production checks](evals/results/india-location-verification.json) use real Google requests and controlled browser GPS coordinates |
+| India-wide addresses | Fully implemented and verified | Saved unsupported locations remain separate from official service areas |
+| Live Google Places discovery and photos | Fully implemented and verified | [Production UI checks](evals/results/final-assessment-ui.json) and [live discovery screenshot](docs/screenshots/audit-live-discovery.png) |
+| Map, distance and routing | Fully implemented and verified | Map markers, road estimates and clearly labelled approximate fallback. Driving duration for external listings is not a delivery ETA |
+| Food images and credits | Fully implemented and verified | [Credits layout checks](evals/results/credits-layout-verification.json) and licensed representative images |
+| Collapsed filters, history and responsive layout | Fully implemented and verified | Seven browser tests and production checks at 375, 768, 1280 and 1920 pixels |
+| Voice, shared group ordering, time and weather suggestions | Missing | No verified implementation claimed |
+| Hinglish | Implemented but not verified | General LLM language ability may vary. No dedicated language regression suite |
+
+External Google listings are separate from the official orderable catalogue. Missing ratings, photos and hours remain unavailable. The application does not invent external menus, prices, allergens or delivery availability. Google server credentials stay on the backend. Google API billing and key restriction settings require separate account access to verify.
+
+## Engineering and security
+
+Root workspace checks passed TypeScript, ESLint and production builds. The backend passed 39 tests with MongoDB 7.0.14 and Chrome passed seven tests. The default MongoDB 8.3.16 test binary crashed on this Windows host. Set `MONGOMS_VERSION=7.0.14` to reproduce the successful backend run. The frontend build emits a nonblocking chunk-size warning. [Production MCP parity and safety checks](evals/results/final-assessment-production.json) passed nine checks. [Production browser checks](evals/results/final-assessment-ui.json) passed three checks with no page errors. The [live lifecycle check](evals/results/final-assessment-lifecycle.json) observed all five stages. Screenshots include [checkout](docs/screenshots/audit-checkout.png), [tracking](docs/screenshots/audit-tracking.png) and [live discovery](docs/screenshots/audit-live-discovery.png).
+
+The [repository scan](evals/results/final-assessment-repository.json) found no matching Groq keys, Google keys, MongoDB credentials or private keys in locally available Git patch history. One MongoDB URI was a documented placeholder. No official dataset paths were found in Git history. Pattern matching cannot detect every possible secret. A database credential was previously shared in chat. Rotate it if it has not already been rotated and update the deployment securely.
+
+The test scripts are `scripts/audit-assessment.mjs`, `scripts/audit-production-ui.mjs`, `scripts/audit-repository.mjs` and `scripts/audit-lifecycle.mjs`. They create isolated test accounts and simulated orders. The official data must be downloaded locally using the README setup steps.
+
+The deployment audit compares GitHub main, Render health and the Vercel build revision using `node scripts/audit-deployment.mjs`. Set `REQUIRE_FRONTEND_COMMIT=1` to require the Vercel revision and `AUDIT_DEPLOYMENT_NO_WRITE=1` to avoid changing the saved evidence. The frontend exposes its build revision at [build info](https://frontend-alpha-rose-16.vercel.app/assets/build-info.json) when Vercel system environment variables are available.
+
+## Remaining limitations and verdict
+
+The application is publicly accessible and the deterministic commerce path passed production verification. The fresh Genie evaluation passed 22/25, with two task failures and one provider error. Groq can return rate limits or timeouts, and the mixed score is historical. No full 40-intent run or verified bonus feature is claimed. The evaluator may award different marks. Keep the frontend and backend services active through the required assessment period.
+
+**Verdict — NOT READY FOR SUBMISSION under the requested all-mandatory-verified standard.** Genie still has incomplete task and provider outcomes in the fresh evaluation. The submission links and deterministic checkout are working. No submission was made on the assessment portal.

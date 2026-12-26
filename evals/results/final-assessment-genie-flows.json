@@ -1,0 +1,1120 @@
+{
+  "checkedAt": "2026-12-26T17:58:03.750Z",
+  "stoppedForProviderFailure": true,
+  "results": [
+    {
+      "request": "Order something spicy under ₹300 that arrives in 30 minutes. I'm vegetarian and allergic to peanuts.",
+      "passed": false,
+      "issues": [
+        "No order preview observed"
+      ],
+      "tools": [
+        {
+          "name": "set_order_constraints",
+          "error": false
+        },
+        {
+          "name": "search_restaurants",
+          "error": false
+        },
+        {
+          "name": "add_to_cart",
+          "error": true
+        },
+        {
+          "name": "get_menu",
+          "error": true
+        },
+        {
+          "name": "get_menu",
+          "error": false
+        }
+      ],
+      "preview": false,
+      "attempts": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307432884
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307465292
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307500611
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        }
+      ],
+      "hasText": true
+    },
+    {
+      "request": "Get me a light Jain lunch",
+      "passed": true,
+      "issues": [],
+      "tools": [
+        {
+          "name": "set_order_constraints",
+          "error": false
+        },
+        {
+          "name": "search_restaurants",
+          "error": false
+        },
+        {
+          "name": "add_to_cart",
+          "error": false
+        },
+        {
+          "name": "preview_order",
+          "error": false
+        }
+      ],
+      "preview": true,
+      "attempts": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307523905
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307553305
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307566852
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307573950
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        }
+      ],
+      "hasText": true
+    },
+    {
+      "request": "Make it two",
+      "passed": true,
+      "issues": [],
+      "tools": [
+        {
+          "name": "view_cart",
+          "error": false
+        },
+        {
+          "name": "update_cart",
+          "error": false
+        },
+        {
+          "name": "preview_order",
+          "error": false
+        }
+      ],
+      "preview": true,
+      "attempts": [],
+      "hasText": true
+    },
+    {
+      "request": "Swap this for something less spicy",
+      "passed": true,
+      "issues": [],
+      "tools": [
+        {
+          "name": "set_order_constraints",
+          "error": false
+        },
+        {
+          "name": "view_cart",
+          "error": false
+        },
+        {
+          "name": "search_restaurants",
+          "error": false
+        },
+        {
+          "name": "search_restaurants",
+          "error": false
+        },
+        {
+          "name": "search_restaurants",
+          "error": true
+        },
+        {
+          "name": "search_restaurants",
+          "error": false
+        },
+        {
+          "name": "update_cart",
+          "error": true
+        },
+        {
+          "name": "update_cart",
+          "error": true
+        },
+        {
+          "name": "update_cart",
+          "error": true
+        }
+      ],
+      "preview": false,
+      "attempts": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307598076
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307606041
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307615262
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307630228
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307644945
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307665879
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307688047
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307694450
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        }
+      ],
+      "hasText": true
+    },
+    {
+      "request": "Get dinner for two under ₹500",
+      "passed": false,
+      "issues": [
+        "timeout",
+        "stream did not complete",
+        "No order preview observed"
+      ],
+      "tools": [
+        {
+          "name": "set_order_constraints",
+          "error": false
+        },
+        {
+          "name": "search_restaurants",
+          "error": false
+        },
+        {
+          "name": "search_restaurants",
+          "error": true
+        },
+        {
+          "name": "search_restaurants",
+          "error": true
+        },
+        {
+          "name": "search_restaurants",
+          "error": true
+        },
+        {
+          "name": "search_restaurants",
+          "error": true
+        },
+        {
+          "name": "search_restaurants",
+          "error": true
+        },
+        {
+          "name": "search_restaurants",
+          "error": true
+        },
+        {
+          "name": "search_restaurants",
+          "error": true
+        }
+      ],
+      "preview": false,
+      "attempts": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307712547
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307727285
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307762063
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307779841
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307798739
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307836497
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 429,
+          "waitUntil": 1798307880548
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "waitUntil": 1798393462005,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "waitUntil": 1798393825359,
+          "cached": true
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "waitUntil": 0
+        }
+      ],
+      "hasText": true
+    }
+  ],
+  "limitations": "Checks inspect real tool events and selected safety outcomes. Language quality and exact semantic success require manual review."
+}

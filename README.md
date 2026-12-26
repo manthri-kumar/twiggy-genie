@@ -2,6 +2,21 @@
 
 A simulated food-ordering application with a React workspace, a MongoDB commerce API, authenticated Streamable HTTP MCP tools and an LLM-powered ordering assistant.
 
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+  UI[React and Vite] --> API[Express REST and Genie]
+  API --> MCP[Authenticated MCP]
+  MCP --> Commerce[Shared commerce rules]
+  API --> Commerce
+  Commerce --> DB[(MongoDB Atlas)]
+  API --> Groq[Groq tool-calling models]
+  API --> Places[Google Places and Routes]
+```
+
+The backend uses Node.js, TypeScript, Express, Mongoose, the MCP TypeScript SDK and the Vercel AI SDK. The frontend uses React, Vite and TypeScript. [Architecture and trade-offs](ARCHITECTURE.md) and the [final assessment audit](FINAL_ASSESSMENT_AUDIT.md) cover the trust boundaries and verification evidence.
+
 ## Submission links
 
 | Resource | Status |
@@ -14,11 +29,15 @@ A simulated food-ordering application with a React workspace, a MongoDB commerce
 The frontend and backend health checks were verified publicly. Genie depends on Groq availability and quota.
 
 <!-- CURRENT_EVALUATION_START -->
+The [fresh final production audit](evals/results/final-audit-fresh25.json) passed **22/25 (88%)** with zero detected constraint violations, 3.48 average tool calls and 18.33 seconds average latency. One intent was blocked by a provider error and two did not produce the requested preview. Recorded usage is estimated at US$0.0410–0.0627 using published Groq rates. This run used adaptive model fallback. See the [final assessment audit](FINAL_ASSESSMENT_AUDIT.md) for limitations and evidence.
+
 The mixed retry retains all 12 original passes and adds 11/13 successful live retries. The combined result is 23/25 (92.0%). This combines historical results and new model-fallback results. It is not a clean single-model or single-release regression score.
 
 Intent 2’s real preview and confirmation flow passed. [Measured results and limitations](docs/EVALUATION_IMPROVEMENTS.md) include provider attribution for every result. Production REST/MCP verification passed 9 checks, and [live browser evidence](evals/results/product-browser-verification.json) records the deployed UI checks.
 
 A fresh 25-intent location-release run completed **19/25 (76%)**, with six failures and zero detected constraint violations. It uses the adaptive three-model Groq configuration, separately from the historical mixed score above. [Raw results](evals/results/location-upgrade-fresh25.json) and [the report](docs/EVALUATION_IMPROVEMENTS.md) describe errors and measurement limits.
+
+The subsequent targeted retry produced **23/25 (92%)**, averaging 3.52 tool calls and 26.69 seconds. It retains earlier results and mixes releases and models. Intent 5 exceeded its profile budget and intent 15 lacked the requested catalogue dish. Cost was unavailable. See the [follow-up artifact](evals/results/location-upgrade-followup.json) for the measured results.
 <!-- CURRENT_EVALUATION_END -->
 
 ## Location and catalogue upgrade
@@ -71,6 +90,12 @@ npm.cmd run dev
 ```
 
 Open http://localhost:5173. The backend listens on http://localhost:4000. Seeding is idempotent and preserves the original IDs. The official data is excluded from Git because redistribution permission has not been established. The download script uses the assessment’s official URL.
+
+## Testing access and AI usage
+
+The public application supports creating a new account on the signup page. No shared password is published. For automated MCP testing, obtain an isolated bearer token from `/api/eval/token` using the example below. Keep tokens private.
+
+Genie uses Groq tool-calling models configured on the server. AI assistance was used to implement and review code, tests and documentation. Commerce validation, confirmation and order state are enforced by application code. Evaluation results come from actual provider and MCP calls, with failed and historical runs retained. The application does not collect payments or perform real deliveries.
 
 ## Environment
 

@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-12-26T17:30:27.674Z",
+  "origin": "https://frontend-alpha-rose-16.vercel.app",
+  "checks": [
+    {
+      "name": "public landing, signup and login",
+      "passed": true,
+      "evidence": {
+        "signup": true,
+        "login": true
+      }
+    },
+    {
+      "name": "catalogue to preview, placement, tracking and cancellation",
+      "passed": true,
+      "evidence": {
+        "preview": true,
+        "placed": true,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "live Places discovery and responsive layout",
+      "passed": true,
+      "evidence": {
+        "liveListings": true,
+        "photoLoaded": true,
+        "mapVisible": true,
+        "widths": [
+          375,
+          768,
+          1280,
+          1920
+        ]
+      }
+    }
+  ],
+  "pageErrors": []
+}

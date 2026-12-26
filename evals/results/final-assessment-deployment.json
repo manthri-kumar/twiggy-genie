@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-26T17:38:42.020Z",
+  "expectedCommit": "c1ab1a1d89d1f4888c8097459baac0cb174b4a99",
+  "githubMain": "c1ab1a1d89d1f4888c8097459baac0cb174b4a99",
+  "renderCommit": "c1ab1a1d89d1f4888c8097459baac0cb174b4a99",
+  "database": "connected",
+  "frontendStatus": 200,
+  "frontendAssets": {
+    "publicPath": "/assets/index-B5ywR-7B.js",
+    "localPath": "/assets/index-Bd-fde9l.js",
+    "publicSha256": "2c3d334238dc46ccbcc461c70daafcb57fe9a7a7719084efca104e53125bcb48",
+    "localSha256": "7f6d268c8d3a00c2dba5e9863f9a1e5c72e3570d051661bdac55ad38586da156",
+    "identical": false
+  },
+  "schemaCheck": {
+    "get_menu": true,
+    "add_to_cart": true,
+    "place_order": true
+  },
+  "checks": [],
+  "deployments": [],
+  "limitations": "An HTTP 200 alone does not identify the frontend commit. Asset hashes compare the public bundle with the local build. GitHub check and deployment metadata are reported when publicly available."
+}

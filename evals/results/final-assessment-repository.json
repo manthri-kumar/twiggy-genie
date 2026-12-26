@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-12-26T17:35:24.554Z",
+  "scope": "All locally available Git refs and patch history, pattern scan only",
+  "findings": {
+    "groqKey": 0,
+    "googleKey": 0,
+    "mongoCredentials": 0,
+    "privateKey": 0
+  },
+  "mongoMatches": [
+    {
+      "commit": "dc7349644e06ee4232d3f51dedadeb45faa24151",
+      "path": "backend/.env.example",
+      "example": true
+    }
+  ],
+  "officialDatasetPaths": 0,
+  "publicLinks": {
+    "githubStatus": 200,
+    "public": true,
+    "createdAt": "2026-12-25T04:57:00Z",
+    "defaultBranch": "main",
+    "frontendStatus": 200
+  },
+  "bundleScan": {
+    "scripts": 1,
+    "groqKeys": 0,
+    "mongoCredentials": 0,
+    "privateKeys": 0,
+    "publicGoogleKeyPatterns": 1
+  },
+  "limitations": "Pattern scans cannot detect every credential format or history outside fetched refs. Google browser-key restrictions require console access."
+}
