@@ -41,6 +41,8 @@ Intent 2’s real preview and confirmation flow passed. [Measured results and li
 
 A fresh 25-intent location-release run completed **19/25 (76%)**, with six failures and zero detected constraint violations. It uses the adaptive three-model Groq configuration, separately from the historical mixed score above. [Raw results](evals/results/location-upgrade-fresh25.json) and [the report](docs/EVALUATION_IMPROVEMENTS.md) describe errors and measurement limits.
 
+With Groq deliberately disabled, the provider-independent fallback completed **37/40 (92.5%)** official intents with zero detected constraint violations. The three misses are catalogue contradictions where the requested exact dish is unavailable in the profile city. Three unseen natural-language requests also produced real MCP previews. See [forced fallback results](evals/results/final-fallback40.json) and [unseen fallback results](evals/results/final-fallback-unseen.json).
+
 The subsequent targeted retry produced **23/25 (92%)**, averaging 3.52 tool calls and 26.69 seconds. It retains earlier results and mixes releases and models. Intent 5 exceeded its profile budget and intent 15 lacked the requested catalogue dish. Cost was unavailable. See the [follow-up artifact](evals/results/location-upgrade-followup.json) for the measured results.
 <!-- CURRENT_EVALUATION_END -->
 

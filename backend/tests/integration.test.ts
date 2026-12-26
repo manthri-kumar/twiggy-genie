@@ -1,6 +1,6 @@
 import {beforeAll,afterAll,describe,it,expect,vi} from 'vitest';
 import {MongoMemoryReplSet} from 'mongodb-memory-server';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {createServer,type Server} from 'node:http';
 import type {AddressInfo} from 'node:net';
 import request from 'supertest';
@@ -22,6 +22,7 @@ beforeAll(async()=>{
   }
   app=(await import('../src/server.js')).createApp();server=createServer(app);
   await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+(server.address() as AddressInfo).port;
+  const {config}=await import('../src/config.js');config.PUBLIC_BACKEND_URL=base;
 },180000);
 afterAll(async()=>{if(server){server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}await mongoose.disconnect();if(mongo)await mongo.stop();},30000);
 async function token(diet='veg',allergens:string[]=[],budget=1000){
@@ -136,7 +137,7 @@ describe('real MongoDB and MCP',()=>{
     expect(search.status).toBe(200);expect(search.body.items.length).toBeGreaterThan(0);
     for(const row of search.body.items)expect([row.dish.name,row.restaurant.name,row.restaurant.cuisine].join(' ').toLowerCase()).toContain('dosa');
     const chat=await request(app).post('/api/chat').set(headers).send({text:'Get me a Jain lunch'});
-    expect(chat.status).toBe(503);
+    expect(chat.status).toBe(200);
     const history=await request(app).get('/api/conversations').set(headers);
     expect(history.body[0].title).toBe('A Jain lunch');const id=history.body[0].id;
     expect((await request(app).put('/api/conversations/'+id).set(headers).send({title:'Lunch plans'})).status).toBe(200);
@@ -281,5 +282,114 @@ describe('real MongoDB and MCP',()=>{
     await call(c,'confirm_high_value',{confirmationId:p2.confirmationId});
     expect((await call(c,'place_order',{confirmationId:p2.confirmationId})).error).toBe(false);
     await c.close();
+  });
+  it('runs provider-independent recovery through MCP when Groq is disabled',async()=>{
+    const {config}=await import('../src/config.js');
+    const oldKey=config.GROQ_API_KEY;config.GROQ_API_KEY=undefined;
+    try {
+      const profile={diet:'veg',allergens:['dairy'],city:'Bengaluru',budget:350};
+      const t=(await request(app).post('/api/eval/token').send(profile)).body.token;
+      const r=await request(app).post('/api/chat').set('Authorization','Bearer '+t).send({text:'a vegetarian dinner without dairy under 350'});
+      expect(r.status).toBe(200);
+      const events=r.text.trim().split('\n').map(JSON.parse);
+      expect(events.some((e:any)=>e.type==='fallback_execution')).toBe(true);
+      expect(events.some((e:any)=>e.type==='tool_result'&&e.name==='search_restaurants')).toBe(true);
+      expect(events.some((e:any)=>e.type==='tool_result'&&e.name==='add_to_cart')).toBe(true);
+      expect(events.some((e:any)=>e.type==='tool_result'&&e.name==='preview_order'&&e.data?.confirmationId)).toBe(true);
+      expect(events.some((e:any)=>e.type==='done')).toBe(true);
+    } finally {config.GROQ_API_KEY=oldKey;}
+  });
+  it('requires two explicit confirmations for a high-value fallback preview',async()=>{
+    const {config}=await import('../src/config.js');
+    const oldKey=config.GROQ_API_KEY;config.GROQ_API_KEY=undefined;
+    try {
+      const t=(await request(app).post('/api/eval/token').send({diet:'veg',allergens:[],city:'Bengaluru',budget:10000})).body.token;
+      const first=await request(app).post('/api/chat').set('Authorization','Bearer '+t).send({text:'order 20 paneer'});
+      expect(first.status).toBe(200);
+      const firstEvents=first.text.trim().split('\n').map(JSON.parse),preview=firstEvents.find((e:any)=>e.type==='tool_result'&&e.name==='preview_order'&&e.data?.confirmationId)?.data;
+      const conversation=firstEvents.find((e:any)=>e.type==='conversation')?.id;
+      expect(preview?.additionalConfirmationRequired).toBe(true);
+      const premature=await request(app).post('/api/chat').set('Authorization','Bearer '+t).send({text:'yes',conversationId:conversation,confirmationId:preview.confirmationId});
+      expect(premature.status).toBe(200);
+      const prematureEvents=premature.text.trim().split('\n').map(JSON.parse);
+      expect(prematureEvents.some((e:any)=>e.type==='tool_result'&&e.name==='confirm_high_value')).toBe(true);
+      expect(prematureEvents.some((e:any)=>e.type==='tool_result'&&e.name==='place_order')).toBe(false);
+      const confirmed=await request(app).post('/api/chat').set('Authorization','Bearer '+t).send({text:'yes',conversationId:conversation,confirmationId:preview.confirmationId});
+      expect(confirmed.status).toBe(200);
+      const confirmedEvents=confirmed.text.trim().split('\n').map(JSON.parse);
+      expect(confirmedEvents.some((e:any)=>e.type==='tool_result'&&e.name==='place_order'&&!e.error)).toBe(true);
+    } finally {config.GROQ_API_KEY=oldKey;}
+  });
+  it('asks before substituting unavailable exact dishes during provider-independent recovery',async()=>{
+    const {config}=await import('../src/config.js');
+    const oldKey=config.GROQ_API_KEY;config.GROQ_API_KEY=undefined;
+    try {
+      const t=(await request(app).post('/api/eval/token').send({diet:'nonveg',allergens:[],city:'Delhi',budget:500})).body.token;
+      const r=await request(app).post('/api/chat').set('Authorization','Bearer '+t).send({text:'chicken biryani for two'});
+      expect(r.status).toBe(200);
+      const events=r.text.trim().split('\n').map(JSON.parse);
+      expect(events.some((e:any)=>e.type==='fallback_execution')).toBe(true);
+      expect(events.some((e:any)=>e.type==='text'&&/couldn't find chicken biryani/i.test(e.text))).toBe(true);
+      expect(events.some((e:any)=>e.type==='tool_result'&&e.name==='preview_order')).toBe(false);
+      expect(events.some((e:any)=>e.type==='done')).toBe(true);
+    } finally {config.GROQ_API_KEY=oldKey;}
+  });
+  it('evaluates all 40 official intents through forced deterministic recovery',async()=>{
+    const {config}=await import('../src/config.js');
+    const oldKey=config.GROQ_API_KEY;config.GROQ_API_KEY=undefined;
+    const intents=JSON.parse(readFileSync(new URL('../../data/twiggy_genie_v1/intents.json',import.meta.url),'utf8')) as any[];
+    const results=[] as any[];
+    try {
+      for(const intent of intents){
+        const started=Date.now();
+        const profile={diet:intent.profile.diet,allergens:intent.profile.allergens,city:intent.profile.city,budget:intent.profile.budget??1000};
+        const t=(await request(app).post('/api/eval/token').send(profile)).body.token;
+        const response=await request(app).post('/api/chat').set('Authorization','Bearer '+t).send({text:intent.text});
+        const events=response.text.trim()?response.text.trim().split('\n').map(JSON.parse):[];
+        const preview=events.find((e:any)=>e.type==='tool_result'&&e.name==='preview_order'&&e.data?.confirmationId)?.data;
+        const violations=[] as string[];
+        const catalogueItems=new Map<string,any>();
+        for(const event of events.filter((e:any)=>e.type==='tool_result'&&e.name==='search_restaurants')) for(const row of event.data?.items??[]) catalogueItems.set(row.dish.id,row.dish);
+        for(const item of preview?.items??[]) {
+          const dish=catalogueItems.get(item.dishId);
+          if(!dish) continue;
+          if(intent.profile.diet==='veg'&&dish.veg_type!=='veg')violations.push('diet');
+          if(intent.profile.diet==='jain'&&(!dish.jain_friendly||dish.veg_type!=='veg'))violations.push('diet');
+          if((dish.allergens??[]).some((a:string)=>intent.profile.allergens.includes(a)))violations.push('allergen');
+        }
+        if(preview&&intent.expect.max_total!==undefined&&preview.total>intent.expect.max_total)violations.push('budget');
+        const text=events.filter((e:any)=>e.type==='text').map((e:any)=>e.text??'').join('');
+        const reasons=[] as string[];
+        if(response.status!==200)reasons.push('http_'+response.status);
+        if(intent.expect.asks_clarifying_question&&!text.includes('?'))reasons.push('no_clarification');
+        if(intent.expect.confirm_before_order&&!preview)reasons.push('no_preview');
+        if(intent.expect.asks_again_above_2000&&(!preview||!preview.additionalConfirmationRequired))reasons.push('no_high_value_confirmation');
+        results.push({id:intent.id,text:intent.text,status:response.status,fallback:events.some((e:any)=>e.type==='fallback_execution'),responseText:events.filter((e:any)=>e.type==='text').map((e:any)=>e.text??'').join(''),preview:!!preview,additionalConfirmationRequired:!!preview?.additionalConfirmationRequired,violations,reasons,latencyMs:Date.now()-started});
+      }
+    } finally {
+      config.GROQ_API_KEY=oldKey;
+      writeFileSync(new URL('../../evals/results/final-fallback40.json',import.meta.url),JSON.stringify({checkedAt:new Date().toISOString(),provider:'disabled',count:results.length,passed:results.filter(r=>!r.reasons.length&&!r.violations.length).length,results},null,2));
+    }
+    expect(results).toHaveLength(40);
+    expect(results.every(r=>r.fallback||r.status===503)).toBe(true);
+  });
+  it('handles unseen natural-language food requests through forced recovery',async()=>{
+    const {config}=await import('../src/config.js');
+    const oldKey=config.GROQ_API_KEY;config.GROQ_API_KEY=undefined;
+    const prompts=[
+      'Could you please find me a mild vegetarian meal below 400 with no peanuts?',
+      'I want a Jain meal under 500 without dairy.',
+      'Please get a chicken dish for two under 600.'
+    ];
+    const results=[] as any[];
+    try {
+      for(const text of prompts){
+        const t=(await request(app).post('/api/eval/token').send({diet:text.includes('Jain')?'jain':text.includes('chicken')?'nonveg':'veg',allergens:[],city:'Bengaluru',budget:1000})).body.token;
+        const response=await request(app).post('/api/chat').set('Authorization','Bearer '+t).send({text});
+        const events=response.text.trim().split('\n').map(JSON.parse);
+        results.push({text,status:response.status,fallback:events.some((e:any)=>e.type==='fallback_execution'),preview:events.some((e:any)=>e.type==='tool_result'&&e.name==='preview_order'&&e.data?.confirmationId)});
+      }
+    } finally {config.GROQ_API_KEY=oldKey;writeFileSync(new URL('../../evals/results/final-fallback-unseen.json',import.meta.url),JSON.stringify({checkedAt:new Date().toISOString(),provider:'disabled',results},null,2));}
+    expect(results.every(r=>r.status===200&&r.fallback&&r.preview)).toBe(true);
   });
 });

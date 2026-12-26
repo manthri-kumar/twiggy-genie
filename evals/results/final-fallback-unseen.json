@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-26T18:35:06.045Z",
+  "provider": "disabled",
+  "results": [
+    {
+      "text": "Could you please find me a mild vegetarian meal below 400 with no peanuts?",
+      "status": 200,
+      "fallback": true,
+      "preview": true
+    },
+    {
+      "text": "I want a Jain meal under 500 without dairy.",
+      "status": 200,
+      "fallback": true,
+      "preview": true
+    },
+    {
+      "text": "Please get a chicken dish for two under 600.",
+      "status": 200,
+      "fallback": true,
+      "preview": true
+    }
+  ]
+}

@@ -69,15 +69,19 @@ export function parseLimits(text:string):Partial<Limits> {
 }
 function requestedQuantity(text:string) {
   const words:Record<string,number>={one:1,two:2,three:3,four:4,five:5,ten:10};
-  const m=text.toLowerCase().match(/\b(?:order|get|add|buy)\s+(one|two|three|four|five|ten|\d{1,2})\b|\bfor\s+(one|two|three|four|five|ten|\d{1,2})\b/);
+  const m=text.toLowerCase().match(/\b(?:order|get|add|buy|need|want)\s+(one|two|three|four|five|ten|\d{1,2})\b|\bfor\s+(one|two|three|four|five|ten|\d{1,2})\b/);
   const value=m?.[1]??m?.[2];
   return value?Math.min(20,words[value]??Number(value)):1;
 }
 function requestedDishHint(text:string) {
   const specific=text.match(/\b(chicken|paneer|mutton|veg|vegetable|fish|prawn|egg|masala|idli|dosa|pizza|burger|noodle|rice|biryani|curry|roll)\s+(biryani|dosa|pizza|burger|curry|roll|rice|noodle)s?\b/i);
   if(specific) return `${specific[1]} ${specific[2]}`;
-  const single=text.match(/\b(chicken|paneer|mutton|vegetarian|fish|prawn|egg|dosa|pizza|burger|noodle|rice|biryani|curry|roll)\b/i);
+  const single=text.match(/\b(chicken|paneer|mutton|fish|prawn|egg|dosa|pizza|burger|noodle|rice|biryani|curry|roll)\b/i);
   return single?.[1];
+}
+function fallbackEligible(text:string) {
+  return !/^(?:show|find|suggest|recommend)\b/i.test(text) &&
+    (/\b(?:order|get|add|buy|have|dinner|lunch|meal|food|dessert|track|cancel)\b/i.test(text)||!!requestedDishHint(text)||/\bfor\s+(?:one|two|three|four|five|ten|\d{1,2})\b/i.test(text)||/^make it\b/i.test(text)||/^something\b/i.test(text));
 }
 export async function chat(req:Request,res:Response,user:string) {
   const input=chatSchema.parse(req.body);
@@ -87,7 +91,7 @@ export async function chat(req:Request,res:Response,user:string) {
   if(input.conversationId&&!conv) throw new Fault('NOT_FOUND','Conversation not found',404);
   if(!conv) conv=await Conversation.create({id:randomUUID(),user,title:conversationTitle(input.text),messages:[],pending:null});
   const id=conv.id as string;
-  if(!hasProvider() && !input.confirmationId){await Conversation.updateOne({id:conv.id,user},{$push:{messages:{role:'user',content:input.text}}});throw new Fault('PROVIDER_UNAVAILABLE','Genie is temporarily unavailable. You can continue in Discover.',503);}
+  if(!hasProvider()&&!input.confirmationId&&!fallbackEligible(input.text)){await Conversation.updateOne({id:conv.id,user},{$push:{messages:{role:'user',content:input.text}}});throw new Fault('PROVIDER_UNAVAILABLE','Genie is temporarily unavailable. You can continue in Discover.',503);}
   const client=await mcpClient(req.headers.authorization!.slice(7));
   const turnTraces:Record<string,unknown>[]=[];
   const controller=new AbortController();
@@ -110,7 +114,25 @@ export async function chat(req:Request,res:Response,user:string) {
   };
   const deterministicRecovery=async()=>{
     const text=input.text;
-    if(!/\b(?:order|get|add|buy|have|dinner|lunch|meal)\b/i.test(text)||/^(?:show|find|suggest|recommend)\b/i.test(text)) return false;
+    if(!fallbackEligible(text)) return false;
+    if(/^something\b/i.test(text)) {answer='What kind of meal would you like, and are there any dietary, allergen, budget or delivery-time limits?';send({type:'text',text:answer});return true;}
+    if(/\b(?:where is|track)\b.*\border\b/i.test(text)) {
+      const tracked=await call('track_order',{});
+      answer=tracked.error?.message??(tracked.status?`Your order is currently ${tracked.status}.`:'I could not find an order to track.');send({type:'text',text:answer});return true;
+    }
+    if(/^cancel\b/i.test(text)) {
+      const cancelled=await call('cancel_order',{});
+      answer=cancelled.error?.message??(cancelled.status==='CANCELLED'?'Your order has been cancelled.':'I could not cancel that order.');send({type:'text',text:answer});return true;
+    }
+    if(/^make it\b/i.test(text)) {
+      const cart=await call('view_cart',{});
+      if(!cart.items?.length) {answer='What would you like me to make two of? Your cart is empty.';send({type:'text',text:answer});return true;}
+      if(cart.items.length>1) {answer='Which cart item should I make two of?';send({type:'text',text:answer});return true;}
+      const changed=await call('update_cart',{operation:'set',dishId:cart.items[0].dishId,quantity:2});
+      if(changed.error) {answer=changed.error.message??'I could not update the cart.';send({type:'text',text:answer});return true;}
+      const updated=await call('preview_order',{});if(updated.confirmationId) pending={confirmationId:updated.confirmationId,high:updated.additionalConfirmationRequired,stage:0};
+      answer=updated.confirmationId?'Your updated order preview is ready. Please confirm it before I place the order.':(updated.error?.message??'Please review the updated cart.');send({type:'text',text:answer});return true;
+    }
     const limits=parseLimits(text),quantity=requestedQuantity(text),hint=requestedDishHint(text);
     const constraintArgs={...limits,allergens:limits.allergens??[]};
     if(Object.keys(constraintArgs).some(k=>k!=='allergens')||constraintArgs.allergens.length) await call('set_order_constraints',constraintArgs);
@@ -139,6 +161,16 @@ export async function chat(req:Request,res:Response,user:string) {
     return true;
   };
   try {
+    if(!hasProvider()&&!input.confirmationId) {
+      if(await deterministicRecovery()) {
+        await Conversation.updateOne({id,user},{$set:{pending,messages:[...(conv.messages??[]),{role:'user',content:input.text},{role:'assistant',content:answer,traces:turnTraces}].slice(-40)}});
+        send({type:'fallback_execution',provider:'deterministic_mcp'});
+        send({type:'done'});
+        res.end();
+        return;
+      }
+      throw new Fault('PROVIDER_UNAVAILABLE','Genie is temporarily unavailable. Your cart is saved.',503);
+    }
     const oldPending=conv.pending as {confirmationId:string;high:boolean;stage:number}|null;
     const affirmative=/^(yes|confirm|confirm order|place (?:the )?order|go ahead|yes confirm|yes, confirm|approve|confirm high value)[.! ]*$/i.test(input.text);
     const approval=(input.confirmationId && oldPending?.confirmationId===input.confirmationId) || (!input.confirmationId && affirmative && oldPending);
