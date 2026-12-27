@@ -39,7 +39,9 @@ try {
   await check('time and weather recommendations surface',async()=>{
     await page.getByRole('link',{name:'Discover',exact:true}).click();
     await expect(page.locator('.context-recommendations')).toBeVisible({timeout:30000});
-    return {contextualSection:true};
+    const contextText=await page.locator('.context-recommendations').innerText();
+    await expect(page.locator('.context-recommendations')).toContainText(/°C|Current weather unavailable/);
+    return {contextualSection:true,weatherDisplayed:/°C/.test(contextText)};
   });
 } finally {await browser.close();}
 if(checks.some(c=>!c.passed))process.exitCode=1;
