@@ -243,6 +243,8 @@ The script creates isolated verification users and a simulated order, then cance
 - [Dataset inspection](docs/DATASET.md)
 - [Verification notes](docs/VERIFICATION.md)
 - [Implementation checklist](IMPLEMENTATION_PLAN.md)
+- [AI usage log](AI_USAGE_LOG.md)
+- [Final submission checklist](FINAL_SUBMISSION_CHECKLIST.md)
 
 ## Functional product upgrade
 
