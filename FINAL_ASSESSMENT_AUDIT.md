@@ -20,9 +20,9 @@ The unauthenticated GitHub API returned 200 with `private=false` and a creation 
 | M1 Auth and profile | 10 | 9 | Fully implemented and verified | Production signup and login, isolated carts and orders, local preference and address tests | Browser session tokens are accessible to application JavaScript |
 | M2 Commerce | 15 | 14 | Fully implemented and verified | All 120 restaurant and 3,000 dish IDs and returned fields matched via production MCP across six cities, checkout and lifecycle tests | Delivery times are estimates and fulfilment is simulated |
 | M3 MCP | 20 | 19 | Fully implemented and verified | Official SDK client exercised eight tools, schema discovery, stale and cross-user confirmations and replay rejection | External clients must obtain human approval themselves |
-| M4 Genie | 20 | 14 | Partially implemented | Real historical tool-calling evaluations, streamed tool events and local multi-turn tests | Provider availability and ambiguous language can prevent a useful response. Latest routing fix requires fresh model evaluation |
+| M4 Genie | 20 | 14 | Partially implemented | Fresh normal hybrid evaluation: 32/40 overall, streamed tool events and zero detected constraint violations | Provider/model failures and some ambiguous or unavailable requests still prevent a useful preview |
 | M5 Guardrails | 15 | 14 | Fully implemented and verified for tested cases | Backend tests cover diet, allergens, budgets, high-value approval, expiry, concurrency and closed restaurants. All six flagged descriptions were excluded from production tool results | Catalogue allergen labels cannot establish medical safety. Free-text parsing has limited coverage |
-| M6 Evaluation | 10 | 9 | Fully implemented and verified for 25 intents | Reproducible runner, fresh 25-intent production run and recorded-usage cost estimate | Remaining 15 intents not run and provider billing is not available |
+| M6 Evaluation | 10 | 9 | Fully implemented and verified for 40 intents | Fresh normal hybrid 40-intent artifact with checkpointing, provider headers and measured latency | Eight task failures, one provider-blocked intent and provider billing unavailable |
 | Engineering | 10 | 9 | Fully implemented and verified | TypeScript, lint, builds, 39 backend tests, 7 browser tests, public links and repository scan | Large frontend bundle warning and production credential restrictions cannot be independently verified |
 | Mandatory total | 100 | **88** | Estimated | Evidence below | See limitations |
 
@@ -30,14 +30,16 @@ The unauthenticated GitHub API returned 200 with `private=false` and a creation 
 
 | Feature | Maximum marks used for estimate | Estimated earned marks | Status and evidence |
 | --- | ---: | ---: | --- |
-| Voice ordering | 6 | 0 | Missing |
-| Hinglish | 6 | 0 | Implemented but not verified as a dedicated capability |
-| Group ordering | 6 | 0 | Missing |
-| Time-aware recommendations | 6 | 0 | Missing |
-| Weather-aware recommendations | 6 | 0 | Missing |
-| Bonus total | 30 | **0** | Equal weighting is an estimate. The brief does not specify a split |
+| Voice ordering | 6 | 5 | Browser capture and production journey verified; native microphone hardware was not exercised |
+| Hinglish | 6 | 5 | Ten normal-provider conversations completed with Groq model fallback; no independent language-quality rubric is supplied |
+| Group ordering | 6 | 6 | Production invite/join/item/checkout plus security regression coverage |
+| Time-aware recommendations | 6 | 6 | Production endpoint and browser rendering verified |
+| Weather-aware recommendations | 6 | 2 | Six-city Open-Meteo parsing and browser fallback verified; Render’s server-side weather request remains intermittently unavailable |
+| Bonus total | 30 | **24** | Equal weighting is an estimate. The brief does not specify a split |
 
-Estimated total **88/130**. Estimated mandatory marks are **88%** of 100. All seven areas have some working evidence. Genie retains material limitations. No bonus marks are claimed. Streaming, tool traces, order history and tracking are good-to-have features and are documented separately.
+Estimated total **112/130**. Estimated mandatory marks are **88%** of 100 and verified bonus estimate is **24/30**. Streaming, tool traces, order history and tracking are good-to-have features and are documented separately.
+
+The remaining 12 mandatory marks are an engineering estimate, not hidden-test facts: M1 loses 1 for browser-accessible session tokens; M2 loses 1 because fulfilment is simulated; M3 loses 1 because external assistants must obtain approval themselves; M4 loses 6 for provider/model failures and incomplete preview behavior in the fresh run; M5 loses 1 because catalogue allergen labels are not medical guarantees and free-text coverage is bounded; M6 loses 1 for eight failed tasks, one blocked intent and unavailable billing; Engineering loses 1 for the large frontend bundle warning and independently unverifiable production credential restrictions. The remaining 6 bonus marks reflect voice hardware/browser variability, normal-provider Hinglish quality not having a separate rubric, and weather provider availability on Render. The original brief does not define a more granular bonus split.
 
 At the broad requirement-group level, six of seven groups have verified implementations for the tested scope, giving an estimated completion percentage of 85.7%. This count treats each group equally and does not imply every edge case passed. M4 remains partially verified. The marks above use the rubric weights.
 
@@ -93,6 +95,10 @@ The final audit was a new single-release run with adaptive Groq model fallback. 
 
 The forced provider-independent run exercised all 40 official intents with Groq disabled. It passed 37/40 with zero detected constraint violations. Intent 5 correctly returned alternatives instead of silently substituting Pune Paneer Biryani. Intents 15 and 29 correctly returned alternatives instead of inventing Delhi Chicken Biryani. This run used the authenticated MCP tools for constraints, search, cart and previews. It is a fallback verification result, not an LLM quality score. Three unseen natural-language requests passed through the same fallback path with real previews. Evidence is in [final-fallback40.json](evals/results/final-fallback40.json) and [final-fallback-unseen.json](evals/results/final-fallback-unseen.json).
 
+The latest clean normal-provider run is [normal-hybrid40.json](evals/results/normal-hybrid40.json). It executed all 40 official intents against production with the hybrid Groq configuration, 32/40 overall success (80%), 39 completed, one provider-blocked intent, zero detected constraint violations, average 3 tool calls and 125.87 seconds latency. It is separate from the forced fallback result. The run observed Groq reset headers and switched to configured fallback models when the primary model entered cooldown. Failed intents were not rewritten or removed.
+
+The normal-provider Hinglish artifact is [hinglish-normal10.json](evals/results/hinglish-normal10.json). All ten requests returned HTTP 200 without deterministic fallback; the hybrid provider used configured Groq models and the emergency Qwen model as rate limits changed. Responses included Hinglish text, but this is a capability check rather than a language-quality score because the rubric has no formal Hinglish metric.
+
 Follow-up code review found that intents 5 and 15 also request dishes absent from their official service city. Pune has no Paneer Biryani records and Delhi has no Chicken Biryani records in the supplied catalogue. The correct behavior is to explain the unavailable item and offer retrieved alternatives, while keeping ordering blocked until the user chooses one. Automatically substituting a different dish would weaken catalogue truth. The agent now retries malformed provider 400 responses across configured models and caps repeated catalogue searches at three per turn with a total tool-call bound. These changes preserve MCP execution and cart guardrails. Groq quota was rate-limited during the follow-up, so these fixes were not re-scored live before deployment.
 
 The latest deployed revision adds provider-independent deterministic recovery after an LLM failure. It extracts user constraints and quantity, calls `set_order_constraints`, searches the official catalogue through MCP, adds only a validated result, and creates a normal confirmation preview. If an exact dish is absent, it returns retrieved alternatives and asks before substitution. This recovery is generalized and does not inspect intent IDs or special-case evaluation text. It is observable as a `fallback_execution` event. Production deployment and MCP schema verification passed on commit `09564efd9e110dbdf782fc3af68bcbe7349d0961`.
@@ -139,6 +145,6 @@ Ten Hinglish requests were exercised through deterministic authenticated MCP rec
 
 Group security regression now covers outsider isolation, participant allergen enforcement, host-only checkout and duplicate checkout rejection. Results are included in the 47/47 backend suite.
 
-The application is publicly accessible and the deterministic commerce path passed production verification. The fresh Genie evaluation passed 22/25, with two task failures and one provider error. Groq can return rate limits or timeouts, and the mixed score is historical. Bonus features are now verified through focused production and regression tests, but Groq-backed Hinglish language quality and a fresh 40-intent run remain quota-blocked. The evaluator may award different marks. Keep the frontend and backend services active through the required assessment period.
+The application is publicly accessible and the latest normal hybrid evaluation passed 32/40 overall with zero detected constraint violations. Groq can return rate limits or timeouts; the run recorded those headers and model changes. Bonus features are verified through focused production and regression tests, with normal-provider Hinglish coverage recorded separately. The evaluator may award different marks. Keep the frontend and backend services active through the required assessment period.
 
-**Verdict — READY WITH DOCUMENTED LIMITATIONS.** Mandatory commerce, MCP, safety and deterministic fallback paths are verified. The fresh forced-fallback score is 37/40 with zero detected constraint violations. A fresh Groq-backed run after the latest deployment remains blocked by quota, and three official requests conflict with the city catalogue. No submission was made on the assessment portal.
+**Verdict — READY WITH DOCUMENTED LIMITATIONS.** Mandatory commerce, MCP, safety, deterministic fallback and fresh 40-intent hybrid evaluation are verified. The normal run scored 32/40 with zero detected constraint violations. Three official requests conflict with the city catalogue, and provider/model availability can still affect language quality. No submission was made on the assessment portal.

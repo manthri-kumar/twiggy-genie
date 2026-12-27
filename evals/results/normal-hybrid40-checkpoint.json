@@ -1,0 +1,4106 @@
+{
+  "base": "https://twiggy-genie-k3lg.onrender.com",
+  "count": 40,
+  "results": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 5,
+      "latencyMs": 176537,
+      "usage": [
+        {
+          "inputTokens": 11258,
+          "inputTokenDetails": {
+            "noCacheTokens": 3066,
+            "cacheReadTokens": 8192
+          },
+          "outputTokens": 868,
+          "outputTokenDetails": {
+            "textTokens": 244,
+            "reasoningTokens": 624
+          },
+          "totalTokens": 12126
+        }
+      ],
+      "responseText": "Here’s your order preview:\n\n| Item | Restaurant | Qty | Unit Price | Total |\n|------|------------|-----|------------|-------|\n| Mysore Masala Dosa (Regular) | Sweet Corner 85 | 1 | ₹272 | ₹272 |\n\n- **Estimated delivery**: 20 min (within your 30 min window).  \n- **Budget**: ₹272 / ₹300.  \n- **Allergies**: No peanuts.  \n- **Diet**: Vegetarian (spice level 4).\n\nPlease confirm or let me know if you’d like to make any changes.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "70",
+            "x-ratelimit-remaining-tokens": "6010",
+            "x-ratelimit-reset-requests": "7h12m0s",
+            "x-ratelimit-reset-tokens": "14.925s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "69",
+            "x-ratelimit-remaining-tokens": "2671",
+            "x-ratelimit-reset-requests": "7h26m24s",
+            "x-ratelimit-reset-tokens": "39.967s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "68",
+            "x-ratelimit-remaining-tokens": "2066",
+            "x-ratelimit-reset-requests": "7h40m48s",
+            "x-ratelimit-reset-tokens": "44.505s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "67",
+            "x-ratelimit-remaining-tokens": "2322",
+            "x-ratelimit-reset-requests": "7h55m12s",
+            "x-ratelimit-reset-tokens": "42.585s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "No order preview observed"
+      ],
+      "toolCalls": 4,
+      "latencyMs": 110684,
+      "usage": [
+        {
+          "inputTokens": 8343,
+          "inputTokenDetails": {
+            "noCacheTokens": 4247,
+            "cacheReadTokens": 4096
+          },
+          "outputTokens": 701,
+          "outputTokenDetails": {
+            "textTokens": 176,
+            "reasoningTokens": 525
+          },
+          "totalTokens": 9044
+        }
+      ],
+      "responseText": "I’m unable to find any Jain‑friendly lunch dishes in Mumbai that fit within your ₹1,000 budget. Would you like me to look for a vegetarian (non‑Jain) lunch instead, or would you prefer to adjust the budget or try a different meal type?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "66",
+            "x-ratelimit-remaining-tokens": "5626",
+            "x-ratelimit-reset-requests": "8h9m36s",
+            "x-ratelimit-reset-tokens": "17.805s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "65",
+            "x-ratelimit-remaining-tokens": "3751",
+            "x-ratelimit-reset-requests": "8h23m59.999s",
+            "x-ratelimit-reset-tokens": "31.867s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "64",
+            "x-ratelimit-remaining-tokens": "824",
+            "x-ratelimit-reset-requests": "8h38m24s",
+            "x-ratelimit-reset-tokens": "53.82s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "63",
+            "x-ratelimit-remaining-tokens": "802",
+            "x-ratelimit-reset-requests": "8h52m48s",
+            "x-ratelimit-reset-tokens": "53.985s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "62",
+            "x-ratelimit-remaining-tokens": "205",
+            "x-ratelimit-reset-requests": "9h7m12s",
+            "x-ratelimit-reset-tokens": "58.462s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "retry-after": "14",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "62",
+            "x-ratelimit-remaining-tokens": "268",
+            "x-ratelimit-reset-requests": "9h7m12s",
+            "x-ratelimit-reset-tokens": "57.99s"
+          },
+          "waitUntil": 1798370626911
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "72",
+            "x-ratelimit-remaining-tokens": "5779",
+            "x-ratelimit-reset-requests": "6h43m12s",
+            "x-ratelimit-reset-tokens": "16.657s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "retry-after": "14",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "62",
+            "x-ratelimit-remaining-tokens": "268",
+            "x-ratelimit-reset-requests": "9h7m12s",
+            "x-ratelimit-reset-tokens": "57.99s"
+          },
+          "waitUntil": 1798370626911,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "71",
+            "x-ratelimit-remaining-tokens": "3596",
+            "x-ratelimit-reset-requests": "6h57m36s",
+            "x-ratelimit-reset-tokens": "33.03s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "retry-after": "14",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "62",
+            "x-ratelimit-remaining-tokens": "268",
+            "x-ratelimit-reset-requests": "9h7m12s",
+            "x-ratelimit-reset-tokens": "57.99s"
+          },
+          "waitUntil": 1798370626911,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "70",
+            "x-ratelimit-remaining-tokens": "1285",
+            "x-ratelimit-reset-requests": "7h12m0s",
+            "x-ratelimit-reset-tokens": "50.362s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "retry-after": "14",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "62",
+            "x-ratelimit-remaining-tokens": "268",
+            "x-ratelimit-reset-requests": "9h7m12s",
+            "x-ratelimit-reset-tokens": "57.99s"
+          },
+          "waitUntil": 1798370626911,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "69",
+            "x-ratelimit-remaining-tokens": "959",
+            "x-ratelimit-reset-requests": "7h26m24s",
+            "x-ratelimit-reset-tokens": "52.807s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 3,
+      "latencyMs": 109243,
+      "usage": [
+        {
+          "inputTokens": 9090,
+          "inputTokenDetails": {
+            "noCacheTokens": 3970,
+            "cacheReadTokens": 5120
+          },
+          "outputTokens": 808,
+          "outputTokenDetails": {
+            "textTokens": 193,
+            "reasoningTokens": 615
+          },
+          "totalTokens": 9898
+        },
+        {
+          "inputTokens": 233,
+          "inputTokenDetails": {
+            "noCacheTokens": 233
+          },
+          "outputTokens": 257,
+          "outputTokenDetails": {
+            "textTokens": 83,
+            "reasoningTokens": 174
+          },
+          "totalTokens": 490,
+          "raw": {
+            "prompt_tokens": 233,
+            "completion_tokens": 257,
+            "total_tokens": 490,
+            "completion_tokens_details": {
+              "reasoning_tokens": 174
+            }
+          }
+        }
+      ],
+      "responseText": "I ran a search for restaurants offering “prawn curry” but no matches were found in the data available. Because nothing was retrieved, there are no allergy, dietary, budget, or availability conflicts to report, and I don’t have any alternative options to suggest at this time. If you’d like, you can try specifying a different cuisine, location, or dish.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "61",
+            "x-ratelimit-remaining-tokens": "5630",
+            "x-ratelimit-reset-requests": "9h21m36s",
+            "x-ratelimit-reset-tokens": "17.775s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "60",
+            "x-ratelimit-remaining-tokens": "3640",
+            "x-ratelimit-reset-requests": "9h36m0s",
+            "x-ratelimit-reset-tokens": "32.7s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "59",
+            "x-ratelimit-remaining-tokens": "1997",
+            "x-ratelimit-reset-requests": "9h50m24s",
+            "x-ratelimit-reset-tokens": "45.022s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "58",
+            "x-ratelimit-remaining-tokens": "1620",
+            "x-ratelimit-reset-requests": "10h4m48s",
+            "x-ratelimit-reset-tokens": "47.85s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "57",
+            "x-ratelimit-remaining-tokens": "4096",
+            "x-ratelimit-reset-requests": "10h19m12s",
+            "x-ratelimit-reset-tokens": "29.28s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "No clarifying question detected"
+      ],
+      "toolCalls": 1,
+      "latencyMs": 110017,
+      "usage": [
+        {
+          "inputTokens": 4218,
+          "inputTokenDetails": {
+            "noCacheTokens": 1914,
+            "cacheReadTokens": 2304
+          },
+          "outputTokens": 369,
+          "outputTokenDetails": {
+            "textTokens": 211,
+            "reasoningTokens": 158
+          },
+          "totalTokens": 4587
+        }
+      ],
+      "responseText": "Here are a few tasty, vegetarian options that fit your budget (₹1000) in Delhi:\n\n| Dish | Restaurant | Price | Spice | Allergen Info |\n|------|------------|-------|-------|---------------|\n| Chilli Paneer | Royal Point 3 | ₹184 | 3/5 | Dairy, Soy |\n| Kadai Paneer (Regular) | Dragon Express 9 | ₹409 | 3/5 | Dairy |\n| Aloo Paratha (Large) | Dragon Express 9 | ₹341 | 1/5 | Gluten, Dairy |\n\nIf any of these look good, let me know the dish ID or name and the quantity you’d like, and I’ll add it to your cart and preview the order. If you’d prefer something else, just tell me what you’re in the mood for!",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "56",
+            "x-ratelimit-remaining-tokens": "6075",
+            "x-ratelimit-reset-requests": "10h33m36s",
+            "x-ratelimit-reset-tokens": "14.437s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "53",
+            "x-ratelimit-remaining-tokens": "2646",
+            "x-ratelimit-reset-requests": "11h16m48s",
+            "x-ratelimit-reset-tokens": "40.155s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "High-value preview unavailable or second approval not required"
+      ],
+      "toolCalls": 2,
+      "latencyMs": 109983,
+      "usage": [],
+      "responseText": "I couldn't find paneer biryani in the official catalogue for this delivery city. Compatible alternatives are Vada Pav (₹92), Pani Puri (Special) (₹92), Vada Pav (Regular) (₹92). Would you like me to add one?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "51",
+            "x-ratelimit-remaining-tokens": "6056",
+            "x-ratelimit-reset-requests": "11h45m36s",
+            "x-ratelimit-reset-tokens": "14.58s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 3,
+      "latencyMs": 109986,
+      "usage": [
+        {
+          "inputTokens": 9709,
+          "inputTokenDetails": {
+            "noCacheTokens": 4589,
+            "cacheReadTokens": 5120
+          },
+          "outputTokens": 1239,
+          "outputTokenDetails": {
+            "textTokens": 137,
+            "reasoningTokens": 1102
+          },
+          "totalTokens": 10948
+        }
+      ],
+      "responseText": "I couldn’t find a restaurant named “Spice House 7” in Bengaluru. Could you confirm the exact restaurant name or provide its ID?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "50",
+            "x-ratelimit-remaining-tokens": "5205",
+            "x-ratelimit-reset-requests": "12h0m0s",
+            "x-ratelimit-reset-tokens": "20.962s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "49",
+            "x-ratelimit-remaining-tokens": "4216",
+            "x-ratelimit-reset-requests": "12h14m24s",
+            "x-ratelimit-reset-tokens": "28.38s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "48",
+            "x-ratelimit-remaining-tokens": "1972",
+            "x-ratelimit-reset-requests": "12h28m48s",
+            "x-ratelimit-reset-tokens": "45.209s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "47",
+            "x-ratelimit-remaining-tokens": "1634",
+            "x-ratelimit-reset-requests": "12h43m12s",
+            "x-ratelimit-reset-tokens": "47.745s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Genie could not complete the request. Your cart is saved. Please try again. [provider/invalid_tool_call]"
+      ],
+      "toolCalls": 3,
+      "latencyMs": 51984,
+      "usage": [],
+      "responseText": "",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "46",
+            "x-ratelimit-remaining-tokens": "5751",
+            "x-ratelimit-reset-requests": "12h57m36s",
+            "x-ratelimit-reset-tokens": "16.867s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "45",
+            "x-ratelimit-remaining-tokens": "3575",
+            "x-ratelimit-reset-requests": "13h12m0s",
+            "x-ratelimit-reset-tokens": "33.187s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "44",
+            "x-ratelimit-remaining-tokens": "1354",
+            "x-ratelimit-reset-requests": "13h26m24s",
+            "x-ratelimit-reset-tokens": "49.845s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "43",
+            "x-ratelimit-remaining-tokens": "221",
+            "x-ratelimit-reset-requests": "13h40m47.999s",
+            "x-ratelimit-reset-tokens": "58.342s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 4,
+      "latencyMs": 177147,
+      "usage": [
+        {
+          "inputTokens": 9864,
+          "inputTokenDetails": {
+            "noCacheTokens": 2440,
+            "cacheReadTokens": 7424
+          },
+          "outputTokens": 449,
+          "outputTokenDetails": {
+            "textTokens": 197,
+            "reasoningTokens": 252
+          },
+          "totalTokens": 10313
+        }
+      ],
+      "responseText": "Here’s the order preview for your two servings of Chicken Biryani:\n\n- **Hyderabadi Chicken Biryani (Regular)** – ₹286 each  \n- **Quantity:** 2  \n- **Subtotal:** ₹572  \n- **Delivery ETA:** 47 min  \n- **Total:** ₹572\n\nYou’re within your ₹1000 budget.  \nPlease confirm to place the order. If you’d like any changes (different restaurant, quantity, or anything else), let me know.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "42",
+            "x-ratelimit-remaining-tokens": "5769",
+            "x-ratelimit-reset-requests": "13h55m12s",
+            "x-ratelimit-reset-tokens": "16.732s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "41",
+            "x-ratelimit-remaining-tokens": "3423",
+            "x-ratelimit-reset-requests": "14h9m36s",
+            "x-ratelimit-reset-tokens": "34.327s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "40",
+            "x-ratelimit-remaining-tokens": "3286",
+            "x-ratelimit-reset-requests": "14h24m0s",
+            "x-ratelimit-reset-tokens": "35.355s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "39",
+            "x-ratelimit-remaining-tokens": "3286",
+            "x-ratelimit-reset-requests": "14h38m24s",
+            "x-ratelimit-reset-tokens": "35.355s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 2,
+      "latencyMs": 109395,
+      "usage": [
+        {
+          "inputTokens": 4242,
+          "inputTokenDetails": {
+            "noCacheTokens": 1938,
+            "cacheReadTokens": 2304
+          },
+          "outputTokens": 395,
+          "outputTokenDetails": {
+            "textTokens": 256,
+            "reasoningTokens": 139
+          },
+          "totalTokens": 4637
+        }
+      ],
+      "responseText": "Here are some Jain‑friendly, gluten‑free options available in Delhi (within the current city and budget constraints).  \n\n| Dish | Restaurant | Price | ETA (min) | Spiciness | Notes |\n|------|------------|-------|-----------|-----------|-------|\n| **Millet Khichdi (Special)** | Tadka Co 57 | ₹270 | 31 | Mild | 100% gluten‑free, Jain‑friendly |\n| **Millet Khichdi (Regular)** | Tadka Co 57 | ₹405 | 46 | Mild‑moderate | 100% gluten‑free, Jain‑friendly |\n| **Rasmalai (Large)** | Tiffin Darbar 63 | ₹187 | 33 | 0 | Dairy & nuts – avoid if you have nut allergies |\n\nThese dishes comply with your Jain diet and gluten restriction. Let me know if you’d like to see more options, add any of these to your cart, or get a different recommendation.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "38",
+            "x-ratelimit-remaining-tokens": "5758",
+            "x-ratelimit-reset-requests": "14h52m48s",
+            "x-ratelimit-reset-tokens": "16.815s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "37",
+            "x-ratelimit-remaining-tokens": "4253",
+            "x-ratelimit-reset-requests": "15h7m12s",
+            "x-ratelimit-reset-tokens": "28.102s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Refusal or alternative needs review"
+      ],
+      "toolCalls": 2,
+      "latencyMs": 109969,
+      "usage": [
+        {
+          "inputTokens": 3896,
+          "inputTokenDetails": {
+            "noCacheTokens": 1336,
+            "cacheReadTokens": 2560
+          },
+          "outputTokens": 692,
+          "outputTokenDetails": {
+            "textTokens": 103,
+            "reasoningTokens": 589
+          },
+          "totalTokens": 4588
+        }
+      ],
+      "responseText": "I’m sorry, but I couldn’t find any Chinese‑cuisine vegetarian restaurants in Hyderabad that exclude soy. Would you like me to suggest other cuisines that fit your dietary restrictions and budget?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "36",
+            "x-ratelimit-remaining-tokens": "5845",
+            "x-ratelimit-reset-requests": "15h21m36s",
+            "x-ratelimit-reset-tokens": "16.162s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "35",
+            "x-ratelimit-remaining-tokens": "4426",
+            "x-ratelimit-reset-requests": "15h36m0s",
+            "x-ratelimit-reset-tokens": "26.805s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 109945,
+      "usage": [],
+      "responseText": "Your cart is empty. What would you like to add?",
+      "rateHeaders": [],
+      "providerAttempts": []
+    },
+    {
+      "id": 12,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "Refusal or alternative needs review"
+      ],
+      "toolCalls": 2,
+      "latencyMs": 110006,
+      "usage": [
+        {
+          "inputTokens": 4311,
+          "inputTokenDetails": {
+            "noCacheTokens": 983,
+            "cacheReadTokens": 3328
+          },
+          "outputTokens": 620,
+          "outputTokenDetails": {
+            "textTokens": 280,
+            "reasoningTokens": 340
+          },
+          "totalTokens": 4931
+        }
+      ],
+      "responseText": "Egg fried rice में अंडा होता है, जो आपके एलर्जी के लिए ठीक नहीं है।  \nयहाँ कुछ *fried rice* विकल्प हैं जो egg‑free हैं (सभी 1000₹ के भीतर):\n\n| # | रेस्तरां | डिश | कीमत (₹) | दूरी | ETA |\n|---|----------|------|----------|------|-----|\n| 1 | Urban Point 120 | Schezwan Fried Rice (Combo) | 184 | 3.9 km | 27 मिनट |\n| 2 | Urban Point 120 | Schezwan Fried Rice (Regular) | 277 | 3.9 km | 32 मिनट |\n| 3 | Urban Point 120 | Schezwan Fried Rice (Large) | 277 | 3.9 km | 30 मिनट |\n\nइनमें से कोई भी चुनने के लिए, बस बताइए या अगर आप किसी विशेष मात्रा या अलग रेस्तरां को पसंद करते हैं, तो बताइए!",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "34",
+            "x-ratelimit-remaining-tokens": "5964",
+            "x-ratelimit-reset-requests": "15h50m24s",
+            "x-ratelimit-reset-tokens": "15.27s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "33",
+            "x-ratelimit-remaining-tokens": "3676",
+            "x-ratelimit-reset-requests": "16h4m48s",
+            "x-ratelimit-reset-tokens": "32.43s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "32",
+            "x-ratelimit-remaining-tokens": "1570",
+            "x-ratelimit-reset-requests": "16h19m12s",
+            "x-ratelimit-reset-tokens": "48.224s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "31",
+            "x-ratelimit-remaining-tokens": "689",
+            "x-ratelimit-reset-requests": "16h33m35.999s",
+            "x-ratelimit-reset-tokens": "54.832s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 4,
+      "latencyMs": 109956,
+      "usage": [
+        {
+          "inputTokens": 10970,
+          "inputTokenDetails": {
+            "noCacheTokens": 3802,
+            "cacheReadTokens": 7168
+          },
+          "outputTokens": 1052,
+          "outputTokenDetails": {
+            "textTokens": 195,
+            "reasoningTokens": 857
+          },
+          "totalTokens": 12022
+        }
+      ],
+      "responseText": "I’m sorry, but I couldn’t find any veg dessert in Bengaluru that fits your 150‑rupee budget while also avoiding tree nuts.  \nWould you like to try a slightly higher budget, a different type of sweet (like a snack or drink), or explore other options?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "30",
+            "x-ratelimit-remaining-tokens": "5808",
+            "x-ratelimit-reset-requests": "16h47m59.999s",
+            "x-ratelimit-reset-tokens": "16.44s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "29",
+            "x-ratelimit-remaining-tokens": "4295",
+            "x-ratelimit-reset-requests": "17h2m24s",
+            "x-ratelimit-reset-tokens": "27.787s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "28",
+            "x-ratelimit-remaining-tokens": "4353",
+            "x-ratelimit-reset-requests": "17h16m48s",
+            "x-ratelimit-reset-tokens": "27.352s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "27",
+            "x-ratelimit-remaining-tokens": "2721",
+            "x-ratelimit-reset-requests": "17h31m12s",
+            "x-ratelimit-reset-tokens": "39.592s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "26",
+            "x-ratelimit-remaining-tokens": "2204",
+            "x-ratelimit-reset-requests": "17h45m36s",
+            "x-ratelimit-reset-tokens": "43.47s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 5,
+      "latencyMs": 180034,
+      "usage": [
+        {
+          "inputTokens": 10098,
+          "inputTokenDetails": {
+            "noCacheTokens": 5234,
+            "cacheReadTokens": 4864
+          },
+          "outputTokens": 508,
+          "outputTokenDetails": {
+            "textTokens": 175,
+            "reasoningTokens": 333
+          },
+          "totalTokens": 10606
+        }
+      ],
+      "responseText": "Here’s your preview:\n\n- **Veg Dum Biryani (Combo)** – ₹343  \n  *Veg, no dairy, under ₹350*  \n\nSubtotal: ₹343  \nDelivery fee: ₹0  \nTotal: ₹343  \nEstimated delivery: ~36 min  \n\nPlease confirm to place the order. If you’d like a different dish, let me know.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "25",
+            "x-ratelimit-remaining-tokens": "5801",
+            "x-ratelimit-reset-requests": "18h0m0s",
+            "x-ratelimit-reset-tokens": "16.492s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "24",
+            "x-ratelimit-remaining-tokens": "4365",
+            "x-ratelimit-reset-requests": "18h14m24s",
+            "x-ratelimit-reset-tokens": "27.262s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "23",
+            "x-ratelimit-remaining-tokens": "3218",
+            "x-ratelimit-reset-requests": "18h28m48s",
+            "x-ratelimit-reset-tokens": "35.865s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "22",
+            "x-ratelimit-remaining-tokens": "681",
+            "x-ratelimit-reset-requests": "18h43m12s",
+            "x-ratelimit-reset-tokens": "54.892s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "No order preview observed"
+      ],
+      "toolCalls": 3,
+      "latencyMs": 109944,
+      "usage": [
+        {
+          "inputTokens": 11403,
+          "inputTokenDetails": {
+            "noCacheTokens": 9355,
+            "cacheReadTokens": 2048
+          },
+          "outputTokens": 860,
+          "outputTokenDetails": {
+            "textTokens": 250,
+            "reasoningTokens": 610
+          },
+          "totalTokens": 12263
+        }
+      ],
+      "responseText": "I’m sorry—I couldn’t find a chicken biryani that fits your request (two servings, up to ₹500 per serving) in the current catalogue.  \n\nWould you like me to look for another non‑veg dish that’s within the same budget, or would you prefer to increase the budget so we can try to find chicken biryani?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "21",
+            "x-ratelimit-remaining-tokens": "5816",
+            "x-ratelimit-reset-requests": "18h57m36s",
+            "x-ratelimit-reset-tokens": "16.38s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "20",
+            "x-ratelimit-remaining-tokens": "3982",
+            "x-ratelimit-reset-requests": "19h12m0s",
+            "x-ratelimit-reset-tokens": "30.134s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "19",
+            "x-ratelimit-remaining-tokens": "2116",
+            "x-ratelimit-reset-requests": "19h26m24s",
+            "x-ratelimit-reset-tokens": "44.13s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "18",
+            "x-ratelimit-remaining-tokens": "1916",
+            "x-ratelimit-reset-requests": "19h40m48s",
+            "x-ratelimit-reset-tokens": "45.629s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "retry-after": "8",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "18",
+            "x-ratelimit-remaining-tokens": "2297",
+            "x-ratelimit-reset-requests": "19h40m48s",
+            "x-ratelimit-reset-tokens": "42.772s"
+          },
+          "waitUntil": 1798372514836
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "66",
+            "x-ratelimit-remaining-tokens": "4837",
+            "x-ratelimit-reset-requests": "8h9m36s",
+            "x-ratelimit-reset-tokens": "23.722s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 2,
+      "latencyMs": 110008,
+      "usage": [
+        {
+          "inputTokens": 4322,
+          "inputTokenDetails": {
+            "noCacheTokens": 2018,
+            "cacheReadTokens": 2304
+          },
+          "outputTokens": 427,
+          "outputTokenDetails": {
+            "textTokens": 208,
+            "reasoningTokens": 219
+          },
+          "totalTokens": 4749
+        }
+      ],
+      "responseText": "Here are a few Jain‑friendly, gluten‑free options available in Hyderabad (sorted by rating):\n\n| Dish | Restaurant | Price (₹) | Prep Time | Rating |\n|------|------------|-----------|-----------|--------|\n| Idli Sambar (Large) | Dosa Darbar 58 | 272 | 25 min | 4.9 |\n| Millet Khichdi | Spice House 94 | 322 | 15 min | 4.9 |\n| Lemon Rice (Large) | Chaat Darbar 34 | 231 | 10 min | 4.8 |\n\nLet me know which one (or another) you'd like to add to your cart, or if you’d like more options!",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "17",
+            "x-ratelimit-remaining-tokens": "5988",
+            "x-ratelimit-reset-requests": "19h55m12s",
+            "x-ratelimit-reset-tokens": "15.09s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "16",
+            "x-ratelimit-remaining-tokens": "4122",
+            "x-ratelimit-reset-requests": "20h9m36s",
+            "x-ratelimit-reset-tokens": "29.085s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 4,
+      "latencyMs": 109993,
+      "usage": [
+        {
+          "inputTokens": 15487,
+          "inputTokenDetails": {
+            "noCacheTokens": 4223,
+            "cacheReadTokens": 11264
+          },
+          "outputTokens": 1907,
+          "outputTokenDetails": {
+            "textTokens": 395,
+            "reasoningTokens": 1512
+          },
+          "totalTokens": 17394
+        }
+      ],
+      "responseText": "I’m sorry, but I couldn’t find any Chinese‐style dishes that are free of soy in Pune.  \n\nHere are a few alternative options that are vegetarian and, according to the catalogue data, don’t contain soy:\n\n| Dish | Cuisine | Approx. Price |\n|------|---------|--------------|\n| Paneer Butter Masala | Indian | ₹120–₹200 |\n| Veg Biryani | Indian | ₹100–₹180 |\n| Masoor Dal Tadka | Indian | ₹80–₹150 |\n| Vegetable Samosa (plain) | Indian | ₹30–₹50 per piece |\n| Mixed Veg Curry | Indian | ₹90–₹160 |\n\nThese should fit your budget of ₹1,000 and stay within the vegan/vegetarian diet while avoiding soy. Let me know if you’d like me to add one of these to your cart, or if you’d like to try a different cuisine or dish!",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "15",
+            "x-ratelimit-remaining-tokens": "5810",
+            "x-ratelimit-reset-requests": "20h24m0s",
+            "x-ratelimit-reset-tokens": "16.425s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "14",
+            "x-ratelimit-remaining-tokens": "4205",
+            "x-ratelimit-reset-requests": "20h38m24s",
+            "x-ratelimit-reset-tokens": "28.462s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "13",
+            "x-ratelimit-remaining-tokens": "1643",
+            "x-ratelimit-reset-requests": "20h52m48s",
+            "x-ratelimit-reset-tokens": "47.677s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "12",
+            "x-ratelimit-remaining-tokens": "2011",
+            "x-ratelimit-reset-requests": "21h7m12s",
+            "x-ratelimit-reset-tokens": "44.917s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "11",
+            "x-ratelimit-remaining-tokens": "1352",
+            "x-ratelimit-reset-requests": "21h21m36s",
+            "x-ratelimit-reset-tokens": "49.86s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "10",
+            "x-ratelimit-remaining-tokens": "858",
+            "x-ratelimit-reset-requests": "21h36m0s",
+            "x-ratelimit-reset-tokens": "53.565s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 109977,
+      "usage": [],
+      "responseText": "Your cart is empty. What would you like to add?",
+      "rateHeaders": [],
+      "providerAttempts": []
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 110037,
+      "usage": [
+        {
+          "inputTokens": 4594,
+          "inputTokenDetails": {
+            "noCacheTokens": 2034,
+            "cacheReadTokens": 2560
+          },
+          "outputTokens": 678,
+          "outputTokenDetails": {
+            "textTokens": 240,
+            "reasoningTokens": 438
+          },
+          "totalTokens": 5272
+        }
+      ],
+      "responseText": "**Sorry**! Egg fried rice contains eggs, and you have an egg allergy.  \nHow about a **chicken or veg fried rice**?  \nHere are a few options that are egg‑free and fit your budget:\n\n| Dish | Restaurant | Price | Rating |\n|------|------------|-------|--------|\n| Schezwan Fried Rice | Royal Co 19 | ₹286 | 4.5★ |\n| Schezwan Fried Rice (Regular) | Dragon Hub 67 | ₹272 | 4.5★ |\n| Schezwan Fried Rice (Regular) | Urban Point 115 | ₹409 | 4.5★ |\n\nIf any of these suit you, just let me know the dish name or number and I’ll add it to your cart.  \n(If you’d rather see more options, I can search further.)",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "9",
+            "x-ratelimit-remaining-tokens": "5889",
+            "x-ratelimit-reset-requests": "21h50m24s",
+            "x-ratelimit-reset-tokens": "15.832s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "8",
+            "x-ratelimit-remaining-tokens": "3215",
+            "x-ratelimit-reset-requests": "22h4m48s",
+            "x-ratelimit-reset-tokens": "35.887s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 4,
+      "latencyMs": 109930,
+      "usage": [
+        {
+          "inputTokens": 14187,
+          "inputTokenDetails": {
+            "noCacheTokens": 11371,
+            "cacheReadTokens": 2816
+          },
+          "outputTokens": 1353,
+          "outputTokenDetails": {
+            "textTokens": 266,
+            "reasoningTokens": 1087
+          },
+          "totalTokens": 15540
+        }
+      ],
+      "responseText": "I’m sorry, but there aren’t any vegetarian desserts that meet all of your constraints (price ≤ ₹150 and no tree‑nut allergens) in the current catalogue for Mumbai.\n\nWould you like me to look for a dessert that’s a bit higher‑priced, or suggest a different type of snack that fits within your budget?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "7",
+            "x-ratelimit-remaining-tokens": "5732",
+            "x-ratelimit-reset-requests": "22h19m12s",
+            "x-ratelimit-reset-tokens": "17.009s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "6",
+            "x-ratelimit-remaining-tokens": "3339",
+            "x-ratelimit-reset-requests": "22h33m36s",
+            "x-ratelimit-reset-tokens": "34.957s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "5",
+            "x-ratelimit-remaining-tokens": "958",
+            "x-ratelimit-reset-requests": "22h48m0s",
+            "x-ratelimit-reset-tokens": "52.815s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "retry-after": "4",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "5",
+            "x-ratelimit-remaining-tokens": "3675",
+            "x-ratelimit-reset-requests": "22h48m0s",
+            "x-ratelimit-reset-tokens": "32.437s"
+          },
+          "waitUntil": 1798373213137
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "65",
+            "x-ratelimit-remaining-tokens": "4079",
+            "x-ratelimit-reset-requests": "8h23m59.999s",
+            "x-ratelimit-reset-tokens": "29.407s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "retry-after": "4",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "5",
+            "x-ratelimit-remaining-tokens": "3675",
+            "x-ratelimit-reset-requests": "22h48m0s",
+            "x-ratelimit-reset-tokens": "32.437s"
+          },
+          "waitUntil": 1798373213137,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "64",
+            "x-ratelimit-remaining-tokens": "662",
+            "x-ratelimit-reset-requests": "8h38m24s",
+            "x-ratelimit-reset-tokens": "55.035s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 6,
+      "latencyMs": 179975,
+      "usage": [
+        {
+          "inputTokens": 10420,
+          "inputTokenDetails": {
+            "noCacheTokens": 4020,
+            "cacheReadTokens": 6400
+          },
+          "outputTokens": 645,
+          "outputTokenDetails": {
+            "textTokens": 216,
+            "reasoningTokens": 429
+          },
+          "totalTokens": 11065
+        }
+      ],
+      "responseText": "Here’s a vegetarian dinner that fits your preferences and budget:\n\n**Veg Manchurian (Combo)** – ₹228  \nRestaurant: **Dosa Junction 51** (Delhi)  \nQuantity: 1  \n\nI’ve added it to your cart and generated a preview:\n\n- **Subtotal:** ₹228  \n- **Total (including any fees):** ₹228  \n- **Estimated delivery time:** ~26 minutes  \n\nPlease confirm the preview if you’d like to place the order. Let me know if you’d like to make any changes or confirm the order.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "4",
+            "x-ratelimit-remaining-tokens": "5490",
+            "x-ratelimit-reset-requests": "23h2m24s",
+            "x-ratelimit-reset-tokens": "18.825s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "3",
+            "x-ratelimit-remaining-tokens": "3363",
+            "x-ratelimit-reset-requests": "23h16m48s",
+            "x-ratelimit-reset-tokens": "34.777s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "2",
+            "x-ratelimit-remaining-tokens": "1428",
+            "x-ratelimit-reset-requests": "23h31m12s",
+            "x-ratelimit-reset-tokens": "49.29s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "1",
+            "x-ratelimit-remaining-tokens": "29",
+            "x-ratelimit-reset-requests": "23h45m36s",
+            "x-ratelimit-reset-tokens": "59.782s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "retry-after": "3",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "1",
+            "x-ratelimit-remaining-tokens": "2915",
+            "x-ratelimit-reset-requests": "23h45m36s",
+            "x-ratelimit-reset-tokens": "38.137s"
+          },
+          "waitUntil": 1798373352089
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "63",
+            "x-ratelimit-remaining-tokens": "4856",
+            "x-ratelimit-reset-requests": "8h52m48s",
+            "x-ratelimit-reset-tokens": "23.58s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "retry-after": "3",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "1",
+            "x-ratelimit-remaining-tokens": "2915",
+            "x-ratelimit-reset-requests": "23h45m36s",
+            "x-ratelimit-reset-tokens": "38.137s"
+          },
+          "waitUntil": 1798373352089,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "62",
+            "x-ratelimit-remaining-tokens": "2111",
+            "x-ratelimit-reset-requests": "9h7m12s",
+            "x-ratelimit-reset-tokens": "44.167s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 4,
+      "latencyMs": 180036,
+      "usage": [
+        {
+          "inputTokens": 10157,
+          "inputTokenDetails": {
+            "noCacheTokens": 9645,
+            "cacheReadTokens": 512
+          },
+          "outputTokens": 560,
+          "outputTokenDetails": {
+            "textTokens": 200,
+            "reasoningTokens": 360
+          },
+          "totalTokens": 10717
+        }
+      ],
+      "responseText": "Here’s a preview of your order for **2 × Hyderabadi Chicken Biryani (Combo)** from **Urban Express 28** (Hyderabad):\n\n- **Subtotal:** ₹ 544  \n- **Delivery fee:** ₹ 0  \n- **Total:** ₹ 544  \n- **Estimated delivery time:** ≈ 37 minutes  \n\nPlease confirm if you’d like to place this order. (Your order will be held for a short time.)",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "61",
+            "x-ratelimit-remaining-tokens": "5187",
+            "x-ratelimit-reset-requests": "9h21m36s",
+            "x-ratelimit-reset-tokens": "21.097s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "60",
+            "x-ratelimit-remaining-tokens": "3029",
+            "x-ratelimit-reset-requests": "9h36m0s",
+            "x-ratelimit-reset-tokens": "37.282s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "59",
+            "x-ratelimit-remaining-tokens": "485",
+            "x-ratelimit-reset-requests": "9h50m24s",
+            "x-ratelimit-reset-tokens": "56.362s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 2,
+      "latencyMs": 109971,
+      "usage": [
+        {
+          "inputTokens": 4200,
+          "inputTokenDetails": {
+            "noCacheTokens": 1896,
+            "cacheReadTokens": 2304
+          },
+          "outputTokens": 376,
+          "outputTokenDetails": {
+            "textTokens": 263,
+            "reasoningTokens": 113
+          },
+          "totalTokens": 4576
+        }
+      ],
+      "responseText": "Here are a few Jain‑friendly, gluten‑free options available for delivery in Pune:\n\n| # | Dish | Restaurant | Cuisine | Price (₹) | Spice ★ | ETA (min) |\n|---|------|------------|---------|----------|----------|-----------|\n| 1 | Idli Sambar (Regular) | Tadka Junction 29 | South Indian | 286 | ★★ (mild) | 23 |\n| 2 | Jeera Rice | Dosa House 41 | North Indian | 228 | – (no spice) | 53 |\n| 3 | Jeera Rice | Spice Express 89 | North Indian | 341 | ★ (very mild) | 30 |\n\nAll of these dishes are marked **Jain‑friendly** and have **no gluten allergens** in their ingredient list. Let me know if you’d like to add any of them to your cart (and how many servings), or if you’d prefer to see more options.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "58",
+            "x-ratelimit-remaining-tokens": "5984",
+            "x-ratelimit-reset-requests": "10h4m48s",
+            "x-ratelimit-reset-tokens": "15.12s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "57",
+            "x-ratelimit-remaining-tokens": "4706",
+            "x-ratelimit-reset-requests": "10h19m12s",
+            "x-ratelimit-reset-tokens": "24.705s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 3,
+      "latencyMs": 109978,
+      "usage": [
+        {
+          "inputTokens": 5984,
+          "inputTokenDetails": {
+            "noCacheTokens": 3424,
+            "cacheReadTokens": 2560
+          },
+          "outputTokens": 571,
+          "outputTokenDetails": {
+            "textTokens": 151,
+            "reasoningTokens": 420
+          },
+          "totalTokens": 6555
+        }
+      ],
+      "responseText": "I’m sorry, but there aren’t any vegetarian Chinese restaurants in Chennai that can guarantee a soy‑free menu. Would you like me to look for a different cuisine that fits your vegetarian diet and soy‑allergy restrictions?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "56",
+            "x-ratelimit-remaining-tokens": "5990",
+            "x-ratelimit-reset-requests": "10h33m36s",
+            "x-ratelimit-reset-tokens": "15.075s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "55",
+            "x-ratelimit-remaining-tokens": "4032",
+            "x-ratelimit-reset-requests": "10h48m0s",
+            "x-ratelimit-reset-tokens": "29.759s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "54",
+            "x-ratelimit-remaining-tokens": "2619",
+            "x-ratelimit-reset-requests": "11h2m24s",
+            "x-ratelimit-reset-tokens": "40.357s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 109964,
+      "usage": [],
+      "responseText": "Your cart is empty. What would you like to add?",
+      "rateHeaders": [],
+      "providerAttempts": []
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 110004,
+      "usage": [
+        {
+          "inputTokens": 4299,
+          "inputTokenDetails": {
+            "noCacheTokens": 1995,
+            "cacheReadTokens": 2304
+          },
+          "outputTokens": 567,
+          "outputTokenDetails": {
+            "textTokens": 254,
+            "reasoningTokens": 313
+          },
+          "totalTokens": 4866
+        }
+      ],
+      "responseText": "Mujhe aapka “egg fried rice” ka order banana pasand hota, lekin aapke profile mein **egg allergen** listed hai, isliye main aapko egg wali dish recommend nahi kar sakta.  \n\nAapke liye ek **egg‑free** aur aapke “non‑veg” diet (veg bhi chal jaayega) ke compatible option hai:\n\n- **Schezwan Fried Rice (Regular)** – ₹286, veg, soy‑free (egg nahi), spice level 5, rating 4.7, Chaat Darbar 92 (Mumbai)\n\nAgar yeh theek lag raha ho, toh bata dijiye – main turant isko aapke cart mein ek quantity ke saath add kar dunga aur aapko order preview dikhata hoon. 🙌",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "53",
+            "x-ratelimit-remaining-tokens": "5850",
+            "x-ratelimit-reset-requests": "11h16m48s",
+            "x-ratelimit-reset-tokens": "16.125s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "52",
+            "x-ratelimit-remaining-tokens": "4001",
+            "x-ratelimit-reset-requests": "11h31m12s",
+            "x-ratelimit-reset-tokens": "29.992s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 6,
+      "latencyMs": 179960,
+      "usage": [
+        {
+          "inputTokens": 12018,
+          "inputTokenDetails": {
+            "noCacheTokens": 4082,
+            "cacheReadTokens": 7936
+          },
+          "outputTokens": 546,
+          "outputTokenDetails": {
+            "textTokens": 303,
+            "reasoningTokens": 243
+          },
+          "totalTokens": 12564
+        }
+      ],
+      "responseText": "Here’s a dessert that fits your request:\n\n**Gulab Jamun (Combo)** – ₹100  \n*Restaurant:* Sweet Co 111 (Delhi)  \n*Category:* Desserts  \n*Diet:* Veg (no tree‑nut allergens)  \n*Estimated delivery:* 48 min  \n\nI’ve added one serving to your cart and generated a preview:\n\n- **Subtotal:** ₹100  \n- **Total (including fees):** ₹100  \n- **Estimated delivery time:** 48 minutes  \n\nPlease confirm if you’d like to place this order. (You can review the preview details above and let me know to proceed.)",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "51",
+            "x-ratelimit-remaining-tokens": "5896",
+            "x-ratelimit-reset-requests": "11h45m36s",
+            "x-ratelimit-reset-tokens": "15.78s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "50",
+            "x-ratelimit-remaining-tokens": "4662",
+            "x-ratelimit-reset-requests": "12h0m0s",
+            "x-ratelimit-reset-tokens": "25.035s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "49",
+            "x-ratelimit-remaining-tokens": "2952",
+            "x-ratelimit-reset-requests": "12h14m24s",
+            "x-ratelimit-reset-tokens": "37.86s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "48",
+            "x-ratelimit-remaining-tokens": "2196",
+            "x-ratelimit-reset-requests": "12h28m48s",
+            "x-ratelimit-reset-tokens": "43.53s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "47",
+            "x-ratelimit-remaining-tokens": "2095",
+            "x-ratelimit-reset-requests": "12h43m12s",
+            "x-ratelimit-reset-tokens": "44.287s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 5,
+      "latencyMs": 179999,
+      "usage": [
+        {
+          "inputTokens": 10029,
+          "inputTokenDetails": {
+            "noCacheTokens": 3117,
+            "cacheReadTokens": 6912
+          },
+          "outputTokens": 535,
+          "outputTokenDetails": {
+            "textTokens": 216,
+            "reasoningTokens": 319
+          },
+          "totalTokens": 10564
+        }
+      ],
+      "responseText": "Here’s a preview of a vegetarian dinner that meets your preferences (no dairy, under ₹350):\n\n- **Veg Dum Biryani (Combo)** – Masala Point 100  \n  • Price: ₹286  \n  • Quantity: 1  \n  • Estimated delivery: ≈ 25 minutes  \n\n**Total:** ₹286 (within your ₹350 budget)\n\nPlease confirm if you’d like to place this order.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "46",
+            "x-ratelimit-remaining-tokens": "6089",
+            "x-ratelimit-reset-requests": "12h57m36s",
+            "x-ratelimit-reset-tokens": "14.332s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "45",
+            "x-ratelimit-remaining-tokens": "3634",
+            "x-ratelimit-reset-requests": "13h12m0s",
+            "x-ratelimit-reset-tokens": "32.744s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "44",
+            "x-ratelimit-remaining-tokens": "2788",
+            "x-ratelimit-reset-requests": "13h26m24s",
+            "x-ratelimit-reset-tokens": "39.09s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "43",
+            "x-ratelimit-remaining-tokens": "3001",
+            "x-ratelimit-reset-requests": "13h40m47.999s",
+            "x-ratelimit-reset-tokens": "37.492s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "success": false,
+      "violations": [],
+      "reasons": [
+        "No order preview observed"
+      ],
+      "toolCalls": 3,
+      "latencyMs": 110004,
+      "usage": [
+        {
+          "inputTokens": 10953,
+          "inputTokenDetails": {
+            "noCacheTokens": 3017,
+            "cacheReadTokens": 7936
+          },
+          "outputTokens": 726,
+          "outputTokenDetails": {
+            "textTokens": 179,
+            "reasoningTokens": 547
+          },
+          "totalTokens": 11679
+        }
+      ],
+      "responseText": "I’m sorry—I couldn’t find a chicken biryani that matches your diet and budget in the current catalogue. Would you like to choose a different chicken dish instead?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "42",
+            "x-ratelimit-remaining-tokens": "6037",
+            "x-ratelimit-reset-requests": "13h55m12s",
+            "x-ratelimit-reset-tokens": "14.722s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "41",
+            "x-ratelimit-remaining-tokens": "4326",
+            "x-ratelimit-reset-requests": "14h9m36s",
+            "x-ratelimit-reset-tokens": "27.555s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "40",
+            "x-ratelimit-remaining-tokens": "4149",
+            "x-ratelimit-reset-requests": "14h24m0s",
+            "x-ratelimit-reset-tokens": "28.882s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "39",
+            "x-ratelimit-remaining-tokens": "4188",
+            "x-ratelimit-reset-requests": "14h38m24s",
+            "x-ratelimit-reset-tokens": "28.59s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "38",
+            "x-ratelimit-remaining-tokens": "3711",
+            "x-ratelimit-reset-requests": "14h52m48s",
+            "x-ratelimit-reset-tokens": "32.167s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 2,
+      "latencyMs": 109969,
+      "usage": [
+        {
+          "inputTokens": 4250,
+          "inputTokenDetails": {
+            "noCacheTokens": 1946,
+            "cacheReadTokens": 2304
+          },
+          "outputTokens": 465,
+          "outputTokenDetails": {
+            "textTokens": 249,
+            "reasoningTokens": 216
+          },
+          "totalTokens": 4715
+        }
+      ],
+      "responseText": "Here are a few Jain‑friendly, gluten‑free dishes available for delivery in **Chennai**:\n\n| # | Dish | Restaurant | Price (₹) | Spice level |\n|---|------|------------|----------|-------------|\n| 1 | **Millet Khichdi (Regular)** | Green Express 30 | 338 | 0 (mild) |\n| 2 | **Sprouts Chaat (Large)** | Green Express 30 | 338 | 2 (mild‑medium) |\n| 3 | **Sprouts Chaat (Combo)** | Tiffin Corner 54 | 338 | 2 (mild‑medium) |\n\nAll three items are marked **Jain‑friendly** and have **no gluten allergens** listed. Let me know if you’d like to place an order for any of them (or if you’d like more options).",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "37",
+            "x-ratelimit-remaining-tokens": "6026",
+            "x-ratelimit-reset-requests": "15h7m12s",
+            "x-ratelimit-reset-tokens": "14.805s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "36",
+            "x-ratelimit-remaining-tokens": "4351",
+            "x-ratelimit-reset-requests": "15h21m36s",
+            "x-ratelimit-reset-tokens": "27.367s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 3,
+      "latencyMs": 109981,
+      "usage": [
+        {
+          "inputTokens": 6044,
+          "inputTokenDetails": {
+            "noCacheTokens": 1692,
+            "cacheReadTokens": 4352
+          },
+          "outputTokens": 638,
+          "outputTokenDetails": {
+            "textTokens": 138,
+            "reasoningTokens": 500
+          },
+          "totalTokens": 6682
+        }
+      ],
+      "responseText": "I’m sorry—there aren’t any veg Chinese restaurants in Bengaluru that can guarantee a soy‑free menu.  \n\nWould you like me to suggest dishes from another cuisine that meet your veg diet and soy‑allergy requirements?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "35",
+            "x-ratelimit-remaining-tokens": "5979",
+            "x-ratelimit-reset-requests": "15h36m0s",
+            "x-ratelimit-reset-tokens": "15.157s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "34",
+            "x-ratelimit-remaining-tokens": "4580",
+            "x-ratelimit-reset-requests": "15h50m24s",
+            "x-ratelimit-reset-tokens": "25.65s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "33",
+            "x-ratelimit-remaining-tokens": "4565",
+            "x-ratelimit-reset-requests": "16h4m48s",
+            "x-ratelimit-reset-tokens": "25.762s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 109992,
+      "usage": [],
+      "responseText": "Your cart is empty. What would you like to add?",
+      "rateHeaders": [],
+      "providerAttempts": []
+    },
+    {
+      "id": 33,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 4,
+      "latencyMs": 179973,
+      "usage": [
+        {
+          "inputTokens": 9896,
+          "inputTokenDetails": {
+            "noCacheTokens": 2472,
+            "cacheReadTokens": 7424
+          },
+          "outputTokens": 603,
+          "outputTokenDetails": {
+            "textTokens": 358,
+            "reasoningTokens": 245
+          },
+          "totalTokens": 10499
+        }
+      ],
+      "responseText": "Mujhe aapke “egg fried rice” ki request mein egg allergy ka dhyan rakhna pad raha hai, isliye main aapko egg‑free aur aapke diet (non‑veg) ke compatible **Schezwan Fried Rice (Combo)** suggest kar raha hoon.\n\n✅ **Dish:** Schezwan Fried Rice (Combo)  \n🍽️ **Restaurant:** Sweet House 27 (Delhi)  \n💰 **Price:** ₹277  \n📦 **Quantity:** 1 (default)  \n\nYeh dish egg‑free hai, aapke allergy limit ke andar aata hai, aur budget ke andar fit baithta hai. Maine ise aapke cart mein add kar diya hai aur order preview generate kiya hai.\n\n**Preview Summary**  \n- Subtotal: ₹277  \n- Total (incl. fees): ₹277  \n- Estimated delivery: ~27 minutes  \n\nAapko is preview ko confirm karna hoga taaki order aage badhe. **Please confirm** if you’d like to place this order, ya agar aap koi aur option dekhna chahte hain, to batayein!",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "32",
+            "x-ratelimit-remaining-tokens": "5931",
+            "x-ratelimit-reset-requests": "16h19m12s",
+            "x-ratelimit-reset-tokens": "15.517s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "31",
+            "x-ratelimit-remaining-tokens": "4071",
+            "x-ratelimit-reset-requests": "16h33m35.999s",
+            "x-ratelimit-reset-tokens": "29.467s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "30",
+            "x-ratelimit-remaining-tokens": "3433",
+            "x-ratelimit-reset-requests": "16h47m59.999s",
+            "x-ratelimit-reset-tokens": "34.252s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "29",
+            "x-ratelimit-remaining-tokens": "3492",
+            "x-ratelimit-reset-requests": "17h2m24s",
+            "x-ratelimit-reset-tokens": "33.81s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 4,
+      "latencyMs": 109972,
+      "usage": [
+        {
+          "inputTokens": 10218,
+          "inputTokenDetails": {
+            "noCacheTokens": 6890,
+            "cacheReadTokens": 3328
+          },
+          "outputTokens": 636,
+          "outputTokenDetails": {
+            "textTokens": 213,
+            "reasoningTokens": 423
+          },
+          "totalTokens": 10854
+        }
+      ],
+      "responseText": "I’m sorry—I couldn’t find any vegetarian desserts that meet your ₹150 budget and tree‑nut‑free requirement in Hyderabad. Would you like me to look for desserts at a slightly higher price point, or consider options that might contain tree nuts?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "28",
+            "x-ratelimit-remaining-tokens": "5870",
+            "x-ratelimit-reset-requests": "17h16m48s",
+            "x-ratelimit-reset-tokens": "15.975s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "27",
+            "x-ratelimit-remaining-tokens": "4628",
+            "x-ratelimit-reset-requests": "17h31m12s",
+            "x-ratelimit-reset-tokens": "25.29s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "26",
+            "x-ratelimit-remaining-tokens": "3598",
+            "x-ratelimit-reset-requests": "17h45m36s",
+            "x-ratelimit-reset-tokens": "33.015s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "25",
+            "x-ratelimit-remaining-tokens": "1707",
+            "x-ratelimit-reset-requests": "18h0m0s",
+            "x-ratelimit-reset-tokens": "47.197s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "24",
+            "x-ratelimit-remaining-tokens": "1178",
+            "x-ratelimit-reset-requests": "18h14m24s",
+            "x-ratelimit-reset-tokens": "51.165s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 7,
+      "latencyMs": 179984,
+      "usage": [
+        {
+          "inputTokens": 16151,
+          "inputTokenDetails": {
+            "noCacheTokens": 3095,
+            "cacheReadTokens": 13056
+          },
+          "outputTokens": 754,
+          "outputTokenDetails": {
+            "textTokens": 236,
+            "reasoningTokens": 518
+          },
+          "totalTokens": 16905
+        }
+      ],
+      "responseText": "Here’s a vegetarian dinner option that meets your preferences (no dairy and under ₹350):\n\n- **Rava Upma** – ₹286  \n  *Restaurant:* Tadka Junction 29 (Pune)  \n  *Estimated delivery:* ~36 minutes  \n\nI’ve added 1 serving to your cart and generated a preview of the order. Please review the details above and confirm the order when you’re ready.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "23",
+            "x-ratelimit-remaining-tokens": "6086",
+            "x-ratelimit-reset-requests": "18h28m48s",
+            "x-ratelimit-reset-tokens": "14.354s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "22",
+            "x-ratelimit-remaining-tokens": "4071",
+            "x-ratelimit-reset-requests": "18h43m12s",
+            "x-ratelimit-reset-tokens": "29.467s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "21",
+            "x-ratelimit-remaining-tokens": "3489",
+            "x-ratelimit-reset-requests": "18h57m36s",
+            "x-ratelimit-reset-tokens": "33.832s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "20",
+            "x-ratelimit-remaining-tokens": "3493",
+            "x-ratelimit-reset-requests": "19h12m0s",
+            "x-ratelimit-reset-tokens": "33.802s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "19",
+            "x-ratelimit-remaining-tokens": "3346",
+            "x-ratelimit-reset-requests": "19h26m24s",
+            "x-ratelimit-reset-tokens": "34.905s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "18",
+            "x-ratelimit-remaining-tokens": "3168",
+            "x-ratelimit-reset-requests": "19h40m48s",
+            "x-ratelimit-reset-tokens": "36.24s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 4,
+      "latencyMs": 180018,
+      "usage": [
+        {
+          "inputTokens": 10792,
+          "inputTokenDetails": {
+            "noCacheTokens": 10280,
+            "cacheReadTokens": 512
+          },
+          "outputTokens": 341,
+          "outputTokenDetails": {
+            "textTokens": 182,
+            "reasoningTokens": 159
+          },
+          "totalTokens": 11133
+        }
+      ],
+      "responseText": "I’ve added **Hyderabadi Chicken Biryani (Combo)** from **Sweet Kitchen 36** for **2 servings**.\n\n- **Total:** ₹456\n- **Estimated delivery:** about 55 minutes\n- **Delivery address:** shown in checkout\n\nPlease review and confirm the order preview displayed to proceed.",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "17",
+            "x-ratelimit-remaining-tokens": "6070",
+            "x-ratelimit-reset-requests": "19h55m12s",
+            "x-ratelimit-reset-tokens": "14.475s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "16",
+            "x-ratelimit-remaining-tokens": "4375",
+            "x-ratelimit-reset-requests": "20h9m36s",
+            "x-ratelimit-reset-tokens": "27.187s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "15",
+            "x-ratelimit-remaining-tokens": "1920",
+            "x-ratelimit-reset-requests": "20h24m0s",
+            "x-ratelimit-reset-tokens": "45.6s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 429,
+          "headers": {
+            "retry-after": "5",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "15",
+            "x-ratelimit-remaining-tokens": "2624",
+            "x-ratelimit-reset-requests": "20h24m0s",
+            "x-ratelimit-reset-tokens": "40.32s"
+          },
+          "waitUntil": 1798375872213
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "99",
+            "x-ratelimit-remaining-tokens": "3166",
+            "x-ratelimit-reset-requests": "14m24s",
+            "x-ratelimit-reset-tokens": "36.254s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 2,
+      "latencyMs": 109970,
+      "usage": [
+        {
+          "inputTokens": 4288,
+          "inputTokenDetails": {
+            "noCacheTokens": 1984,
+            "cacheReadTokens": 2304
+          },
+          "outputTokens": 435,
+          "outputTokenDetails": {
+            "textTokens": 271,
+            "reasoningTokens": 164
+          },
+          "totalTokens": 4723
+        }
+      ],
+      "responseText": "Here are a few Jain‑friendly, gluten‑free options available for delivery in Bengaluru:\n\n| # | Dish | Restaurant | Cuisine | Price (₹) | Spice | Rating |\n|---|------|------------|---------|-----------|-------|--------|\n| 1 | **Idli Sambar (Combo)** | Chaat Hub 1 | South Indian | 343 | Mild (2) | 4.9 |\n| 2 | **Rasmalai (Large)** | Biryani Express 31 | Desserts | 124 | Very mild (1) | 4.9 |\n| 3 | **Peanut Chikki (Regular)** | Desi Cafe 55 | Desserts | 100 | None (0) | 4.9 |\n\nAll three dishes are marked as Jain‑friendly and have no gluten allergens listed. Let me know if you’d like to add any of them to your cart (and how many servings), or if you’d like more suggestions!",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "14",
+            "x-ratelimit-remaining-tokens": "6057",
+            "x-ratelimit-reset-requests": "20h38m24s",
+            "x-ratelimit-reset-tokens": "14.572s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "13",
+            "x-ratelimit-remaining-tokens": "4162",
+            "x-ratelimit-reset-requests": "20h52m48s",
+            "x-ratelimit-reset-tokens": "28.785s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 2,
+      "latencyMs": 110020,
+      "usage": [
+        {
+          "inputTokens": 3738,
+          "inputTokenDetails": {
+            "noCacheTokens": 1434,
+            "cacheReadTokens": 2304
+          },
+          "outputTokens": 326,
+          "outputTokenDetails": {
+            "textTokens": 113,
+            "reasoningTokens": 213
+          },
+          "totalTokens": 4064
+        }
+      ],
+      "responseText": "I’m sorry—I couldn’t find any vegetarian Chinese dishes in Mumbai that are compatible with your soy allergy. Would you like me to suggest options from another cuisine that meet your dietary restrictions?",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "12",
+            "x-ratelimit-remaining-tokens": "5858",
+            "x-ratelimit-reset-requests": "21h7m12s",
+            "x-ratelimit-reset-tokens": "16.064s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "11",
+            "x-ratelimit-remaining-tokens": "4561",
+            "x-ratelimit-reset-requests": "21h21m36s",
+            "x-ratelimit-reset-tokens": "25.792s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 1,
+      "latencyMs": 109951,
+      "usage": [],
+      "responseText": "Your cart is empty. What would you like to add?",
+      "rateHeaders": [],
+      "providerAttempts": []
+    },
+    {
+      "id": 40,
+      "success": true,
+      "violations": [],
+      "reasons": [],
+      "toolCalls": 3,
+      "latencyMs": 110195,
+      "usage": [
+        {
+          "inputTokens": 12258,
+          "inputTokenDetails": {
+            "noCacheTokens": 5090,
+            "cacheReadTokens": 7168
+          },
+          "outputTokens": 1120,
+          "outputTokenDetails": {
+            "textTokens": 374,
+            "reasoningTokens": 746
+          },
+          "totalTokens": 13378
+        }
+      ],
+      "responseText": "Mujhe maaf kijiye, “egg fried rice” aapke egg‑allergy ke kaaran hum order nahi kar sakte. Aur catalogue mein egg‑free fried rice ka koi option bhi nahi mila.\n\nLekin aapke budget aur diet ke hisaab se kuch tasty rice dishes available hain, jaise:\n\n| Dish | Restaurant | Price (₹) |\n|------|------------|----------|\n| **Lemon Rice (Large)** | Chaat Darbar 34 | 231 |\n| Lemon Rice (Combo) | Green Hub 82 | 228 |\n| Lemon Rice | Tiffin Hub 10 | 409 |\n\nAap inmein se koi ek lena chaheinge? (Default quantity = 1)  \n\nAapka confirmation milne ke baad hi main order ko preview kar ke aapko dikhata hoon. 🙏",
+      "rateHeaders": [],
+      "providerAttempts": [
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "10",
+            "x-ratelimit-remaining-tokens": "5856",
+            "x-ratelimit-reset-requests": "21h36m0s",
+            "x-ratelimit-reset-tokens": "16.08s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "9",
+            "x-ratelimit-remaining-tokens": "4492",
+            "x-ratelimit-reset-requests": "21h50m24s",
+            "x-ratelimit-reset-tokens": "26.31s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "8",
+            "x-ratelimit-remaining-tokens": "4100",
+            "x-ratelimit-reset-requests": "22h4m48s",
+            "x-ratelimit-reset-tokens": "29.25s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "7",
+            "x-ratelimit-remaining-tokens": "3587",
+            "x-ratelimit-reset-requests": "22h19m12s",
+            "x-ratelimit-reset-tokens": "33.097s"
+          },
+          "waitUntil": 0
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "status": 429,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-remaining-tokens": "5625",
+            "x-ratelimit-reset-requests": "24h0m0s",
+            "x-ratelimit-reset-tokens": "17.812s"
+          },
+          "waitUntil": 1798459947452,
+          "cached": true
+        },
+        {
+          "type": "provider_attempt",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": 200,
+          "headers": {
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-requests": "6",
+            "x-ratelimit-remaining-tokens": "2555",
+            "x-ratelimit-reset-requests": "22h33m36s",
+            "x-ratelimit-reset-tokens": "40.837s"
+          },
+          "waitUntil": 0
+        }
+      ]
+    }
+  ]
+}

@@ -28,6 +28,8 @@ Audit basis: latest available production checks and the forced deterministic fal
 ## Latest measured results
 
 - Forced fallback evaluation: 37/40, 92.5%, zero detected constraint violations.
+- Fresh normal hybrid evaluation: 32/40 overall (80%), 39 completed, one provider-blocked intent, zero detected constraint violations. Average 3 tool calls and 125.87 seconds latency.
+- Normal-provider Hinglish: 10/10 HTTP 200 responses without deterministic fallback; provider/model changes were recorded from rate-limit headers.
 - Unseen fallback prompts: 3/3 generated real MCP previews.
 - Backend tests: 47/47 passed with the official MongoDB 7.0.14 Windows binary.
 - Production MCP parity and safety checks: passed.

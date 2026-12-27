@@ -216,6 +216,8 @@ The runner creates isolated users, sends real sample intents to Genie, inspects 
 
 The preserved pre-fallback run recorded 12/25 passes (48%). Current retry measurements appear above and in the evaluation report.
 
+The latest clean normal hybrid run is recorded in `evals/results/normal-hybrid40.json`: 32/40 overall (80%), 39 completed, one provider-blocked intent and zero detected constraint violations. A separate `evals/results/hinglish-normal10.json` records ten normal-provider Hinglish conversations. These artifacts are separate from the provider-independent fallback score and preserve the actual rate-limit/model transitions.
+
 ## Deployment
 
 1. Use the existing public repository `manthri-kumar/twiggy-genie`. Authenticate GitHub CLI securely if needed and push verified changes to its existing main branch.

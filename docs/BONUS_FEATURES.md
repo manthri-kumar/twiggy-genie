@@ -2,6 +2,8 @@
 
 Verified on production commit `6377394c20faf35546786f64f9807a7853f459b3`.
 
+The latest normal-provider checks are preserved in [normal-hybrid40.json](../evals/results/normal-hybrid40.json) and [hinglish-normal10.json](../evals/results/hinglish-normal10.json). The 40-intent run measured 32/40 overall, with 39 completed, one provider-blocked intent and zero detected constraint violations. All ten normal-provider Hinglish requests returned HTTP 200 without deterministic fallback; the hybrid model list changed as Groq rate-limit headers required it.
+
 | Feature | Evidence | Result |
 | --- | --- | --- |
 | Voice ordering | Playwright browser journey injected the browser SpeechRecognition interface, captured `mujhe dosa chahiye`, and submitted it through the Genie composer. | Pass |
@@ -23,4 +25,4 @@ The group path only accepts official catalogue dish IDs and moves items into the
 - Hinglish fallback regression: 10/10 requests completed through authenticated MCP recovery; unavailable exact dishes correctly requested approval instead of substituting silently.
 - Weather retrieval: 6/6 official-city coordinates parsed successfully.
 
-The previous official evaluation evidence remains unchanged. No fresh Groq evaluation was started because the last recorded Groq quota was exhausted and there is no quota-status endpoint; retrying would consume another request without adding reliable evidence. The deterministic regression does not claim to be an LLM-quality score.
+The previous official evaluation evidence remains unchanged. A fresh normal-provider run was completed once Groq returned available rate-limit headers. The deterministic regression remains a separate provider-independent score and is not an LLM-quality score.
