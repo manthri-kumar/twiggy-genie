@@ -1,6 +1,6 @@
 # Bonus feature verification
 
-Verified on production feature commit `11c3aa33d3114b5b4399e1243142ad41ed860b84`; parser and weather hardening is pending deployment from the current verification commit.
+Verified on production commit `6377394c20faf35546786f64f9807a7853f459b3`.
 
 | Feature | Evidence | Result |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Verified on production feature commit `11c3aa33d3114b5b4399e1243142ad41ed860b84`
 | Hinglish ordering | Ten diverse requests were executed through authenticated MCP-backed deterministic recovery, including veg, Jain, allergen, budget, quantity, spice and multi-turn cases. | Fallback path verified; live LLM language quality remains provider-dependent |
 | Group ordering | Production API: create invitation (201), public invite (200), join (200), add official dish D0001 (200), owner checkout (200). | Pass |
 | Time-aware recommendations | Production `/api/recommendations/context` returned `timeOfDay=breakfast` and six official catalogue items. | Pass |
-| Weather-aware recommendations | The application client retrieved valid Open-Meteo responses for Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune. Rain conditions change ranking to shorter-prep compatible dishes; clear conditions retain rating ranking. | Pass |
+| Weather-aware recommendations | The application client retrieved valid Open-Meteo responses for Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune. Rain conditions change ranking to shorter-prep compatible dishes; clear conditions retain rating ranking. Production browser verification displayed the weather value after the Render-network fallback. | Pass |
 
 The group path only accepts official catalogue dish IDs and moves items into the normal guarded cart and preview flow. It does not alter the official dataset or bypass diet, allergen, restaurant, city or confirmation checks.
 
