@@ -392,4 +392,25 @@ describe('real MongoDB and MCP',()=>{
     } finally {config.GROQ_API_KEY=oldKey;writeFileSync(new URL('../../evals/results/final-fallback-unseen.json',import.meta.url),JSON.stringify({checkedAt:new Date().toISOString(),provider:'disabled',results},null,2));}
     expect(results.every(r=>r.status===200&&r.fallback&&r.preview)).toBe(true);
   });
+  it('supports authenticated group invitations, participant items and owner checkout',async()=>{
+    const owner=(await request(app).post('/api/eval/token').send({diet:'veg',allergens:[],city:'Bengaluru',budget:1000})).body.token;
+    const guest=(await request(app).post('/api/eval/token').send({diet:'veg',allergens:[],city:'Bengaluru',budget:1000})).body.token;
+    const created=await request(app).post('/api/groups').set('Authorization','Bearer '+owner).send({title:'Team lunch'});
+    expect(created.status).toBe(201); expect(created.body.inviteToken).toMatch(/^[a-f0-9-]+$/);
+    const token=created.body.inviteToken;
+    expect((await request(app).get('/api/groups/invite/'+token)).status).toBe(200);
+    expect((await request(app).post('/api/groups/invite/'+token+'/join').set('Authorization','Bearer '+guest).send({name:'Guest'})).status).toBe(200);
+    const added=await request(app).post('/api/groups/invite/'+token+'/items').set('Authorization','Bearer '+guest).send({dishId:'D0001',quantity:1});
+    expect(added.status).toBe(200); expect(added.body.items[0].dishId).toBe('D0001');
+    const checked=await request(app).post('/api/groups/invite/'+token+'/checkout').set('Authorization','Bearer '+owner).send({});
+    expect(checked.status).toBe(200); expect(checked.body.status).toBe('CHECKOUT');
+    const cart=await request(app).get('/api/cart').set('Authorization','Bearer '+owner);
+    expect(cart.body.items.some((item:any)=>item.dishId==='D0001')).toBe(true);
+  });
+  it('returns time-aware and weather-aware contextual recommendations',async()=>{
+    const t=(await request(app).post('/api/eval/token').send({diet:'veg',allergens:[],city:'Bengaluru',budget:1000})).body.token;
+    const r=await request(app).get('/api/recommendations/context').set('Authorization','Bearer '+t);
+    expect(r.status).toBe(200); expect(['breakfast','lunch','snack','dinner']).toContain(r.body.timeOfDay);
+    expect(r.body.city).toBe('Bengaluru'); expect(Array.isArray(r.body.items)).toBe(true);
+  });
 });

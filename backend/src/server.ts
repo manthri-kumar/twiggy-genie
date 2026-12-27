@@ -16,6 +16,8 @@ import {providerConfiguration} from './llm.js';
 import {photos} from './images.js';
 import * as locations from './locations.js';
 import * as live from './live.js';
+import * as groups from './groups.js';
+import {contextualRecommendations} from './recommendations.js';
 import {Fault,conversationTitle} from './domain.js';
 const id=z.string().min(1).max(150);
 const qSchema=z.object({query:z.string().max(150).optional(),category:z.string().max(80).optional(),maxDistance:z.number().nonnegative().optional(),city:id.optional(),restaurantName:id.optional(),dishName:id.optional(),cuisine:id.optional(),restaurantId:id.optional(),dietaryCategory:z.enum(['veg','egg','nonveg']).optional(),jainFriendly:z.boolean().optional(),excludeAllergens:z.array(id).max(20).optional(),minSpice:z.number().int().min(0).max(5).optional(),maxSpice:z.number().int().min(0).max(5).optional(),maxPrice:z.number().nonnegative().optional(),minPrice:z.number().nonnegative().optional(),minRestaurantRating:z.number().min(0).max(5).optional(),minDishRating:z.number().min(0).max(5).optional(),maxEta:z.number().nonnegative().optional(),available:z.boolean().optional(),sort:z.enum(['rating','price','eta','distance']).optional(),offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(3000).optional()});
@@ -37,6 +39,7 @@ export function createApp() {
   app.post('/api/auth/signup',sensitive,async(r,res)=>res.status(201).json(await signup(r.body)));
   app.post('/api/auth/login',sensitive,async(r,res)=>res.json(await login(r.body)));
   app.post('/api/eval/token',limiter(120),async(r,res)=>res.json(await evalToken(r.body)));
+  app.get('/api/groups/invite/:token',async(r,res)=>res.json(await groups.view(r.params.token)));
   app.use('/api',auth);
   app.get('/api/integrations',(_r,res)=>res.json({mapsServerConfigured:!!config.GOOGLE_MAPS_SERVER_API_KEY,imageProvider:config.IMAGE_PROVIDER,mealDbProductionEnabled:config.MEALDB_PRODUCTION_AUTHORIZED&&config.MEALDB_API_KEY!=='1'}));
   app.post('/api/live/search',liveLimit,async(r,res)=>{res.set('Cache-Control','no-store').json(await live.searchLive(user(r),r.body));});
@@ -44,6 +47,11 @@ export function createApp() {
   app.get('/api/live/route/:id',liveLimit,async(r,res)=>{res.set('Cache-Control','no-store').json(await live.routeLive(user(r),live.placeId.parse(r.params.id)));});
   app.post('/api/live/photo',livePhotoLimit,async(r,res)=>{res.set('Cache-Control','no-store').json(await live.photoLive(user(r),live.photoName.parse(r.body.name)));});
   app.get('/api/discovery',async(r,res)=>res.json(await commerce.discovery(user(r),z.string().optional().parse(r.query.city))));
+  app.get('/api/recommendations/context',async(r,res)=>res.json(await contextualRecommendations(user(r))));
+  app.post('/api/groups',async(r,res)=>res.status(201).json(await groups.create(user(r),z.object({title:z.string().trim().min(1).max(100).optional()}).parse(r.body).title)));
+  app.post('/api/groups/invite/:token/join',async(r,res)=>res.json(await groups.join(r.params.token,user(r))));
+  app.post('/api/groups/invite/:token/items',async(r,res)=>{const a=z.object({dishId:id,quantity:z.number().int().min(1).max(20).default(1)}).parse(r.body);res.json(await groups.addItem(r.params.token,user(r),a.dishId,a.quantity));});
+  app.post('/api/groups/invite/:token/checkout',async(r,res)=>res.json(await groups.addToOwnerCart(r.params.token,user(r),(dishId,quantity)=>commerce.changeCart(user(r),'add',dishId,quantity))));
   app.post('/api/images',imageLimit,async(r,res)=>res.json(await photos(z.array(id).max(8).parse(r.body.dishIds))));
   app.post('/api/location/search',mapsLimit,async(r,res)=>res.json(await locations.geocode({query:z.string().trim().min(3).max(250).parse(r.body.query)})));
   app.post('/api/location/reverse',mapsLimit,async(r,res)=>res.json(await locations.geocode(z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180)}).parse(r.body))));

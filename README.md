@@ -258,6 +258,15 @@ Provider configuration supports model-specific Groq cooldowns and bounded waits 
 
 Local verification passed 22 backend tests, type checks, lint and production builds. Four Chrome browser journeys passed, including manual ordering, preference persistence, conversation recovery, reorder and cancellation without an LLM. The final browser run completed normally.
 
-Account email remains read-only to preserve the current login identity flow. Nutrition values are absent from the official catalogue. Voice and favorites are optional follow-up work.
+Account email remains read-only to preserve the current login identity flow. Nutrition values are absent from the official catalogue.
+
+## Bonus features
+
+- Voice ordering uses the browser SpeechRecognition API with an English-India locale, visible listening state and a typed fallback when speech is unavailable.
+- Hinglish requests are detected and the Genie response path preserves precise dish, price, safety and confirmation wording while replying in friendly Hinglish.
+- Group ordering is available at `/group`. Authenticated users can create a shareable invitation link, join it, add only official catalogue dishes validated against their own diet/allergens, and move the shared items into the owner's normal guarded cart and preview flow.
+- Discover requests `/api/recommendations/context` for time-of-day picks and current Open-Meteo conditions. Weather failure is non-fatal and never invents menu or delivery facts.
+
+These features are additive and do not alter the official restaurant/dish dataset or bypass MCP guardrails. Browser support for voice depends on the installed browser's SpeechRecognition implementation.
 
 [Live Genie preview](docs/screenshots/production-genie-preview.png) · [Desktop order tracking](docs/screenshots/production-orders-desktop.png) · [Mobile order tracking](docs/screenshots/production-orders-mobile.png)
