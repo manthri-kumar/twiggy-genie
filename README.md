@@ -245,6 +245,7 @@ The script creates isolated verification users and a simulated order, then cance
 - [Implementation checklist](IMPLEMENTATION_PLAN.md)
 - [AI usage log](AI_USAGE_LOG.md)
 - [Final submission checklist](FINAL_SUBMISSION_CHECKLIST.md)
+- [Bonus feature verification](docs/BONUS_FEATURES.md)
 
 ## Functional product upgrade
 
