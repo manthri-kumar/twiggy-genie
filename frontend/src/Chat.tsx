@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import {Sparkles,Send,Square,Check,LoaderCircle,AlertCircle} from 'lucide-react';
+import {Sparkles,Send,Square,Check,LoaderCircle,AlertCircle,Mic} from 'lucide-react';
 import {api,streamChat,type Profile,type Cart,type Preview} from './api';
 import {DishCard,OrderSummary,OrderTimeline,Notice} from './Product';
 import {Bowl} from './Bowl';
@@ -11,7 +11,7 @@ type Msg={role:'user'|'assistant';text:string;traces?:Trace[]};
 const money=(n:number)=>'₹'+n.toLocaleString('en-IN');
 const labels:Record<string,string>={search_restaurants:'Searching restaurants and compatible dishes',get_menu:'Checking the restaurant menu',add_to_cart:'Updating your cart',view_cart:'Retrieving your current cart',preview_order:'Preparing your order preview',place_order:'Placing your confirmed order',set_order_constraints:'Applying request restrictions',update_cart:'Updating your cart',confirm_high_value:'Recording high-value approval',track_order:'Retrieving order status',list_orders:'Retrieving order history',cancel_order:'Cancelling your order',search_live_restaurants:'Finding live Google Maps restaurants',get_live_restaurant:'Loading live restaurant details'};
 export function Chat({selected,profile,cart,add,onRefresh,onPreview}:{selected?:string;profile:Profile|null;cart:Cart|null;add:(id:string)=>void;onRefresh:()=>void;onPreview:(p:Preview)=>void}){
-  const [messages,setMessages]=useState<Msg[]>([]),[id,setId]=useState<string|undefined>(selected),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[active,setActive]=useState(''),[high,setHigh]=useState(false),[last,setLast]=useState('');
+  const [messages,setMessages]=useState<Msg[]>([]),[id,setId]=useState<string|undefined>(selected),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[active,setActive]=useState(''),[high,setHigh]=useState(false),[last,setLast]=useState(''),[listening,setListening]=useState(false);
   const controller=useRef<AbortController|null>(null),bottom=useRef<HTMLDivElement>(null);
   useEffect(()=>{let live=true;if(selected)api('/api/conversations/'+selected).then(c=>{if(!live)return;setMessages(c.messages.map((m:any)=>({role:m.role,text:m.content,traces:m.traces})));setId(c.id);setActive(c.pending?.confirmationId??'');setHigh(c.pending?.stage===1);}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;controller.current?.abort();};},[selected]);
   useEffect(()=>{bottom.current?.scrollIntoView({block:'nearest'});},[messages,busy]);
@@ -35,6 +35,17 @@ export function Chat({selected,profile,cart,add,onRefresh,onPreview}:{selected?:
       if(e.type==='error')setError(e.message+' You can continue browsing and ordering in Discover.');
     },controller.current.signal);}catch(e){setError((e as Error).name==='AbortError'?'Response stopped. Any completed cart changes are saved.':(e as Error).message);}finally{setBusy(false);onRefresh();}
   }
+  function toggleVoice(){
+    const Speech=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition;
+    if(!Speech){setError('Voice ordering is unavailable in this browser. You can type the request instead.');return;}
+    if(listening){setListening(false);return;}
+    const recognition=new Speech();let spoken='';recognition.lang='en-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+    recognition.onstart=()=>setListening(true);
+    recognition.onresult=(event:any)=>{spoken=Array.from(event.results).map((r:any)=>r[0].transcript).join(' ').trim();setText(spoken);};
+    recognition.onerror=()=>{setListening(false);setError('Voice input was not captured. Please try again or type your request.');};
+    recognition.onend=()=>{setListening(false);if(spoken)void send(spoken);};
+    recognition.start();
+  }
   const suggestions=[['Something spicy',"Order something spicy under ₹300 that arrives in 30 minutes. I'm vegetarian and allergic to peanuts."],['Jain-friendly lunch','Get me a light Jain lunch'],['Quick delivery','Find food that arrives within 30 minutes'],['Dinner for two','Get dinner for two under ₹500']];
   const hasPreview=messages.some(m=>m.traces?.some(t=>t.name==='preview_order'&&t.data?.confirmationId===active));
   const followups=cart?.items.length?['Make it two.','Swap it for something less spicy.','Show cheaper options.','Show my cart.','Remove the last item.']:['Find a quick breakfast.','Order my usual meal.','Where is my order?'];
@@ -47,5 +58,5 @@ export function Chat({selected,profile,cart,add,onRefresh,onPreview}:{selected?:
       {t.name==='track_order'&&t.data?.snapshot&&<div className="inline-preview"><OrderSummary order={t.data}/><OrderTimeline order={t.data}/><a href={'/orders?order='+t.data.orderId}>Open tracking and cancellation</a></div>}
     </div>)}</div>)}</div>}
     <div ref={bottom} style={{scrollMarginBottom:160}}/><Notice error={error}/>{error&&last&&<button className="secondary" disabled={busy} onClick={()=>send(last)}>Retry last request</button>}{messages.length>0&&<div className="followups">{followups.map(f=><button className="secondary" key={f} disabled={busy} onClick={()=>send(f)}>{f}</button>)}{hasPreview&&<button className="secondary" disabled={busy} onClick={()=>send(high?'Confirm high value':'Confirm order',active)}>Confirm order</button>}</div>}
-    <form className="composer" onSubmit={e=>{e.preventDefault();void send(text);}}><textarea rows={2} value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();void send(text);}}} placeholder="Ask Genie about your next meal…" maxLength={3000} aria-label="Message Genie"/>{busy?<button type="button" className="send" aria-label="Stop response" onClick={()=>controller.current?.abort()}><Square size={17}/></button>:<button className="send" disabled={!text.trim()} aria-label="Send message"><Send size={19}/></button>}</form><div className="composer-note">{busy?'Genie is working…':'Enter to send · Shift+Enter for a new line · Review before confirming'}</div></div>;
+    <form className="composer" onSubmit={e=>{e.preventDefault();void send(text);}}><textarea rows={2} value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();void send(text);}}} placeholder="Ask Genie about your next meal…" maxLength={3000} aria-label="Message Genie"/>{busy?<button type="button" className="send" aria-label="Stop response" onClick={()=>controller.current?.abort()}><Square size={17}/></button>:<><button type="button" className={'send voice-button '+(listening?'recording':'')} onClick={toggleVoice} aria-label={listening?'Stop voice input':'Speak your order'}><Mic size={18}/></button><button className="send" disabled={!text.trim()} aria-label="Send message"><Send size={19}/></button></>}</form><div className="composer-note">{busy?'Genie is working…':listening?'Listening… speak your order in English or Hinglish':'Enter to send · Shift+Enter for a new line · Tap the microphone for voice ordering'}</div></div>;
 }

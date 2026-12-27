@@ -1,12 +1,13 @@
 import React,{useState,useEffect,type FormEvent} from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter,Routes,Route,Link,NavLink,Navigate,useNavigate,useLocation} from 'react-router-dom';
-import {Sparkles,Compass,ShoppingBag,History,Plus,ShieldCheck,Clock3,ChevronRight,MapPin,Minus,Trash2,Menu,X,LogOut,ArrowRight,SlidersHorizontal,MessageSquare,AlertCircle} from 'lucide-react';
+import {Sparkles,Compass,ShoppingBag,History,Plus,ShieldCheck,Clock3,ChevronRight,MapPin,Minus,Trash2,Menu,X,LogOut,ArrowRight,SlidersHorizontal,MessageSquare,AlertCircle,Users} from 'lucide-react';
 import {api,session,type Profile,type Cart,type Preview} from './api';
 import {Bowl} from './Bowl';
 import './style.css';
 import {Chat} from './Chat';
 import {Preferences,Orders} from './Product';
+import {GroupOrder} from './Group';
 import {Discover} from './Discover';
 import {LocationPicker,LocationPolicy} from './Maps';
 import {FoodPhoto,PhotoCredits} from './Photos';
@@ -45,7 +46,7 @@ function Auth({signup,onLogin}:{signup:boolean;onLogin:(t:string,p:Profile)=>voi
     <ErrorBox error={error}/><button className="primary" disabled={busy}>{busy?'Please wait…':signup?'Create account':'Log in'}</button>
     <p>{signup?'Already registered?':'New to Twiggy Genie?'} <Link to={signup?'/login':'/signup'}>{signup?'Log in':'Create account'}</Link></p></form></div>;
 }
-const navItems=[['/genie','Genie chat',Sparkles],['/discover','Discover',Compass],['/orders','Orders',History],['/profile','Preferences',SlidersHorizontal]] as const;
+const navItems=[['/genie','Genie chat',Sparkles],['/discover','Discover',Compass],['/group','Group order',Users],['/orders','Orders',History],['/profile','Preferences',SlidersHorizontal]] as const;
 function Workspace({profile,setProfile,logout}:{profile:Profile|null;setProfile:(p:Profile)=>void;logout:()=>void}){
   const [cart,setCart]=useState<Cart|null>(null),[error,setError]=useState(''),[preview,setPreview]=useState<Preview|null>(null),[high,setHigh]=useState(false),[drawer,setDrawer]=useState(false),[navOpen,setNavOpen]=useState(false),[convs,setConvs]=useState<{id:string;title:string;updatedAt?:string}[]>([]),[selected,setSelected]=useState<string|undefined>(),[revision,setRevision]=useState(0),[conversationSearch,setConversationSearch]=useState(''),[locationOpen,setLocationOpen]=useState(false);
   const nav=useNavigate(),location=useLocation();
@@ -75,6 +76,7 @@ function Workspace({profile,setProfile,logout}:{profile:Profile|null;setProfile:
       <div className="workspace-body"><main className="content"><Routes>
         <Route path="/genie" element={<Chat key={revision} selected={selected} profile={profile} cart={cart} add={id=>mutate('add',id,1)} onRefresh={()=>{refresh();setPreview(null);}} onPreview={p=>{setPreview(p);setHigh(false);setDrawer(true);}}/>}/>
         <Route path="/discover" element={<Discover profile={profile} cart={cart} add={id=>mutate('add',id,1)} change={(id,q)=>mutate('set',id,q)}/>}/>
+        <Route path="/group" element={<GroupOrder/>}/>
         <Route path="/profile" element={<Preferences profile={profile} save={p=>{setProfile(p);refresh();setPreview(null);}}/>}/>
         <Route path="/orders" element={<Orders onReorder={()=>{refresh();setPreview(null);setDrawer(true);}}/>}/>
         <Route path="*" element={<Navigate to="/genie"/>}/>
