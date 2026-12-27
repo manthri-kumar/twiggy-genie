@@ -25,5 +25,5 @@ export async function contextualRecommendations(user:string){
   const rainy=!!conditions?.label&&/rain|drizzle|thunder/i.test(conditions.label);
   const items=[...rows.items].sort((a:any,b:any)=>rainy?(a.dish.prep_minutes-b.dish.prep_minutes):(b.dish.rating-a.dish.rating));
   const reason=rainy?`Rainy ${timeOfDay} picks for ${p.city}`:`${timeOfDay[0].toUpperCase()+timeOfDay.slice(1)} picks for ${p.city}`;
-  return {id:randomUUID(),timeOfDay,city:p.city,weather:conditions,reason,weatherPolicy:rainy?'Prioritized shorter-prep compatible dishes for wet weather.':'Prioritized highest-rated compatible dishes for current conditions.',items};
+  return {id:randomUUID(),timeOfDay,city:p.city,coordinates:{lat,lng},weather:conditions,reason,weatherPolicy:rainy?'Prioritized shorter-prep compatible dishes for wet weather.':'Prioritized highest-rated compatible dishes for current conditions.',items};
 }
