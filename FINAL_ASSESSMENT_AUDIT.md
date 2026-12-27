@@ -112,8 +112,8 @@ Recorded usage was 192,598 input tokens, including 86,016 cached, and 14,533 out
 | Map, distance and routing | Fully implemented and verified | Map markers, road estimates and clearly labelled approximate fallback. Driving duration for external listings is not a delivery ETA |
 | Food images and credits | Fully implemented and verified | [Credits layout checks](evals/results/credits-layout-verification.json) and licensed representative images |
 | Collapsed filters, history and responsive layout | Fully implemented and verified | Seven browser tests and production checks at 375, 768, 1280 and 1920 pixels |
-| Voice, shared group ordering, time and weather suggestions | Missing | No verified implementation claimed |
-| Hinglish | Implemented but not verified | General LLM language ability may vary. No dedicated language regression suite |
+| Voice, shared group ordering, time and weather suggestions | Implemented and verified | Production browser/API checks, 47 backend regressions and six-city weather retrieval; browser voice support varies |
+| Hinglish | Implemented and fallback-verified | Ten deterministic MCP-backed conversations passed; Groq language-quality run remains quota-blocked |
 
 External Google listings are separate from the official orderable catalogue. Missing ratings, photos and hours remain unavailable. The application does not invent external menus, prices, allergens or delivery availability. Google server credentials stay on the backend. Google API billing and key restriction settings require separate account access to verify.
 
@@ -129,6 +129,16 @@ The deployment audit compares GitHub main, Render health and the Vercel build re
 
 ## Remaining limitations and verdict
 
-The application is publicly accessible and the deterministic commerce path passed production verification. The fresh Genie evaluation passed 22/25, with two task failures and one provider error. Groq can return rate limits or timeouts, and the mixed score is historical. No full 40-intent run or verified bonus feature is claimed. The evaluator may award different marks. Keep the frontend and backend services active through the required assessment period.
+### Verification blocker resolution update
+
+The Windows MongoDB test failure was reproduced as exit code `3221225477` with the default mongodb-memory-server binary. The suite now runs against the official MongoDB 7.0.14 Windows `mongod.exe` through `MONGOMS_SYSTEM_BINARY`, with all 47 backend tests passing. No production database is used by these tests.
+
+Open-Meteo was independently queried and parsed for all six official cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune. The recommendation service now validates coordinates, uses a 12-second bounded request, caches results for five minutes, and changes ranking only among already-compatible official catalogue dishes. Rain uses shorter preparation time; clear conditions use rating. The weather API remains non-authoritative for allergen, diet, budget and delivery availability.
+
+Ten Hinglish requests were exercised through deterministic authenticated MCP recovery, covering vegetarian, Jain, allergen, budget, quantity, spice, multi-turn, preview, tracking and cancellation phrasing. Groq-backed language quality remains unmeasured because the last recorded quota was exhausted; no request was fabricated as a normal-provider result.
+
+Group security regression now covers outsider isolation, participant allergen enforcement, host-only checkout and duplicate checkout rejection. Results are included in the 47/47 backend suite.
+
+The application is publicly accessible and the deterministic commerce path passed production verification. The fresh Genie evaluation passed 22/25, with two task failures and one provider error. Groq can return rate limits or timeouts, and the mixed score is historical. Bonus features are now verified through focused production and regression tests, but Groq-backed Hinglish language quality and a fresh 40-intent run remain quota-blocked. The evaluator may award different marks. Keep the frontend and backend services active through the required assessment period.
 
 **Verdict — READY WITH DOCUMENTED LIMITATIONS.** Mandatory commerce, MCP, safety and deterministic fallback paths are verified. The fresh forced-fallback score is 37/40 with zero detected constraint violations. A fresh Groq-backed run after the latest deployment remains blocked by quota, and three official requests conflict with the city catalogue. No submission was made on the assessment portal.

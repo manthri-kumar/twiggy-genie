@@ -407,6 +407,20 @@ describe('real MongoDB and MCP',()=>{
     const cart=await request(app).get('/api/cart').set('Authorization','Bearer '+owner);
     expect(cart.body.items.some((item:any)=>item.dishId==='D0001')).toBe(true);
   });
+  it('enforces group membership, host checkout and participant allergen isolation',async()=>{
+    const owner=(await request(app).post('/api/eval/token').send({diet:'veg',allergens:[],city:'Bengaluru',budget:1000})).body.token;
+    const guest=(await request(app).post('/api/eval/token').send({diet:'veg',allergens:['dairy'],city:'Bengaluru',budget:1000})).body.token;
+    const outsider=(await request(app).post('/api/eval/token').send({diet:'veg',allergens:[],city:'Bengaluru',budget:1000})).body.token;
+    const created=await request(app).post('/api/groups').set('Authorization','Bearer '+owner).send({title:'Guarded group'});const token=created.body.inviteToken;
+    expect((await request(app).post('/api/groups/invite/'+token+'/items').set('Authorization','Bearer '+outsider).send({dishId:'D0001',quantity:1})).status).toBe(400);
+    expect((await request(app).post('/api/groups/invite/'+token+'/join').set('Authorization','Bearer '+guest).send({})).status).toBe(200);
+    const dairyDish=(await request(app).post('/api/search').set('Authorization','Bearer '+guest).send({city:'Bengaluru',limit:50})).body.items.find((x:any)=>(x.dish.allergens??[]).includes('dairy'));
+    if(dairyDish)expect((await request(app).post('/api/groups/invite/'+token+'/items').set('Authorization','Bearer '+guest).send({dishId:dairyDish.dish.id,quantity:1})).status).toBe(400);
+    expect((await request(app).post('/api/groups/invite/'+token+'/checkout').set('Authorization','Bearer '+guest).send({})).status).toBe(400);
+    expect((await request(app).post('/api/groups/invite/'+token+'/items').set('Authorization','Bearer '+guest).send({dishId:'D0001',quantity:1})).status).toBe(200);
+    expect((await request(app).post('/api/groups/invite/'+token+'/checkout').set('Authorization','Bearer '+owner).send({})).status).toBe(200);
+    expect((await request(app).post('/api/groups/invite/'+token+'/checkout').set('Authorization','Bearer '+owner).send({})).status).toBe(400);
+  });
   it('returns time-aware and weather-aware contextual recommendations',async()=>{
     const t=(await request(app).post('/api/eval/token').send({diet:'veg',allergens:[],city:'Bengaluru',budget:1000})).body.token;
     const r=await request(app).get('/api/recommendations/context').set('Authorization','Bearer '+t);

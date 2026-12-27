@@ -14,7 +14,9 @@
     "seed": "npm run seed -w backend",
     "eval": "node scripts/evaluate.mjs",
     "lint": "eslint backend/src backend/tests frontend/src scripts",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "verify:weather": "tsx scripts/verify-weather.mjs",
+    "verify:hinglish": "tsx scripts/verify-hinglish.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

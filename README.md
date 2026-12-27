@@ -264,9 +264,9 @@ Account email remains read-only to preserve the current login identity flow. Nut
 ## Bonus features
 
 - Voice ordering uses the browser SpeechRecognition API with an English-India locale, visible listening state and a typed fallback when speech is unavailable.
-- Hinglish requests are detected and the Genie response path preserves precise dish, price, safety and confirmation wording while replying in friendly Hinglish.
+- Hinglish requests are detected and the Genie response path preserves precise dish, price, safety and confirmation wording while replying in friendly Hinglish. Ten deterministic MCP-backed Hinglish regression conversations pass.
 - Group ordering is available at `/group`. Authenticated users can create a shareable invitation link, join it, add only official catalogue dishes validated against their own diet/allergens, and move the shared items into the owner's normal guarded cart and preview flow.
-- Discover requests `/api/recommendations/context` for time-of-day picks and current Open-Meteo conditions. Weather failure is non-fatal and never invents menu or delivery facts.
+- Discover requests `/api/recommendations/context` for time-of-day picks and current Open-Meteo conditions. Weather ranking prioritizes shorter-prep compatible catalogue dishes during rain and rating during clear conditions. Weather failure is non-fatal and never invents menu or delivery facts.
 
 These features are additive and do not alter the official restaurant/dish dataset or bypass MCP guardrails. Browser support for voice depends on the installed browser's SpeechRecognition implementation.
 

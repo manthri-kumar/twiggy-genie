@@ -19,17 +19,17 @@ Audit basis: latest available production checks and the forced deterministic fal
 | M5 guardrails | PASS | Diet, allergen, budget, closed restaurant, injection, stale/replay and high-value tests passed | Catalogue labels are not medical advice |
 | M6 evaluation | PARTIAL | All 40 intents ran through forced fallback with 37/40 and zero detected violations | A fresh post-change Groq run could not be executed during quota exhaustion |
 | Production frontend and backend | PASS | Public browser, MCP, lifecycle and deployment checks passed | Free Render cold starts and provider quota remain availability risks |
-| Bonus voice ordering | FAIL | No verified implementation | Not claimed |
-| Bonus Hinglish | BLOCKED | No dedicated regression suite | General model behavior is not evidence |
-| Bonus group ordering | FAIL | No shared-link implementation verified | Not claimed |
-| Bonus time-aware recommendations | FAIL | No verified implementation | Not claimed |
-| Bonus weather-aware recommendations | FAIL | No verified implementation | Not claimed |
+| Bonus voice ordering | PASS | Production Playwright voice-capture journey passed | Native SpeechRecognition availability varies by browser |
+| Bonus Hinglish | PASS (fallback) | Ten authenticated deterministic MCP-backed conversations passed | Groq-backed language quality remains quota-blocked |
+| Bonus group ordering | PASS | Production API and 47 backend regression tests cover invite, isolation, participant restrictions and host checkout | Final payment remains the normal guarded checkout flow |
+| Bonus time-aware recommendations | PASS | Production endpoint returned time-of-day picks from the official catalogue | Time is local server time |
+| Bonus weather-aware recommendations | PASS | Open-Meteo retrieval and parsing passed for all six official cities; ranking policy regression verified | Weather provider availability can still vary |
 
 ## Latest measured results
 
 - Forced fallback evaluation: 37/40, 92.5%, zero detected constraint violations.
 - Unseen fallback prompts: 3/3 generated real MCP previews.
-- Backend tests: 44/44 passed with MongoDB 7.0.14.
+- Backend tests: 47/47 passed with the official MongoDB 7.0.14 Windows binary.
 - Production MCP parity and safety checks: passed.
 - Production browser checks: 3/3 passed.
 - Production lifecycle: PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY and DELIVERED observed.
@@ -49,4 +49,4 @@ Google Maps discovery and India-wide saved addresses are separate enhancements, 
 
 ## Final readiness
 
-**READY WITH DOCUMENTED LIMITATIONS**. The mandatory commerce, MCP, safety, deployment and provider-independent fallback paths are verified. A 100/100 mandatory score is not claimed because the latest Groq-backed evaluation is quota-blocked and three official intents request dishes absent from their service cities.
+**READY WITH DOCUMENTED LIMITATIONS**. The mandatory commerce, MCP, safety, deployment and provider-independent fallback paths are verified. The bonus feature implementation and deterministic regression coverage are verified. A fresh Groq-backed evaluation remains quota-blocked and three official intents request dishes absent from their service cities.

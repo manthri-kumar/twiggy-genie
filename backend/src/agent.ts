@@ -60,6 +60,10 @@ export function parseLimits(text:string):Partial<Limits> {
     const escaped=word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     if(new RegExp('(?:no|without|avoid|allergic to|allergy to|free of)\\s+'+escaped+'\\b|\\b'+escaped+'[ -]free\\b','i').test(t)) out.allergens!.push(key);
   }
+  for(const [word,key] of Object.entries(allergens)){
+    const escaped=word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    if(new RegExp('\\bbina\\s+'+escaped+'\\s+ke\\b','i').test(t)) out.allergens!.push(key);
+  }
   if(/\b(spicy|spicier|hot food)\b/.test(t)) out.minSpice=4;
   if(/\bjain\b/.test(t)) out.diet='jain';
   else if(/\b(vegetarian|veg food|veg meal)\b/.test(t)) out.diet='veg';
@@ -68,7 +72,7 @@ export function parseLimits(text:string):Partial<Limits> {
   return out;
 }
 function requestedQuantity(text:string) {
-  const words:Record<string,number>={one:1,two:2,three:3,four:4,five:5,ten:10};
+  const words:Record<string,number>={one:1,two:2,three:3,four:4,five:5,ten:10,ek:1,do:2,teen:3,chaar:4,paanch:5};
   const m=text.toLowerCase().match(/\b(?:order|get|add|buy|need|want)\s+(one|two|three|four|five|ten|\d{1,2})\b|\bfor\s+(one|two|three|four|five|ten|\d{1,2})\b/);
   const value=m?.[1]??m?.[2];
   return value?Math.min(20,words[value]??Number(value)):1;
@@ -81,7 +85,7 @@ function requestedDishHint(text:string) {
 }
 function fallbackEligible(text:string) {
   return !/^(?:show|find|suggest|recommend)\b/i.test(text) &&
-    (/\b(?:order|get|add|buy|have|dinner|lunch|meal|food|dessert|track|cancel)\b/i.test(text)||!!requestedDishHint(text)||/\bfor\s+(?:one|two|three|four|five|ten|\d{1,2})\b/i.test(text)||/^make it\b/i.test(text)||/^something\b/i.test(text));
+    (/\b(?:order|get|add|buy|have|dinner|lunch|meal|food|dessert|track|cancel|kahan|kaha|karo|kar|chahiye|khana|mujhe)\b/i.test(text)||!!requestedDishHint(text)||/\bfor\s+(?:one|two|three|four|five|ten|\d{1,2})\b/i.test(text)||/^make it\b/i.test(text)||/^something\b/i.test(text));
 }
 export function detectHinglish(text:string) { return /\b(mujhe|mujhko|kuch|khana|chahiye|bina|ke bina|thoda|jaldi|aaj|shaam|subah|do|ek|accha|achha|kripya|please)\b/i.test(text); }
 export async function chat(req:Request,res:Response,user:string) {
@@ -119,11 +123,11 @@ export async function chat(req:Request,res:Response,user:string) {
     const reply=(english:string,hindi:string)=>hinglish?hindi:english;
     if(!fallbackEligible(text)) return false;
     if(/^something\b/i.test(text)) {answer=reply('What kind of meal would you like, and are there any dietary, allergen, budget or delivery-time limits?','Aapko kaisa meal chahiye? Diet, allergen, budget ya delivery-time ki koi limit hai?');send({type:'text',text:answer});return true;}
-    if(/\b(?:where is|track)\b.*\border\b/i.test(text)) {
+    if(/\b(?:where is|track|kahan hai|kaha hai)\b.*\border\b/i.test(text)) {
       const tracked=await call('track_order',{});
       answer=tracked.error?.message??(tracked.status?reply(`Your order is currently ${tracked.status}.`,`Aapka order abhi ${tracked.status} hai.`):reply('I could not find an order to track.','Mujhe track karne ke liye koi order nahi mila.'));send({type:'text',text:answer});return true;
     }
-    if(/^cancel\b/i.test(text)) {
+    if(/^(?:cancel|mera order cancel|order cancel)\b/i.test(text)) {
       const cancelled=await call('cancel_order',{});
       answer=cancelled.error?.message??(cancelled.status==='CANCELLED'?reply('Your order has been cancelled.','Aapka order cancel ho gaya hai.'):reply('I could not cancel that order.','Main us order ko cancel nahi kar saka.'));send({type:'text',text:answer});return true;
     }
@@ -147,13 +151,13 @@ export async function chat(req:Request,res:Response,user:string) {
       const alternatives=await call('search_restaurants',{...searchArgs,dishName:undefined,limit:5});
       if(alternatives.items?.length){
         const names=alternatives.items.slice(0,3).map((x:any)=>`${x.dish.name} (₹${x.dish.price})`).join(', ');
-        answer=`I couldn't find ${hint} in the official catalogue for this delivery city. Compatible alternatives are ${names}. Would you like me to add one?`;
-      } else answer=`I couldn't find a compatible ${hint} in the official catalogue for this delivery city. Please try another dish or city.`;
+        answer=reply(`I couldn't find ${hint} in the official catalogue for this delivery city. Compatible alternatives are ${names}. Would you like me to add one?`,`Is delivery city ke official catalogue mein ${hint} nahi mila. Compatible alternatives hain: ${names}. Kya main inmein se ek add karun?`);
+      } else answer=reply(`I couldn't find a compatible ${hint} in the official catalogue for this delivery city. Please try another dish or city.`,`Is delivery city ke official catalogue mein compatible ${hint} nahi mila. Kripya doosra dish ya city try karein.`);
       send({type:'text',text:answer});
       return true;
     }
     const item=first.items?.[0];
-    if(!item) {answer='I could not find a compatible catalogue item for those restrictions. Please try a different dish or loosen one constraint.';send({type:'text',text:answer});return true;}
+    if(!item) {answer=reply('I could not find a compatible catalogue item for those restrictions. Please try a different dish or loosen one constraint.','In restrictions ke saath compatible catalogue item nahi mila. Kripya doosra dish try karein ya ek constraint halka karein.');send({type:'text',text:answer});return true;}
     const added=await call('add_to_cart',{dishId:item.dish.id,quantity});
     if(added.error) return false;
     cartChanged=true;const preview=await call('preview_order',{});
